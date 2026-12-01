@@ -3315,7 +3315,7 @@ function setupCamera(){
 /* ================= MENU, ULOŽENÍ, PRAVIDLA ================= */
 const VERSION='0.90-beta';
 const CHANGELOG=[
-  ['0.90-beta','Nová pravidla (pravidla 2)',['Rozehrané výpravy ze starších pravidel se dohrají ve starší verzi hry: hra to pozná sama a jedním klikem tě tam přepne (i online). Nové výpravy jedou podle nových pravidel.','Konec levelu: prošli všichni = nikdo nic neztrácí. Prošel aspoň jeden = 1 náhodná postava z těch, co neprošly, ztratí 1 max. život. Nikdo neprošel = 2 náhodné.','Kryt: kdo vstoupí, dostane 2 štíty (nejvýš 2). Štít pohltí jedno libovolné zranění a zmizí, léčit nejde, další návštěva krytu je doplní. Potápěči se nejdřív bere kyslík. Před Panikou kryt nechrání.','Patro 3: každá neutrální místnost přidá 2 náhodné laboratorní destičky (střílna, past, sliz, jádro, potrubí), ve všech aktech.','Střílna míří na dvě protilehlé strany (náhodně). Na jejím poli ji za 2 akce otočíš o 90°.','Na dohled: zóna se zařízením je o patro výš. Ztracení: všichni začínají se 2 štíty. Úprk: poloviční čas a 2/3 balíčku.','Střelec: výstřel jen rovně za 2 akce, vedle 70 % / o 2 pole 50 %; II: 90/70 %; III: 90/70 % za 1 akci.']],
+  ['0.90-beta','Nová pravidla (pravidla 2)',['Uložené a rozehrané výpravy pokračují v nové verzi podle nových pravidel.','Konec levelu: prošli všichni = nikdo nic neztrácí. Prošel aspoň jeden = 1 náhodná postava z těch, co neprošly, ztratí 1 max. život. Nikdo neprošel = 2 náhodné.','Kryt: kdo vstoupí, dostane 2 štíty (nejvýš 2). Štít pohltí jedno libovolné zranění a zmizí, léčit nejde, další návštěva krytu je doplní. Potápěči se nejdřív bere kyslík. Před Panikou kryt nechrání.','Patro 3: každá neutrální místnost přidá 2 náhodné laboratorní destičky (střílna, past, sliz, jádro, potrubí), ve všech aktech.','Střílna míří na dvě protilehlé strany (náhodně). Na jejím poli ji za 2 akce otočíš o 90°.','Na dohled: zóna se zařízením je o patro výš. Ztracení: všichni začínají se 2 štíty. Úprk: poloviční čas a 2/3 balíčku.','Střelec: výstřel jen rovně za 2 akce, vedle 70 % / o 2 pole 50 %; II: 90/70 %; III: 90/70 % za 1 akci.']],
   ['0.83-beta','Pořadí animací, dynamit, kamera u závalu',['Dílek s ampulí séra je rovná chodba, ne slepá ulička. Uložené hry se převedou samy, dílky už vyložené v rozehraném levelu zůstanou.','Pořadí animací: postava nejdřív dojde na dílek, pak dostane zranění (radiace, vyčerpání) a teprve pak spadne. Dřív občas spadla dřív, než tam vůbec vlezla, třeba při lezení po laně do radiace.','Dynamit pod nohama: na lanu nebo žebříku se udrží jen jeden (náhodně vybraný), ostatní spadnou.','Zával: po hodu kostkou jede kamera na každý padající zával zvlášť, jeden po druhém.','Online: hostům se přehrají i animace, které přibyly až během přehrávání.']],
   ['0.82-beta','Oprava pingu',['Ping už se sám nespouští: kontrola spojení, která běží každých 8 vteřin, se omylem hlásila jako ping od ostatních hráčů.','Ping má odpočet 5 vteřin, nedá se spamovat.']],
   ['0.81-beta','Ping a úpravy',['Ping: prostřední tlačítko myši blikne oranžovým rámečkem na dílku a ozve se zvuk. Online ho vidí všichni i se jménem toho, kdo pingnul. Kdo má místo mimo obrazovku, vidí u okraje blikající šipku, klik na ni tam posune kameru.','Deník vidí jen ten, kdo ho otevřel.','Tlačítko Balíček je pryč.','Obrazovka po levelu je širší a bez vodorovného posuvníku. Karty postav se vejdou vedle sebe a texty nepřetékají.','Kritická radiace: lísteček události se ukáže jen jednou a pak už běží jen testy (dřív problikl před testy znovu).']],
@@ -5565,31 +5565,10 @@ document.addEventListener('mousedown',e=>{if(e.button!==1)return;const v=documen
 document.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest&&e.target.closest('#view'))e.preventDefault();},true);
 
 </script>
-<script>/* ================= VERZE PRAVIDEL =================
-   Každá výprava si v savu nese, podle jakých pravidel vznikla (RUN.rules; starší savy ho nemají = pravidla 1).
-   Rozehraná výprava se vždy dohraje ve verzi hry se stejnými pravidly: nová verze je v hry/hlubina-online/,
-   zmražené starší verze v podsložkách (v1/ …). Platí pro hru pro jednoho, lokální i online multiplayer. */
-const RULES=2,RULE_URL={1:'v1/',2:'./'};
-function saveRules(sv){return sv&&sv.RUN?(sv.RUN.rules||1):RULES;}
-function goBuild(r,q){const u=RULE_URL[r];if(!u)return false;const keep=/[?&]netlocal=1/.test(location.search)?'&netlocal=1':'';location.href=u+'?'+q+keep;return true;}
-function routeSave(sv,mode,back){const r=saveRules(sv);if(r===RULES||!RULE_URL[r])return false;const older=r<RULES;
-  const m=menuEl();m.hidden=false;UI.inMenu=true;
-  m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">${older?'STARŠÍ PRAVIDLA':'NOVĚJŠÍ PRAVIDLA'}</span><h1 style="font-size:38px">Rozehraná výprava</h1>
-    <p>${older?'Tahle výprava vznikla podle starších pravidel. Dohraješ ji ve starší verzi hry, ať se ti pravidla nezmění uprostřed. Nové výpravy už pojedou podle nových pravidel.':'Tahle výprava vznikla podle novějších pravidel. Otevře se v aktuální verzi hry.'}</p>
-    ${sv&&sv.RUN?`<p class="hint" style="text-align:center">${escH(saveSummary(sv))}</p>`:''}</div>
-    <div class="mbtns"><button class="mbtn primary" data-rgo="1">${older?'Pokračovat ve starší verzi':'Pokračovat v aktuální verzi'}</button><button class="mbtn ghost" data-menu="${back||'menu'}">Zpět</button></div></div>`;
-  m.querySelector('[data-rgo]').onclick=()=>goBuild(r,'go='+mode);return true;}
-(function(){
-  const NR=newRun;newRun=function(){const r=NR.apply(this,arguments);if(RUN)RUN.rules=RULES;return r;};
-  const CR=continueRun;continueRun=function(){if(routeSave(loadSave(),'sp'))return;return CR.apply(this,arguments);};
-  const SL=showLobby;showLobby=function(mode){if(mode==='cont'&&routeSave(loadSave(),'mp','mp'))return;return SL.apply(this,arguments);};
-  const NH=netHost;netHost=function(mode){if(mode==='cont'&&routeSave(loadSave(),'net','net'))return;return NH.apply(this,arguments);};
-  /* příchod z jiné verze: rovnou pokračovat / připojit se */
-  const q=new URLSearchParams(location.search),go=q.get('go');
-  if(go){const keep=q.get('netlocal')?'?netlocal=1':'';try{history.replaceState(null,'',location.pathname+keep);}catch(e){}
-    setTimeout(()=>{if(go==='sp'){MP.on=false;continueRun();}else if(go==='mp')showLobby('cont');else if(go==='net')netHost('cont');
-      else if(go==='join'&&q.get('code')){if(!NET.name)netSetName(netName());netJoin(q.get('code'));}},50);}
-})();
+<script>/* Verze pravidel: nové výpravy si ji ukládají do savu (RUN.rules), staré savy pokračují v nové verzi podle nových pravidel. */
+const RULES=2;
+function goBuild(){return false;}
+(function(){const NR=newRun;newRun=function(){const r=NR.apply(this,arguments);if(RUN)RUN.rules=RULES;return r;};})();
 </script>
 <script src="/stats.js" defer></script>
 </body>
