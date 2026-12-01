@@ -389,7 +389,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.02e
 .gl.idol.vert{background:radial-gradient(circle at 79% 48%,rgba(255,236,170,.75),rgba(255,210,120,.2) 20%,transparent 38%)}
 .gl.idol.vert::after{left:77%;top:30%}
 .oxy.ff u{background:#3a1e0e!important}.oxy.ff u.f{background:#ff8a2a!important}
+.oxy.shd u.f{background:#e6eef5!important;border-radius:1px 1px 50% 50%!important;box-shadow:0 0 3px #9fd4ff}   /* štíty z krytu */
 .crew .abars{display:flex;gap:6px;align-items:center}.crew .abars .oxy{margin-left:0}
+.crew .abars .oxy{display:flex;gap:3px}.crew .abars .oxy u{display:block;width:6px;height:6px;border-radius:50%;background:#1d3a4a;text-decoration:none}.crew .abars .oxy u.f{background:#5ec8ff}   /* kyslík, hašení a štíty na kartě postavy */
 .boomfl{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe08a 25%,#ff8a2a 50%,rgba(216,64,26,0) 72%);mix-blend-mode:screen;animation:boomf .6s ease-out forwards;pointer-events:none}
 @keyframes boomf{0%{transform:scale(1);opacity:1}30%{transform:scale(9);opacity:1}100%{transform:scale(13);opacity:0}}
 .act.blink{animation:actb .3s steps(2) 1;border-color:var(--lamp)!important;background:#4a3a14!important}
@@ -1085,7 +1087,7 @@ const ABIL={
   diver:{name:'Potápěč',desc:l=>`Pod vodou má ${l*2}× kyslík. Voda zraňuje nejdřív ten. Po vynoření se obnoví.`},
   climber:{name:'Lezec',desc:l=>l>=3?'+30 % na úspěšný hod lanem. Lano stojí jen 1 akci.':`+${l*15} % na úspěšný hod lanem.`},
   jumper:{name:'Skokan',desc:l=>`Pád zraňuje o ${l} méně.`},
-  shooter:{name:'Střelec',desc:l=>`Za 1 akci střílí na přízrak až 2 pole rovně. Šance ${[0,60,80,100][l]} % na 1 pole, ${[0,40,60,80][l]} % na 2 pole.`},
+  shooter:{name:'Střelec',desc:l=>`Výstřel na přízrak za ${l>=3?1:2} ${l>=3?'akci':'akce'}, jen rovně. Vedle ${[0,70,90,90][l]} %, o 2 pole ${[0,50,70,70][l]} %.`},
   tracker:{name:'Stopař',desc:l=>`${l}× za level vymění tažený dílek za jiný. Nevybraný se zamíchá zpět.`},
   demo:{name:'Demolice',desc:l=>l===1?'Jeho výbuch nezpůsobí zával.':l===2?'Nese 2 dynamity. Výbuch nezpůsobí zával.':'Nese 3 dynamity. Výbuch bez závalu, stojí jen 1 akci.'},
   firefighter:{name:'Hasič',desc:l=>`${2*l+1} hašení za level. Když by ho měl popálit oheň, uhasí ho na svém poli (sousední ne).`},
@@ -1113,8 +1115,8 @@ const ROOMS_POS={
     tiles:[{kind:'T',feat:'quar',noLedge:true},{kind:'T',feat:'quar',noLedge:true}],short:'+2 karantény (zabíjí přízraky)'},
   spring:{name:'Regenerační laboratoř',desc:'Do balíčku přibudou 2 regenerační laboratoře. Kdo v ní ukončí tah, vyléčí se o 3 (sraženého postaví na nohy). Pod vodou nefunguje.',
     tiles:[{kind:'T',feat:'spring'},{kind:'T',feat:'spring'}],short:'+2 regenerační laboratoře (+3 na konci tahu)'},
-  bunker:{name:'Protiatomový kryt',desc:'Do balíčku přibudou 2 kryty. Do krytu se nedostane zával, přízrak ani voda a kdo v něm stojí, toho nezasáhne žádná událost.',
-    tiles:[{kind:'T',feat:'bunker'},{kind:'T',feat:'bunker'}],short:'+2 kryty (chrání před událostmi)'},
+  bunker:{name:'Protiatomový kryt',desc:'Do balíčku přibudou 2 kryty. Kdo do krytu vstoupí, dostane 2 štíty (nejvýš 2). Štít pohltí jedno libovolné zranění a pak zmizí. Do krytu se nedostane zával, přízrak ani voda a kdo v něm stojí, toho nezasáhne událost (kromě Paniky).',
+    tiles:[{kind:'T',feat:'bunker'},{kind:'T',feat:'bunker'}],short:'+2 kryty (2 štíty, chrání před událostmi)'},
   canteen:{name:'Kantýna',desc:'Do balíčku přibudou 2 kantýny. Kdo v kantýně ukončí tah, začne příští kolo se 2 akcemi navíc.',
     tiles:[{kind:'T',feat:'canteen'},{kind:'straight',feat:'canteen'}],short:'+2 kantýny (+2 akce do dalšího kola)'},
   serum:{name:'Sklad séra',desc:'Do balíčku přibudou 2 rovné chodby s ampulí regeneračního séra. Ampuli seber a vynes portálem. Za sérum si mezi levely koupíš +1 maximální život.',
@@ -1135,21 +1137,9 @@ const NEU_NAMES=['Archiv vzorků','Sklad chemikálií','Kryogenní sekce','Stroj
 // extra destičky (od 2. aktu do patra 3)
 const EXTRA_TILES=[()=>({kind:'cross',feat:'turret'}),()=>({kind:'straight',feat:'trap'}),()=>({kind:'cross',feat:'slime'}),()=>({kind:'T',feat:'core'}),()=>({kind:'straight',feat:'pipe'})];
 function neutralRooms(act){
-  act=act||1;
-  // 3A a 3C: jedna mírná a jedna ošklivá zvláštnost (vzácně žebřík, ale vždy s ošklivou destičkou), k tomu obyčejná destička.
-  // 3B (prostřední, odkud se jde všude) je vždy prasáčtější: ošklivá zvláštnost a s jistou šancí rovnou dvě. Žebřík nikdy.
-  // akt 1: zlý + basic · akt 2: zlý + basic + extra · akt 3: zlý + extra + extra
-  const bads=[()=>({kind:pick(['T','straight','corner']),feat:'fire'}),()=>({kind:pick(['T','straight','dead']),feat:'hazard'}),()=>({kind:pick(['T','straight']),feat:'monster'})];
-  const mild=()=>pick([{kind:'straight',feat:'squeeze'},{kind:'dead'},{kind:pick(['T','corner']),feat:'cave'}]);
-  const plain=()=>{const k=pick(['T','corner','straight','cross']),t={kind:k};if((k==='T'||k==='corner')&&Math.random()<.5)t.noLedge=true;return t;};
-  const extra=()=>pick(EXTRA_TILES)();
-  const names=shuffle(NEU_NAMES.slice());
-  const side=shuffle(['mild','bad']),stairsAt=Math.random()<.2?pick([0,1]):-1;
-  const tail=base=>act>=3?[base[0],extra(),extra()].concat(base[0].kind==='stairs'?[base[1]]:[]):act===2?base.concat([extra()]):base;
-  const mk=(i)=>{if(stairsAt===i)return tail([{kind:'stairs',st:{up:true,down:true,h:'EW'}},pick(bads)()]);   // žebřík je silný: vždy s ošklivou destičkou
-    const a=side[i]==='mild'?mild():pick(bads)();return tail([a,plain()]);};
-  const bi=shuffle([0,1,2]),b1=bads[bi[0]](),mid=Math.random()<.45?[b1,bads[bi[1]]()]:[b1,{kind:'cross'}];
-  return [{name:names[0],tiles:mk(0)},{name:names[1],tiles:tail(mid),nasty:true},{name:names[2],tiles:mk(1)}];
+  /* pravidla 2: každá neutrální místnost (patro 3, všechny akty) přidá 2 náhodné laboratorní destičky (můžou být i stejné) */
+  const names=shuffle(NEU_NAMES.slice()),extra=()=>pick(EXTRA_TILES)();
+  return [0,1,2].map(i=>({name:names[i],tiles:[extra(),extra()]}));
 }
 function tileShort(t){if(t.kind==='stairs')return 'žebřík';if(t.gem)return 'soška';if(t.serum)return 'ampule séra';const F={fire:'oheň',hazard:'radiace',monster:'doupě přízraku',squeeze:'úzký koridor',cave:'zával '+(ROMAN[t.cave]||''),turret:'střílna',trap:'past se dveřmi',slime:'sliz',core:'jádro radiace',pipe:'prasklé potrubí',canteen:'kantýna'};
   return t.feat?F[t.feat]||FEATNAME[t.feat]:t.kind==='dead'?'slepá ulička':'obyčejná';}
@@ -1160,11 +1150,11 @@ function tileDesc(t){
 }
 // typy levelů (modifikátory) pro patro 3: každé místnosti jeden, vybraný se už ve výpravě neobjeví
 const MODS={
-  lost:{name:'Ztracení',icon:'⌖',short:'každý začíná v jiném rohu',desc:'Výprava se rozdělila. Každá postava začíná v jiném rohu (nahoře, nebo patro nad dnem) v záchranné kapsli, ze které vede jen jedna cesta. Zóna je uprostřed, voda začíná úplně dole. Jeskyně tu nejde dokola: okraje jsou pevná zeď.'},
+  lost:{name:'Ztracení',icon:'⌖',short:'každý v jiném rohu, 2 štíty',desc:'Výprava se rozdělila, ale každý začíná se 2 štíty (štít pohltí jedno zranění). Každá postava začíná v jiném rohu (nahoře, nebo patro nad dnem) v záchranné kapsli, ze které vede jen jedna cesta. Zóna je uprostřed, voda začíná úplně dole. Jeskyně tu nejde dokola: okraje jsou pevná zeď.'},
   dark:{name:'Tma',icon:'◐',short:'vidíš jen kolem postav',desc:'Nejde proud. Vidíš jen dílky do 2 kroků po chodbách od některé postavy. Dílky, kde už jste byli, se zatáhnou do tmy a nevidíš, co na nich je.'},
   twin:{name:'Dvojitý zámek',icon:'⚙',short:'portál probudí až dvě zařízení',desc:'Portál probudí až dvě zařízení. Jedno je někde ve 3. patře, druhé 1 až 2 patra nade dnem. Obě musí někdo aktivovat.'},
-  portal:{name:'Na dohled',icon:'◎',short:'portál je vidět hned pod startem',desc:'Portál leží hned pod startem a je vidět od začátku. Přímo k němu ale cesta nevede, musíš si ji najít. Zóna se zařízením (4 × 2) se dotýká dna.'},
-  rush:{name:'Úprk',icon:'»',short:'poloviční čas i balíček',desc:'Poloviční čas a jen polovina dílků v balíčku. Pro zařízení se musí rychle, jinak se ztratíte.'},
+  portal:{name:'Na dohled',icon:'◎',short:'portál je vidět hned pod startem',desc:'Portál leží hned pod startem a je vidět od začátku. Přímo k němu ale cesta nevede, musíš si ji najít. Zóna se zařízením (4 × 2) je o patro nade dnem (předposlední a předpředposlední patro).'},
+  rush:{name:'Úprk',icon:'»',short:'poloviční čas, 2/3 balíčku',desc:'Poloviční čas a jen 2/3 dílků v balíčku (náhodně vybrané). Pro zařízení se musí rychle, jinak se ztratíte.'},
   lowox:{name:'Dusno',icon:'O₂',short:'2 řady bez kyslíku',desc:'Na začátku a po každé Záplavě (až když voda stoupne) se vylosují 2 řady nad vodou bez kyslíku. Může se stát, že dýchatelná nezůstane žádná. Oheň v nich nehoří a kdo v nich skončí tah, dostane 1 zranění (Potápěč místo toho spotřebuje kyslík). Kryt má vlastní vzduch.'}};
 function genMap(){
   const used=(RUN&&RUN.usedPos)||[],pos=shuffle(Object.keys(ROOMS_POS).filter(k=>!used.includes(k))),hos=shuffle(Object.keys(ROOMS_HOS)),neu=neutralRooms(RUN?RUN.act:1);   // vybraná příznivá místnost se už nenabídne
@@ -1365,12 +1355,12 @@ function applyMod(){
     G.noWrap=true;G.board[idx(START_X,G.startY)]=null;const top=0,low=Math.max(1,ROWS-2),L=0,R=COLS-1,n=G.chars.filter(c=>!c.dead).length,flip=Math.random()<.5;   /* rohy: nahoře a patro nad dnem, voda začíná úplně dole */
     G.W=ROWS;G.zone={x:Math.floor((COLS-3)/2),y:Math.floor((ROWS-3)/2)};   /* zóna uprostřed */
     const spots=n<=2?(flip?[[L,top],[R,low]]:[[R,top],[L,low]]):n===3?[[L,top],[R,top],flip?[L,low]:[R,low]]:[[L,top],[R,top],[L,low],[R,low]];
-    let si=0;
+    let si=0;G.chars.forEach(c=>{if(!c.dead)c.shield=2;});   /* Ztracení: všichni začínají se 2 štíty */
     G.chars.forEach((c,i)=>{if(c.dead)return;const [x,y]=spots[(si++)%spots.length];c.x=x;c.y=y;const d=x===L?[0,1,0,0]:x===R?[0,0,0,1]:(Math.random()<.5?[0,1,0,0]:[0,0,0,1]);
       if(!G.board[idx(x,y)])G.board[idx(x,y)]={t:{id:'pod'+i,kind:'dead',feat:'pod'},e:d,fire:false,rubble:false,start:true};});}
   if(m==='twin'){const yb=ROWS-2-rand(2);G.zones=[{x:0,y:2,w:COLS,h:1,n:0,found:false},{x:0,y:yb,w:COLS,h:1,n:0,found:false}];G.zone={x:-9,y:-9};}
-  if(m==='portal'){G.zones=[{x:rand(COLS-3),y:ROWS-2,w:4,h:2,n:0,found:false}];G.zone={x:-9,y:-9};const i=G.deck.findIndex(t=>t.kind==='exit');if(i>=0)G.deck.splice(i,1);const y=G.startY+1;if(inB(START_X,y))G.board[idx(START_X,y)]={t:{id:'exit',kind:'exit',feat:null},e:[1,1,1,1],fire:false,rubble:false,exit:true};}
-  if(m==='rush'){G.limit=Math.floor(G.limit/2);const ex=G.deck.findIndex(t=>t.kind==='exit'),et=ex>=0?G.deck.splice(ex,1)[0]:null;G.deck=G.deck.slice(0,Math.floor(G.deck.length/2));if(et)G.deck.splice(G.deck.length-rand(Math.min(10,G.deck.length+1)),0,et);}
+  if(m==='portal'){G.zones=[{x:rand(COLS-3),y:ROWS-3,w:4,h:2,n:0,found:false}];G.zone={x:-9,y:-9};const i=G.deck.findIndex(t=>t.kind==='exit');if(i>=0)G.deck.splice(i,1);const y=G.startY+1;if(inB(START_X,y))G.board[idx(START_X,y)]={t:{id:'exit',kind:'exit',feat:null},e:[1,1,1,1],fire:false,rubble:false,exit:true};}
+  if(m==='rush'){G.limit=Math.floor(G.limit/2);const ex=G.deck.findIndex(t=>t.kind==='exit'),et=ex>=0?G.deck.splice(ex,1)[0]:null;G.deck=shuffle(G.deck).slice(0,Math.round(G.deck.length*2/3));   /* 2/3 náhodně vybraných dílků */if(et)G.deck.splice(G.deck.length-rand(Math.min(10,G.deck.length+1)),0,et);}
   if(m==='lowox')rollNoOx();
 }
 // nízký kyslík: 3 náhodné řady nad vodou
@@ -1392,7 +1382,8 @@ function drawFitting(need,pred){
 }
 function placeCell(x,y,t,e,chainDir,step){
   const c={t,e:e.slice(),fire:false,rubble:false};
-  if(t.feat==='pipe')c.pipeV=!(e[1]||e[3]);   // trubky drží původní směr i po výbuchu
+  if(t.feat==='pipe')c.pipeV=!(e[1]||e[3]);
+  if(t.feat==='turret')c.tAx=Math.random()<.5?'h':'v';   // trubky drží původní směr i po výbuchu
   if(t.kind==='exit'){c.exit=true;}
   if(t.kind==='lever'){c.lever=true;log('Našli jste podivné zařízení! Kdo na pole vstoupí, probudí portál.','good');}
   G.board[idx(x,y)]=c; fresh.set(idx(x,y),fresh.size);
@@ -1511,6 +1502,7 @@ function radTest(c,label){
 }
 function landEffects(c){
   const lc=B(c.x,c.y);
+  if(lc&&lc.t.feat==='bunker'&&!lc.rubble&&(c.shield||0)<2){c.shield=2;log(`${c.name} si v krytu vzal(a) 2 štíty.`,'good');if(UI.ready)SEQ.push({k:'fx',x:c.x,y:c.y,text:'štíty 2',good:true});}   /* kryt: 2 štíty, nesčítá se nad 2 */
   if(lc&&lc.t.feat==='slime'&&!c.downed){log(`${c.name} šlápl(a) do slizu!`,'bad');dmg(c,3,'sliz');}
   if(!c.downed&&!c.dead)turretCheck(c);
   if(lc&&lc.lever&&!lc.on&&!G.leverOn&&!c.downed){lc.on=true;const tot=G.zones?G.zones.length:1,on=G.board.filter(q=>q&&q.lever&&q.on).length;
@@ -1565,7 +1557,9 @@ function applyGravity(){
 /* ---------- zranění ---------- */
 function dmg(c,n,why){
   if(n<=0||c.downed||c.dead||c.escaped)return;
-  if(G.evPhase&&onBoard(c)&&isBunker(c.x,c.y)){fx(c,'kryt',true);log(`${c.name} je v krytu, událost ho nezasáhla.`,'good');return;}
+  if(G.evPhase&&why!=='panika'&&onBoard(c)&&isBunker(c.x,c.y)){fx(c,'kryt',true);log(`${c.name} je v krytu, událost ho nezasáhla.`,'good');return;}   /* před Panikou kryt nechrání */
+  if(c.shield>0){c.shield--;log(`${c.name}: štít pohltil zranění (−${n}, ${why}). Zbývá štítů: ${c.shield}.`,'good');   /* štít pohltí celé jedno zranění */
+    if(UI.ready&&(SEQ.length||UI.playing||G.evPhase)){UI.shLag=UI.shLag||{};UI.shLag[c.id]=(UI.shLag[c.id]||0)+1;SEQ.push({k:'shield',cid:c.id,x:c.x,y:c.y});}else fx(c,'štít',true);return;}
   const real=Math.min(n,c.hp);
   c.hp=Math.max(0,c.hp-n);
   if(UI.ready&&(SEQ.length||UI.playing||G.evPhase)){UI.lag[c.id]=(UI.lag[c.id]||0)+real;SEQ.push({k:'hp',cid:c.id,n:real,text:'−'+n,x:c.x,y:c.y,mini:SEQ.length&&SEQ[SEQ.length-1].k==='mini'});}
@@ -1676,7 +1670,9 @@ function actOpenDoor(c,t){pushUndo();spend(c,1);const n=B(t.x,t.y);n.shut[t.d]=f
   if(t.d===S||t.d===N){G.ropes.forEach(r=>{if(r.x===t.x&&r.yBottom===(t.d===S?t.y:t.y-1)&&r.yTop<r.yBottom){const nb=ropeDown(r.x,r.yBottom);if(nb>r.yBottom){r.yBottom=nb;log('Lano se spustilo dál skrz otevřené dveře.');}}});}
   afterAction(c);settle();}
 // střílna: kdo vstoupí na pole kulometu nebo do laseru, 50 % na zásah; přízrak v cestě střelu schytá místo něj
-function laserCells(x,y){const out=[];for(let d=0;d<4;d++){let cx=x,cy=y;for(let k=0;k<COLS+ROWS;k++){if(!edgeOpen(cx,cy,d))break;[cx,cy]=NB(cx,cy,d);const n=B(cx,cy);if(!n||n.rubble||n.t.feat==='bunker')break;out.push({x:cx,y:cy,d,k:k+1});}}return out;}   /* do krytu ani přes zavřené dveře pasti nevidí */
+function turretDirs(x,y){const c=B(x,y);return c&&c.tAx==='v'?[N,S]:[E,Wd];}   /* střílna míří na dvě protilehlé strany */
+function laserCells(x,y){const out=[];for(const d of turretDirs(x,y)){let cx=x,cy=y;for(let k=0;k<COLS+ROWS;k++){if(!edgeOpen(cx,cy,d))break;[cx,cy]=NB(cx,cy,d);const n=B(cx,cy);if(!n||n.rubble||n.t.feat==='bunker')break;out.push({x:cx,y:cy,d,k:k+1});}}return out;}   /* do krytu ani přes zavřené dveře pasti nevidí */
+function actTurnTurret(c){const t=B(c.x,c.y);if(!t||t.t.feat!=='turret'||t.rubble||c.downed||remaining(c)<2)return;pushUndo();spend(c,2);t.tAx=t.tAx==='v'?'h':'v';SF('tick');log(`${c.name} otočil(a) střílnu: teď míří ${t.tAx==='v'?'nahoru a dolů':'do stran'}.`,'good');fx(c,'otočeno',true);afterAction(c);settle();}
 function turretCheck(c){turretTrig(c.x,c.y,c,null);}
 /* střílnu spustí kdokoli, kdo vstoupí do laseru (postava i přízrak); trefí první cíl v cestě */
 function turretTrig(px,py,c,mon){G.board.forEach((t,i)=>{if(!t||t.t.feat!=='turret'||t.rubble)return;const tx=i%COLS,ty=(i/COLS)|0;
@@ -1879,7 +1875,7 @@ function docBonus(c){const l=alv(c,'doctor');if(l>=3)return 2;if(l)G.info=true;r
 function healTargets(c){if(inWaterS(c))return [];return G.chars.filter(o=>standing(o)&&o.x===c.x&&o.y===c.y&&o.hp<o.maxHp).sort((p,q)=>(p===c?0:1)-(q===c?0:1));}   // sebe vždy jako první
 function actHeal(c,o){if(remaining(c)<2)return;pushUndo();spend(c,2);const db=docBonus(c),g=Math.min(2+db,o.maxHp-o.hp);if(db)log(`${c.name} (Doktor): bonus +${db}.`,'good');o.hp+=g;fx(o,'+'+g,true);log(`${c.name} ošetřil(a) ${o===c?'sám sebe':o.name} (+${g}).`,'good');afterAction(c);settle();}
 // Střelec: až 2 pole rovně po propojené chodbě, šance podle vzdálenosti
-const SHOOT_P=[[0,0],[.6,.4],[.8,.6],[1,.8]];
+const SHOOT_P=[[0,0],[.7,.5],[.9,.7],[.9,.7]];const shootCost=c=>alv(c,'shooter')>=3?1:2;
 function shootTargets(c){
   const l=alv(c,'shooter');if(!l)return [];const res=[];
   for(let d=0;d<4;d++){let x=c.x,y=c.y;for(let k=1;k<=2;k++){if(!edgeOpen(x,y,d))break;[x,y]=NB(x,y,d);const n=B(x,y);if(!n||n.rubble)break;
@@ -1887,7 +1883,7 @@ function shootTargets(c){
   return res;
 }
 function actShoot(c,t){
-  const m=t.m||t,p=t.p!=null?t.p:.6;pushUndo();spend(c,1);G.info=true;const ok=rollP(p,c.name,'výstřel na přízrak');
+  const m=t.m||t,p=t.p!=null?t.p:.6;if(remaining(c)<shootCost(c))return;pushUndo();spend(c,shootCost(c));G.info=true;const ok=rollP(p,c.name,'výstřel na přízrak');
   SEQ.push({k:'test',cid:c.id,label:`Výstřel na přízrak (${Math.round(p*100)} %)`,okTxt:'zásah',noTxt:'vedle',ok});
   if(ok){G.monsters=G.monsters.filter(q=>q!==m);log(`${c.name} zastřelil(a) přízrak.`,'good');}else log(`${c.name} minul(a) přízrak.`,'bad');
   afterAction(c);settle();
@@ -2846,7 +2842,7 @@ function renderGlows(){
     if(c.t.feat==='pipe'){const hz=!(c.pipeV!=null?c.pipeV:!(c.e[1]||c.e[3])),pts=hz?[[70,48,0],[30,56,.4],[26,58,.8]]:[[74,38,0],[20,48,.35],[26,50,.7],[74,40,.55]];h+=`<div class="gl pcold" style="${st}"></div><div class="gl pipe" style="${st}">${pts.map(([l,t,d])=>`<i style="left:${l}px;top:${t}px;animation-delay:${d}s"></i>`).join('')}</div>`;}
     if(c.t.feat==='canteen')h+=`<div class="gl cant" style="${st}"></div>`;
     if(c.t.feat==='bunker'&&flooded(y))h+=`<div class="gl bunkdry" style="${st};background-image:url(${tileImg(cellView(x,y,c))})"></div>`;   // do krytu voda nenateče
-    if(c.t.feat==='turret'){const ang=[-90,0,90,180][c.aim!=null?c.aim:(c.e[E]?E:c.e[Wd]?Wd:c.e[S]?S:N)];h+=`<div class="gl turret" data-tu="${i}" style="${st}"><i class="gun" style="background-image:url(${gunURL()});transform:rotate(${ang}deg)"></i></div>`;laserCells(x,y).forEach(q=>{if(unlit(q.x,q.y))return;const hz=q.d===E||q.d===Wd;
+    if(c.t.feat==='turret'){const A=[-90,0,90,180];h+=`<div class="gl turret" data-tu="${i}" style="${st}">${turretDirs(x,y).map(d=>`<i class="gun" style="background-image:url(${gunURL()});transform:rotate(${A[d]}deg)"></i>`).join('')}</div>`;laserCells(x,y).forEach(q=>{if(unlit(q.x,q.y))return;const hz=q.d===E||q.d===Wd;
       h+=`<div class="gl laser ${hz?'h':'v'}" data-tl="${i}" data-td="${q.d}" style="left:${q.x*CS}px;top:${q.y*CS}px"></div>`;});}
     if(c.t.feat==='spring'&&!flooded(y))h+=`<div class="gl spr" style="${st}"></div>`;
     if(c.t.feat==='quar')h+=`<div class="gl quar" data-qu="${i}" style="${st}"><svg viewBox="0 0 96 96"><polyline class="b1" points="26,22 34,30 30,38 40,44 36,52 46,58 44,66"/><polyline class="b2" points="70,20 62,28 68,36 58,42 64,50 54,58 60,66"/><polyline class="b3" points="28,40 40,36 48,44 58,38 70,46"/></svg></div>`;
@@ -2878,13 +2874,13 @@ function renderBadges(){
     if(c.t.feat==='cave')b.push(['cv','Zával '+ROMAN[c.t.cave],IC.rocks]);
     if(c.t.feat==='tele')b.push(['tp','Teleport: za 1 akci tě přenese na druhý',IC.tele]);
     if(c.t.feat==='quar')b.push(['qr','Karanténa: přízrak, který vstoupí, zahyne',IC.quar]);
-    if(c.t.feat==='turret')b.push(['tu','Střílna: kdo vstoupí do laseru (postava i přízrak), spustí ji (50 %). Trefí první postavu nebo přízrak v cestě (−1). Na poli střílny je mrtvý úhel.',IC.turret]);
+    if(c.t.feat==='turret')b.push(['tu','Střílna míří na dvě protilehlé strany. Kdo vstoupí do laseru (postava i přízrak), spustí ji (50 %). Trefí první postavu nebo přízrak v cestě (−1). Na jejím poli je mrtvý úhel a za 2 akce ji tam otočíš o 90°.',IC.turret]);
     if(c.t.feat==='trap')b.push(['tr','Past: kdo do ní vstoupí nebo jí propadá, toho chytí a zabouchnou se dveře (chytí i přízrak). Otevřeš je zvenku pohybem ze sousedního pole (1 akce), nebo dynamitem.',IC.trap]);
     if(c.t.feat==='slime')b.push(['sl','Sliz: vstup nebo propad −3, konec tahu −1.',IC.slime]);
     if(c.t.feat==='core')b.push(['co','Jádro radiace: při události Radiace ozáří okolí do 2 polí. Zasažený začne kolo o akci méně.',IC.core]);
     if(c.t.feat==='pipe')b.push(['pp','Prasklé potrubí: kdokoli sem vstoupí (i přízrak), voda stoupne o patro.',IC.pipe]);
     if(c.t.feat==='canteen')b.push(['ct','Kantýna: +2 akce příští tah',IC.canteen]);
-    if(c.t.feat==='bunker')b.push(['bu','Postava je chráněná před všemi událostmi',IC.bunker]);
+    if(c.t.feat==='bunker')b.push(['bu','Kryt: vstup = 2 štíty (každý pohltí jedno zranění). Chrání před událostmi kromě Paniky.',IC.bunker]);
     if(c.t.feat==='spring')b.push(['sp','Regenerace: +3 životy na konci tahu'+(flooded(y)?' (pod vodou nefunguje)':''),IC.flask]);
     b.forEach((q,k)=>h+=`<span class="fb ${q[0]}" style="left:${x*CS+4+k*22}px;top:${y*CS+4}px">${q[2]}<em>${q[1]}</em></span>`);});
   document.getElementById('badges').innerHTML=h;
@@ -2947,6 +2943,7 @@ function hpBarHTML(c){
   let hb='';for(let i=0;i<(c.permMax||c.maxHp);i++)hb+=`<i class="${i<hpv?'f':i>=c.maxHp?'x':''}"></i>`;
   const dl=alv(c,'diver')*2,ox=c.diveReady?dl:Math.min(dl,(c.whp||0)+((UI.oxyLag||{})[c.id]||0));
   if(dl){hb+='<span class="oxy">';for(let i=0;i<dl;i++)hb+=`<u class="${i<ox?'f':''}"></u>`;hb+='</span>';}
+  const sh=(c.shield||0)+((UI.shLag||{})[c.id]||0);if(sh>0){hb+='<span class="oxy shd">';for(let i=0;i<sh;i++)hb+='<u class="f"></u>';hb+='</span>';}
   const fl=alv(c,'firefighter');if(fl){hb+='<span class="oxy ff">';for(let i=0;i<ffMax(c);i++)hb+=`<u class="${i<c.uses.firefighter?'f':''}"></u>`;hb+='</span>';}
   return hb;
 }
@@ -3121,6 +3118,7 @@ function renderCrew(){
     const gone=!onBoard(c),can=canSelect(c);
     const hpv=c.hp+(UI.lag[c.id]||0);let hp='';for(let i=0;i<(c.permMax||MAXHP);i++)hp+=`<i class="${i<hpv?'':i<c.maxHp?'empty':'lost'}"></i>`;
     let ab='';{const dl=alv(c,'diver')*2;if(dl){const ox=c.diveReady?dl:Math.min(dl,(c.whp||0)+((UI.oxyLag||{})[c.id]||0));ab+='<span class="oxy" title="kyslík (Potápěč)">';for(let i=0;i<dl;i++)ab+=`<u class="${i<ox?'f':''}"></u>`;ab+='</span>';}
+     {const sh=(c.shield||0)+((UI.shLag||{})[c.id]||0);if(sh>0){ab+='<span class="oxy shd" title="štíty: každý pohltí jedno zranění">';for(let i=0;i<sh;i++)ab+='<u class="f"></u>';ab+='</span>';}}
      const fl=alv(c,'firefighter');if(fl){ab+=(c.uses.firefighter>0?'<span class="ffimm" title="Hasič: oheň na jeho poli uhasí místo zranění"></span>':'')+'<span class="oxy ff" title="hašení (Hasič)">';for(let i=0;i<ffMax(c);i++)ab+=`<u class="${i<c.uses.firefighter?'f':''}"></u>`;ab+='</span>';}}
     let ap='';if(c.downed)ap=`<i class="${c.used<1?'used':''}"></i>`;else{const bon=c.bonus||0,cap=2+bon,sp=Math.min(cap,c.sapNow||0),avail=Math.max(0,Math.min(cap-sp,2-c.used)),el2=c.used<3?1:0;
       ap=`<i class="ex ${el2?'used':''}" title="vyčerpání"></i>`;for(let k=0;k<cap;k++){const isB=k>=2,isS=k>=cap-sp;ap+=`<i class="${isB?'bon ':''}${isS?'sap':k<avail?'used':''}"${isS?' title="akce sebraná jádrem radiace"':isB?' title="akce navíc (kantýna)"':''}></i>`;}}
@@ -3167,7 +3165,7 @@ function renderActions(a){
     if(cell&&cell.serum)h+=`<button class="act grn" data-a="serum" ${a.inv.length<3?'':'disabled'}>${IC.vial.replace('<svg','<svg width="12" height="12"')} Vzít sérum <small>0</small></button>`;
     if(cell&&cell.gem)h+=`<button class="act gold" data-a="gem" ${a.inv.length<3&&tAllow('gem')?'':'disabled'}>Vzít sošku <small>0</small></button>`;
     if(gh.length)h+=`<button class="act pur" data-a="kill" ${rem>=2&&tAllow('kill')?'':'disabled'}${ex(2)}>Zabít přízrak <small>2</small></button>`;
-    shootTargets(a).forEach(t=>h+=`<button class="act pur" data-shoot="${t.id}" ${rem>=1?'':'disabled'}${ex(1)} title="Přízrak ${t.dist===1?'na sousedním poli':'o 2 pole dál'}">Výstřel ${Math.round(t.p*100)} % <small>1</small></button>`);
+    shootTargets(a).forEach(t=>h+=`<button class="act pur" data-shoot="${t.id}" ${rem>=shootCost(a)?'':'disabled'}${ex(shootCost(a))} title="Přízrak ${t.dist===1?'na sousedním poli':'o 2 pole dál'}">Výstřel ${Math.round(t.p*100)} % <small>${shootCost(a)}</small></button>`);
     if(douseTargets(a))h+=`<button class="act org" data-a="douse" ${rem>=1?'':'disabled'}${ex(1)} title="Uhasí oheň na tvém poli i na propojených sousedních">Hasit · ${a.uses.firefighter}× <small>1</small></button>`;
     const ht=healTargets(a),wet=inWaterS(a),canH=ht.length&&rem>=2&&tAllow('heal');
     const why=wet?'pod vodou léčit nejde':rem<2?'nemáš 2 akce':!ht.length?'všichni tady mají plné životy':'';
@@ -3176,6 +3174,7 @@ function renderActions(a){
     if(G.mode==='heal'&&canH)ht.forEach(o=>h+=`<button class="act grn" data-heal="${o.id}" title="Ošetřit ${o.name}">${portraitSVG(o,'hpic')} +2${dB?`<span style="color:var(--good)">(+${dB})</span>`:''}</button>`);
     rv.forEach(o=>h+=`<button class="act grn" data-rv2="${o.id}" ${rem>=2&&tAllow('revive')?'':'disabled'}${ex(2)}>${portraitSVG(o,'hpic')} Zvednout <small>2</small></button>`);
   }
+  if(!dn){const tc=B(a.x,a.y);if(tc&&tc.t.feat==='turret'&&!tc.rubble)h+=`<button class="act" data-a="tturn" ${rem>=2?'':'disabled'}${ex(2)} title="Otočí střílnu o 90°: bude mířit ${tc.tAx==='v'?'do stran':'nahoru a dolů'}">Otočit střílnu <small>2</small></button>`;}
   if(!dn){const tm=teleMate(a);if(tm)h+=`<button class="act org" data-a="tele" ${rem>=1?'':'disabled'}${ex(1)} title="${tm.fresh?'Druhý teleport ještě neleží na mapě: objevíš se s ním na náhodném místě.':'Přenese tě na druhý teleport.'}">Teleport <small>1</small></button>`;}
   if(onExit)h+=`<button class="act grn" data-a="escape" ${rem>=1&&tAllow('escape')?'':'disabled'}${ex(1)}${escBlocked(a)?' style="opacity:.5"':''}>Projít portálem <small>1</small></button>`;
   h+=`<button class="act end" data-a="end" ${tAllow('end')?'':'disabled'}>Ukončit tah</button></div>`;
@@ -3314,8 +3313,9 @@ function setupCamera(){
 }
 
 /* ================= MENU, ULOŽENÍ, PRAVIDLA ================= */
-const VERSION='0.83-beta';
+const VERSION='0.90-beta';
 const CHANGELOG=[
+  ['0.90-beta','Nová pravidla (pravidla 2)',['Rozehrané výpravy ze starších pravidel se dohrají ve starší verzi hry: hra to pozná sama a jedním klikem tě tam přepne (i online). Nové výpravy jedou podle nových pravidel.','Konec levelu: prošli všichni = nikdo nic neztrácí. Prošel aspoň jeden = 1 náhodná postava z těch, co neprošly, ztratí 1 max. život. Nikdo neprošel = 2 náhodné.','Kryt: kdo vstoupí, dostane 2 štíty (nejvýš 2). Štít pohltí jedno libovolné zranění a zmizí, léčit nejde, další návštěva krytu je doplní. Potápěči se nejdřív bere kyslík. Před Panikou kryt nechrání.','Patro 3: každá neutrální místnost přidá 2 náhodné laboratorní destičky (střílna, past, sliz, jádro, potrubí), ve všech aktech.','Střílna míří na dvě protilehlé strany (náhodně). Na jejím poli ji za 2 akce otočíš o 90°.','Na dohled: zóna se zařízením je o patro výš. Ztracení: všichni začínají se 2 štíty. Úprk: poloviční čas a 2/3 balíčku.','Střelec: výstřel jen rovně za 2 akce, vedle 70 % / o 2 pole 50 %; II: 90/70 %; III: 90/70 % za 1 akci.']],
   ['0.83-beta','Pořadí animací, dynamit, kamera u závalu',['Dílek s ampulí séra je rovná chodba, ne slepá ulička. Uložené hry se převedou samy, dílky už vyložené v rozehraném levelu zůstanou.','Pořadí animací: postava nejdřív dojde na dílek, pak dostane zranění (radiace, vyčerpání) a teprve pak spadne. Dřív občas spadla dřív, než tam vůbec vlezla, třeba při lezení po laně do radiace.','Dynamit pod nohama: na lanu nebo žebříku se udrží jen jeden (náhodně vybraný), ostatní spadnou.','Zával: po hodu kostkou jede kamera na každý padající zával zvlášť, jeden po druhém.','Online: hostům se přehrají i animace, které přibyly až během přehrávání.']],
   ['0.82-beta','Oprava pingu',['Ping už se sám nespouští: kontrola spojení, která běží každých 8 vteřin, se omylem hlásila jako ping od ostatních hráčů.','Ping má odpočet 5 vteřin, nedá se spamovat.']],
   ['0.81-beta','Ping a úpravy',['Ping: prostřední tlačítko myši blikne oranžovým rámečkem na dílku a ozve se zvuk. Online ho vidí všichni i se jménem toho, kdo pingnul. Kdo má místo mimo obrazovku, vidí u okraje blikající šipku, klik na ni tam posune kameru.','Deník vidí jen ten, kdo ho otevřel.','Tlačítko Balíček je pryč.','Obrazovka po levelu je širší a bez vodorovného posuvníku. Karty postav se vejdou vedle sebe a texty nepřetékají.','Kritická radiace: lísteček události se ukáže jen jednou a pak už běží jen testy (dřív problikl před testy znovu).']],
@@ -3621,7 +3621,7 @@ ${RR(RF('start',null,[0,1,0,1],{},'vstup'),RF('lever',null,[0,1,0,1],{},'zaříz
 <p>Průzkumník s 0 životy je <b>sražen</b>. Plazí se jen do stran a má 1 akci, portálem projít smí. Jiný průzkumník na stejném poli ho za 2 akce zvedne. Zvednutý má v tom kole už jen 1 akci. V levelu se neumírá.</p>
 <p>Level končí, jakmile nikdo nestojí v laboratoři.</p>
 <ul><li>Kdo prošel portálem, vynese své sošky.</li>
-<li>Kdo neprošel, má trvale <b>o 1 maximální život méně</b>. Kdo tak přijde o poslední, je ztracen navždy.</li>
+<li>Prošli všichni: nikdo nic neztrácí. Prošel aspoň jeden: <b>1 náhodná postava</b> z těch, co neprošly, má trvale o 1 maximální život méně. Neprošel nikdo: takhle přijdou o život <b>2 náhodné</b> postavy. Kdo přijde o poslední, je ztracen navždy.</li>
 <li>Výprava končí, až když nikdo nežije, nebo po vítězství.</li></ul>
 <h3>10. Vracení tahů</h3>
 <p>Krok, který <b>neodhalil nic nového</b>, jde vzít zpět, i ukončení tahu. Jakmile padne nová informace (dílek, kostka, test, karta, hod lanem), minulost se uzavře.</p>`,
@@ -3649,7 +3649,7 @@ ${RR(RF('T','tele',[0,1,1,1],{},'teleport'),RF('T','spring',[0,1,1,1],{},'regene
 <tr><td>Teleport</td><td colspan="2">1 akce: přenese tě na druhý. Neleží-li druhý na mapě, objeví se s tebou na náhodném místě.</td></tr>
 <tr><td>Karanténa</td><td colspan="2">Přízrak, který do ní vstoupí, zahyne.</td></tr>
 <tr><td>Regenerace</td><td colspan="2">Konec tahu tady: +3 životy, sraženého postaví. Pod vodou ne.</td></tr>
-<tr><td>Kryt</td><td colspan="2">Nedostane se do něj zával, přízrak ani voda (stojíš v suchu i pod hladinou), nezasáhne tě událost. Dynamit ho neprorazí.</td></tr>
+<tr><td>Kryt</td><td colspan="2">Kdo vstoupí, dostane 2 štíty (nejvýš 2, další návštěva je doplní). Štít pohltí jedno libovolné zranění (Potápěči se dřív bere kyslík). Do krytu se nedostane zával, přízrak ani voda, nezasáhne tě událost kromě Paniky. Dynamit ho neprorazí.</td></tr>
 <tr><td>Kantýna</td><td colspan="2">Konec tahu tady: příští kolo +2 akce.</td></tr>
 <tr><td>Sklad séra</td><td colspan="2">2 rovné chodby s ampulí. Vynes ji portálem.</td></tr>
 <tr><td>Depozitář</td><td colspan="2">1 destička se soškou a 1 obyčejná.</td></tr></table>`,
@@ -3662,15 +3662,15 @@ ${RR(RF('T','tele',[0,1,1,1],{},'teleport'),RF('T','spring',[0,1,1,1],{},'regene
 <tr><td>Ohnisko požáru</td><td colspan="2">2 hořící chodby · Požár</td></tr>
 <tr><td>Únik radiace</td><td colspan="2">2 radioaktivní dílky · Radiace</td></tr>
 <tr><td>Nestabilní laboratoř</td><td colspan="2">2 dílky se závalem · Zával</td></tr></table>
-<h3 class="h4">Neutrální místnosti (patro 3)</h3><p class="small">Přidají jednu destičku se zvláštností (oheň, radiace, doupě, zával, plazivka, slepá ulička, vzácně žebřík) a jednu obyčejnou. Prostřední bývá nejhorší. Každá má navíc <b>typ levelu</b> (další strana).</p>`,
+<h3 class="h4">Neutrální místnosti (patro 3)</h3><p class="small">Přidají 2 náhodné laboratorní destičky (střílna, past, sliz, jádro radiace, potrubí; můžou být i stejné). Každá má navíc <b>typ levelu</b> (další strana).</p>`,
 
 `${RX('III','Typy levelů (patro 3)')}<p class="small">Typ je na plánu jako ikonka. Typ, který si vyberete, se ve výpravě už neobjeví.</p>
 <table class="rtab rtsm">${Object.keys(MODS).map(k=>`<tr><td>${MODS[k].icon} ${MODS[k].name}</td><td colspan="2">${MODS[k].desc}</td></tr>`).join('')}</table>`,
 
-`${RX('IV','Destičky od 2. aktu')}<p class="small">Od druhého aktu přidává patro 3 i tyto destičky.</p>
+`${RX('IV','Laboratorní destičky')}<p class="small">Přidává je patro 3 (neutrální místnosti), po dvou.</p>
 ${RR(RF('cross','turret',[1,1,1,1],{},'střílna'),RF('straight','trap',[0,1,0,1],{},'past'),RF('cross','slime',[1,1,1,1],{},'sliz'),RF('T','core',[0,1,1,1],{},'jádro'),RF('straight','pipe',[0,1,0,1],{},'potrubí'))}
 <table class="rtab rtsm">
-<tr><td>Střílna</td><td colspan="2">Vstup do laseru (i přízrakem) ji spustí (50 %). Trefí první postavu nebo přízrak v cestě (−1). Na jejím poli je mrtvý úhel.</td></tr>
+<tr><td>Střílna</td><td colspan="2">Míří na dvě protilehlé strany (náhodně vodorovně, nebo svisle). Vstup do laseru (i přízrakem) ji spustí (50 %). Trefí první postavu nebo přízrak v cestě (−1). Na jejím poli je mrtvý úhel a za 2 akce ji tam otočíš o 90°.</td></tr>
 <tr><td>Past se dveřmi</td><td colspan="2">Chytí každého, kdo do ní vstoupí nebo jí propadá (i přízrak), a zabouchne dveře. Zvenku je otevřeš pohybem do ní (1 akce).</td></tr>
 <tr><td>Sliz</td><td colspan="2">Vstup nebo propad −3, konec tahu v něm −1.</td></tr>
 <tr><td>Jádro radiace</td><td colspan="2">Při Radiaci ozáří okolí: kdo je zasažen, má příští kolo o akci méně.</td></tr>
@@ -3681,7 +3681,7 @@ ${RR(RF('cross','turret',[1,1,1,1],{},'střílna'),RF('straight','trap',[0,1,0,1
 <tr><td>Potápěč</td><td colspan="2">Pod vodou kyslík na 2 / 4 / 6 kol. Voda bere nejdřív kyslík.</td></tr>
 <tr><td>Lezec</td><td colspan="2">Hod lanem +15 / +30 %. III: lano za 1 akci.</td></tr>
 <tr><td>Skokan</td><td colspan="2">Pád zraňuje o 1 / 2 / 3 méně.</td></tr>
-<tr><td>Střelec</td><td colspan="2">1 akce: střela na přízrak až 2 pole rovně (60/40, 80/60, 100/80 %).</td></tr>
+<tr><td>Střelec</td><td colspan="2">Výstřel na přízrak jen rovně (ne za roh): vedle / o 2 pole. I: 70/50 % za 2 akce, II: 90/70 % za 2 akce, III: 90/70 % za 1 akci.</td></tr>
 <tr><td>Stopař</td><td colspan="2">1 / 2 / 3× za level vymění tažený dílek.</td></tr>
 <tr><td>Demolice</td><td colspan="2">Výbuch bez závalu. II: 2 dynamity. III: 3 a výbuch za 1 akci.</td></tr>
 <tr><td>Hasič</td><td colspan="2">3 / 5 / 7 hašení za level. Oheň na svém poli uhasí místo zranění.</td></tr>
@@ -4373,8 +4373,8 @@ function loreOf(n){if(LORE[n.theme])return LORE[n.theme];
 function bigTile(t){
   const os=t.kind==='stairs'?[[1,1,1,1]]:orients(t,null),o=os.find(q=>q[1]||q[3])||os[0];
   return `<span class="cth"><img src="${tileImg(previewView(t,o))}" alt="">${t.kind==='stairs'?`<i class="lad" style="background-image:url(${LAD_URL})"></i>`:''}${t.feat==='fire'?`<i class="mfi">${IC.fire}</i>`:''}<em>${tileDesc(t)}${TILEHELP[t.serum?'serum':t.feat]?`<small>${TILEHELP[t.serum?'serum':t.feat]}</small>`:''}</em></span>`;}
-const TILEHELP={tele:'1 akce: přenese tě na druhý teleport',quar:'přízrak, který vstoupí, zahyne',spring:'konec tahu tady: +3 životy (ne pod vodou)',bunker:'chrání před událostmi, přízrakem, vodou i závalem',canteen:'kdo tu skončí tah, má příště +2 akce',
-  turret:'vstup do laseru: 50 % na −1 (na poli střílny ne)',trap:'chytí tě (i při pádu), dveře otevřeš pohybem zvenku',slime:'vstup nebo propad −3, konec tahu −1',core:'při Radiaci ozáří okolí: příští kolo o akci méně',pipe:'kdo vstoupí (i přízrak), voda stoupne o patro',serum:'ampule séra: vynes ji, za sérum koupíš +1 max. život'};
+const TILEHELP={tele:'1 akce: přenese tě na druhý teleport',quar:'přízrak, který vstoupí, zahyne',spring:'konec tahu tady: +3 životy (ne pod vodou)',bunker:'vstup: 2 štíty (pohltí zranění) · chrání před událostmi kromě Paniky, přízrakem, vodou i závalem',canteen:'kdo tu skončí tah, má příště +2 akce',
+  turret:'míří na 2 protilehlé strany · vstup do laseru: 50 % na −1 · na jejím poli: za 2 akce otočíš o 90°',trap:'chytí tě (i při pádu), dveře otevřeš pohybem zvenku',slime:'vstup nebo propad −3, konec tahu −1',core:'při Radiaci ozáří okolí: příští kolo o akci méně',pipe:'kdo vstoupí (i přízrak), voda stoupne o patro',serum:'ampule séra: vynes ji, za sérum koupíš +1 max. život'};
 function openConf(id){
   const n=RUN.map.nodes[id],P=photoURLs(n);closeConf();
   const d=document.createElement('div');d.id='mconf';
@@ -4835,6 +4835,7 @@ async function playSeqRun(){
     if(s.k==='douse'){lay.hidden=true;const cl=B(s.x,s.y);   /* hasič: oheň zhasne až teď, v kouři a páře */
       const fxl=document.getElementById('fx'),sm=document.createElement('div');sm.className='smoke';sm.style.left=s.x*CS+'px';sm.style.top=s.y*CS+'px';sm.innerHTML='<i></i><i></i><i></i><i></i><i></i>';fxl.appendChild(sm);
       SF(s.txt?'fire':'splash');if(s.txt)await sleep(600);particles((s.x+.5)*CS,(s.y+.6)*CS,22,['#d8d8d8','#a8a8a8','#eef4f8'],{sp:30,t:1.1,sz:4});await sleep(250);if(cl)delete cl.fireOut;render();floatText((s.x+.5)*CS,s.y*CS+10,s.txt||'uhašeno',true,'half');await sleep(900);setTimeout(()=>sm.remove(),900);continue;}
+    if(s.k==='shield'){lay.hidden=true;if(UI.shLag&&UI.shLag[s.cid])UI.shLag[s.cid]--;floatText((s.x+.5)*CS,s.y*CS+10,'štít',true,'half');SF('clink');render();await sleep(450);continue;}
     if(s.k==='oxy'){lay.hidden=true;if(UI.oxyLag&&UI.oxyLag[s.cid])UI.oxyLag[s.cid]--;floatText((s.x+.5)*CS,s.y*CS+10,'kyslík −1',true,'half');SF('bubble');render();await sleep(450);continue;}
     if(s.k==='evreset'){lay.hidden=true;await sleep(300);G.usedShow=null;const bx=document.getElementById('evcards');bx.classList.add('refresh');renderEvents();SF('card');await sleep(700);bx.classList.remove('refresh');continue;}
     if(s.k==='qkill'){await sleep(500);qzap(s.mid);await sleep(700);continue;}
@@ -5038,7 +5039,9 @@ function showOver(){
   if(!o.esc&&!RUN.done)SF('faint');
   if(!RUN.done){
     RUN.done=true;RUN.lastEsc=o.esc||0;
-    RUN.chars.forEach(r=>{r.lostNow=false;if(!r.alive)return;const g=G.chars[r.id];if(g.dead){r.permMax=0;r.alive=false;r.lostNow=true;}else if(!g.escaped){r.permMax--;r.lostNow=true;if(r.permMax<=0)r.alive=false;}});   // mrtvý nebo bez max. životů = ztracen do konce výpravy
+    {/* pravidla 2: všichni prošli = bez ztráty; aspoň jeden prošel = 1 náhodná postava z těch, co neprošly, ztratí 1 max. život; nikdo neprošel = 2 náhodné */
+    const cand=RUN.chars.filter(r=>r.alive&&!G.chars[r.id].dead&&!G.chars[r.id].escaped),k=!cand.length?0:G.chars.some(c=>c.escaped)?1:2,losers=shuffle(cand.slice()).slice(0,k);
+    RUN.chars.forEach(r=>{r.lostNow=false;r.luckyNow=false;if(!r.alive)return;const g=G.chars[r.id];if(g.dead){r.permMax=0;r.alive=false;r.lostNow=true;}else if(losers.includes(r)){r.permMax--;r.lostNow=true;if(r.permMax<=0)r.alive=false;}else if(!g.escaped)r.luckyNow=true;});}   // mrtvý nebo bez max. životů = ztracen do konce výpravy
     RUN.maxLvl=Math.max(RUN.maxLvl||0,G.nodeNum||RUN.level||1);
     if(G.tut)G.gems=Math.max(G.gems,3);
     const nd=curNode();RUN.bonus=nd&&nd.gem?1:0;RUN.carried=G.gems;RUN.earned=G.gems+RUN.bonus;RUN.gems+=RUN.earned;RUN.gemsTotal=(RUN.gemsTotal||0)+RUN.earned;
@@ -5069,7 +5072,7 @@ function renderShop(){
       const uc=a?upCost(a.lvl):0,nx=a&&a.lvl<ABIL_MAX?[...Array(ABIL_MAX-a.lvl)].map((_,k)=>`${ROMAN[a.lvl+k+1]}: ${ABIL[a.id].desc(a.lvl+k+1)}`).join('\n'):'';
       const tgt=RUN.sel&&!a&&r.alive&&!r.abil.some(q=>q&&q.id===RUN.sel);
       return `<div class="slot ${a?'full':''} ${RUN.sel?(tgt?'tgt':'dim'):''}" data-slot="${r.id}|${i}">${a?`<b>${ABIL[a.id].name} ${ROMAN[a.lvl]}</b><small>${fmtL(ABIL[a.id].desc(a.lvl))}</small>${a.lvl<ABIL_MAX?`<button class="btn up ${RUN.gems>=uc?'aff':''}" data-up="${r.id}|${i}" ${RUN.gems>=uc?'':'disabled'}>Vylepšit na ${ROMAN[a.lvl+1]} · ${uc} ${CUR}</button><span class="uptip">${ROMAN[a.lvl+1]}: ${ABIL_UPS[a.id](a.lvl+1)}</span>`:'<small class="maxl">nejvyšší úroveň</small>'}`:(tgt?`<small class="tgtl">sem: ${ABIL[RUN.sel].name}</small>`:'<small>prázdný slot · přetáhni sem schopnost</small>')}</div>`;}).join('');
-    return `<div class="scharc ${r.alive?'':'gone'}" data-sc="${r.id}"><div class="schead"><span class="sport">${portraitSVG(r)}${!g.escaped&&r.alive?'<span class="stun">✦✧✦</span>':''}</span><div><span class="rnrow"><input class="rnin" data-rn="${r.id}" maxlength="14" value="${escH(r.name)}" aria-label="Jméno postavy" title="Klikni a přepiš jméno"><button class="btn rrnd" data-rrnd="${r.id}" title="Jiné jméno (na ovladači X)">⟳</button></span><div class="hp">${hp}</div>${hpBtn}<small>${!r.alive?'ztracen(a) v hlubině':g.escaped?'prošel(a) portálem · plné životy':'neprošel(a) · max −1'}</small></div>${carry?`<span class="carry">${Array(carry).fill(`<i class="cg">${IC.idol}</i>`).join('')}</span>`:''}</div>${r.alive?slots:''}</div>`;
+    return `<div class="scharc ${r.alive?'':'gone'}" data-sc="${r.id}"><div class="schead"><span class="sport">${portraitSVG(r)}${r.lostNow&&r.alive?'<span class="stun">✦✧✦</span>':''}</span><div><span class="rnrow"><input class="rnin" data-rn="${r.id}" maxlength="14" value="${escH(r.name)}" aria-label="Jméno postavy" title="Klikni a přepiš jméno"><button class="btn rrnd" data-rrnd="${r.id}" title="Jiné jméno (na ovladači X)">⟳</button></span><div class="hp">${hp}</div>${hpBtn}<small>${!r.alive?'ztracen(a) v hlubině':g.escaped?'prošel(a) portálem · plné životy':r.lostNow?'neprošel(a) · max −1':'neprošel(a) · tentokrát bez ztráty'}</small></div>${carry?`<span class="carry">${Array(carry).fill(`<i class="cg">${IC.idol}</i>`).join('')}</span>`:''}</div>${r.alive?slots:''}</div>`;
   }).join('');
   const nm=G.node&&RUN.map&&RUN.map.nodes[G.node];
   const fail=!G.over.esc;
@@ -5173,6 +5176,7 @@ function onClick(ev){
     else if(k==='endall'&&!UI.endConfirm&&G.chars.some(c=>onBoard(c)&&!c.done&&!c.downed&&c.used<2)){UI.endConfirm=G.chars.filter(c=>onBoard(c)&&!c.done&&!c.downed&&c.used<2).map(c=>c.name).join(', ');SF('tick');render();clearTimeout(UI.ecT);UI.ecT=setTimeout(()=>{UI.endConfirm=null;render();},4000);}
     else if(k==='endall'){UI.endConfirm=null;t.classList.add('blink');SF('endturn');UI.busy=true;setTimeout(()=>{UI.busy=false;endAllTurns();},300);}
     else if(k==='tele'&&a){actTele(a);}
+    else if(k==='tturn'&&a){actTurnTurret(a);}
     else if(k==='douse'&&a){SF('splash');actDouse(a);}
     else if(k==='escape'&&a){if(escBlocked(a)){SF('hurt');floatText(a.x*CS+CS/2,a.y*CS+6,`Přece tu ${G.chars[2].name}e nenechám!`,false,'sm');log(`${a.name}: „Přece tu ${G.chars[2].name}e nenechám!“`,'bad');render();return;}SF('portal');flash('cyan',900);actEscape(a);}
     else if(k==='kill'&&a)actKill(a);
@@ -5355,7 +5359,7 @@ function netGuestStart(m){NET.started=true;NET.players=m.players;MP.on=true;MP.o
 /* ---------- zprávy ---------- */
 function netOnMsg(m){if(!m||m.from===NET.id||!NET.role)return;
   if(NET.role==='host'){let p=NET.players.findIndex(q=>q.id===m.from);if(p>=0)NET.players[p].seen=Date.now();
-    if(m.t==='hello'){if(m.v!==VERSION){netSend({t:'reject',to:m.from,why:`Máte jinou verzi hry (hostitel ${VERSION}, ty ${m.v}). Obnovte oba stránku.`});return;}
+    if(m.t==='hello'){if(m.v!==VERSION){netSend({t:'reject',to:m.from,hr:RULES,why:`Máte jinou verzi hry (hostitel ${VERSION}, ty ${m.v}). Obnovte oba stránku.`});return;}
       const re=NET.players.findIndex(q=>q.name===m.name&&q.on===false);
       if(re>=0){NET.players[re].id=m.from;NET.players[re].on=true;NET.players[re].seen=Date.now();if(NET.started){netSend({t:'start',to:m.from,own:MP.own,players:NET.players.map(q=>({id:q.id,name:q.name}))});NET.lastSt='';netQueueState(true);netBar();}else netBroadcastLobby();return;}
       if(p>=0){if(!NET.started)netBroadcastLobby();return;}
@@ -5377,7 +5381,7 @@ function netOnMsg(m){if(!m||m.from===NET.id||!NET.role)return;
     return;}
   /* host */
   if(m.to&&m.to!==NET.id)return;
-  if(m.t==='reject'){const w=m.why;netReset();showNetMenu(w);return;}
+  if(m.t==='reject'){if(m.hr&&m.hr!==RULES){const c=NET.code;netReset();if(goBuild(m.hr,'go=join&code='+c))return;}const w=m.why;netReset();showNetMenu(w);return;}
   if(m.t==='mping'){if(NET.started){const k=NET.players.findIndex(q=>q.id===m.from);pingRecv(m,k>=0?k:m.s);}return;}
   if(NET.hostId&&m.from!==NET.hostId)return;
   NET.hostSeen=Date.now();
@@ -5561,4 +5565,32 @@ document.addEventListener('mousedown',e=>{if(e.button!==1)return;const v=documen
 document.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest&&e.target.closest('#view'))e.preventDefault();},true);
 
 </script>
+<script>/* ================= VERZE PRAVIDEL =================
+   Každá výprava si v savu nese, podle jakých pravidel vznikla (RUN.rules; starší savy ho nemají = pravidla 1).
+   Rozehraná výprava se vždy dohraje ve verzi hry se stejnými pravidly: nová verze je v hry/hlubina-online/,
+   zmražené starší verze v podsložkách (v1/ …). Platí pro hru pro jednoho, lokální i online multiplayer. */
+const RULES=2,RULE_URL={1:'v1/',2:'./'};
+function saveRules(sv){return sv&&sv.RUN?(sv.RUN.rules||1):RULES;}
+function goBuild(r,q){const u=RULE_URL[r];if(!u)return false;const keep=/[?&]netlocal=1/.test(location.search)?'&netlocal=1':'';location.href=u+'?'+q+keep;return true;}
+function routeSave(sv,mode,back){const r=saveRules(sv);if(r===RULES||!RULE_URL[r])return false;const older=r<RULES;
+  const m=menuEl();m.hidden=false;UI.inMenu=true;
+  m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">${older?'STARŠÍ PRAVIDLA':'NOVĚJŠÍ PRAVIDLA'}</span><h1 style="font-size:38px">Rozehraná výprava</h1>
+    <p>${older?'Tahle výprava vznikla podle starších pravidel. Dohraješ ji ve starší verzi hry, ať se ti pravidla nezmění uprostřed. Nové výpravy už pojedou podle nových pravidel.':'Tahle výprava vznikla podle novějších pravidel. Otevře se v aktuální verzi hry.'}</p>
+    ${sv&&sv.RUN?`<p class="hint" style="text-align:center">${escH(saveSummary(sv))}</p>`:''}</div>
+    <div class="mbtns"><button class="mbtn primary" data-rgo="1">${older?'Pokračovat ve starší verzi':'Pokračovat v aktuální verzi'}</button><button class="mbtn ghost" data-menu="${back||'menu'}">Zpět</button></div></div>`;
+  m.querySelector('[data-rgo]').onclick=()=>goBuild(r,'go='+mode);return true;}
+(function(){
+  const NR=newRun;newRun=function(){const r=NR.apply(this,arguments);if(RUN)RUN.rules=RULES;return r;};
+  const CR=continueRun;continueRun=function(){if(routeSave(loadSave(),'sp'))return;return CR.apply(this,arguments);};
+  const SL=showLobby;showLobby=function(mode){if(mode==='cont'&&routeSave(loadSave(),'mp','mp'))return;return SL.apply(this,arguments);};
+  const NH=netHost;netHost=function(mode){if(mode==='cont'&&routeSave(loadSave(),'net','net'))return;return NH.apply(this,arguments);};
+  /* příchod z jiné verze: rovnou pokračovat / připojit se */
+  const q=new URLSearchParams(location.search),go=q.get('go');
+  if(go){const keep=q.get('netlocal')?'?netlocal=1':'';try{history.replaceState(null,'',location.pathname+keep);}catch(e){}
+    setTimeout(()=>{if(go==='sp'){MP.on=false;continueRun();}else if(go==='mp')showLobby('cont');else if(go==='net')netHost('cont');
+      else if(go==='join'&&q.get('code')){if(!NET.name)netSetName(netName());netJoin(q.get('code'));}},50);}
+})();
+</script>
 <script src="/stats.js" defer></script>
+</body>
+</html>
