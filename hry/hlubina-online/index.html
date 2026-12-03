@@ -997,6 +997,39 @@ p,small,li,em,.hint,.clore,.cdesc{text-wrap:pretty}
 .pinga{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--pc);background:#1a1206;color:var(--pc);font-weight:800;font-size:18px;padding:0;pointer-events:auto;cursor:pointer;animation:pingb .5s steps(1) infinite;box-shadow:0 0 14px var(--pc)}
 .pinga i{position:absolute;left:50%;top:50%;width:0;height:0;margin:-7px 0 0 -7px;border:7px solid transparent;border-left-color:var(--pc);transform-origin:7px 7px}
 .pinga i{margin:-7px 0 0 -7px}
+
+/* menu, nastavení, lobby */
+#bUndo,#bRules,#bSnd{display:none!important}
+.mrow3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin-top:6px}
+#menu .mrow3 .mbtn{justify-content:center;align-items:center;text-align:center;font-size:15px;padding:9px 6px;background:rgba(20,18,16,.9);border:1px solid #4a4036}
+#menu .mrow3 .mbtn.hot{border-color:var(--lamp);color:var(--lamp);background:linear-gradient(90deg,#2c2210,#1d160b)}
+.mjoin{display:flex;gap:8px;align-items:stretch}.mjoin input{width:110px;font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.18em;text-align:center;background:#141118;border:1px solid var(--line);color:var(--ink)}.mjoin .mbtn{flex:1}
+.setl{display:flex;flex-direction:column;gap:12px}
+.setr{display:grid;grid-template-columns:1fr 160px 44px;gap:12px;align-items:center;font-family:var(--display);font-size:17px;padding:8px 12px;background:rgba(20,18,16,.9);border:1px solid #4a4036}
+.setr input[type=range]{width:100%;accent-color:var(--lamp)}.setr b{text-align:right;color:var(--lamp)}
+.setr .mbtn{grid-column:2/4;justify-content:center;align-items:center}.setr.vol{grid-template-columns:1fr 34px 120px 34px 40px}.setr.vol .mbtn{grid-column:auto;padding:2px 0;font-size:18px}.setr .mbtn.on{border-color:var(--lamp);color:var(--lamp)}
+.lobby .lrow1{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lnmbox{display:flex;gap:8px;align-items:center}.lnmbox input{font-family:var(--display);font-size:16px;width:150px;padding:4px 8px;background:#141118;border:1px solid var(--line);color:var(--ink)}
+.lsm{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.lonline{display:flex;gap:10px;align-items:center}.lonline .netcode{font-size:30px}
+.lslot .lsn{display:flex;align-items:center;justify-content:center;gap:4px;text-transform:none;font-size:13px}
+.lrm{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px}.lrm:hover{color:var(--bad)}
+.lslot.me{background:rgba(255,255,255,.04)}
+.lslot .lwait{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:50px}
+.ltake{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:10px}.ltake .mbtn{flex-direction:row;gap:6px;align-items:center;font-size:15px}.ltake .pimg{width:24px;height:24px}
+.lmiss{text-align:center;margin-top:8px}.lk.dim{opacity:.5}
+/* tlačítka ovladače: větší a usazená na výšku textu */
+.gpb{width:21px!important;height:21px!important;font-size:13px!important;vertical-align:middle!important;position:relative;top:-2px}
+.act .gpb,.mk .gpb{width:18px!important;height:18px!important;font-size:11px!important;top:-1px}
+/* Y: akce přes celou obrazovku */
+#gpacts{position:fixed;inset:0;z-index:65;background:rgba(5,4,8,.78);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#gpacts .gpa-in{display:flex;flex-direction:column;gap:14px;align-items:center;max-width:min(760px,92vw)}
+#gpacts .gpa-h{font-family:var(--display);font-size:28px;letter-spacing:.04em}
+#gpacts .gpa-l{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#gpacts .gpa-b{font-family:var(--display);font-size:24px;padding:16px 26px;min-width:200px;text-align:center;background:var(--panel2);border:2px solid var(--line);color:var(--ink)}
+#gpacts .gpa-b.on{border-color:var(--lamp);color:var(--lamp);background:#2a2110;box-shadow:0 0 26px rgba(255,207,107,.35);transform:scale(1.06)}
+#gpacts .gpa-b small{display:block;font-size:13px;color:var(--muted);font-family:var(--body);margin-top:2px}
+#gpacts .gpa-f{font-size:16px;color:var(--muted)}
 </style>
 
 <div id="app">
@@ -2611,8 +2644,10 @@ const SND={ctx:null,on:true,mood:'calm',
     try{this.ctx=new AC();}catch(e){return;}
     const c=this.ctx;
     this.master=c.createGain();this.master.gain.value=this.on?.85:0;
+    /* dvě sběrnice: hudba a atmosféra / zvuky; každá i se svou cestou do dozvuku, ať hlasitost platí celá */
+    this.musG=c.createGain();this.sfxG=c.createGain();this.musR=c.createGain();this.sfxR=c.createGain();this.musG.connect(this.master);this.sfxG.connect(this.master);
     const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;this.master.connect(comp);comp.connect(c.destination);
-    this.rev=c.createConvolver();this.rev.buffer=this.impulse(3.2);const rg=c.createGain();rg.gain.value=.42;this.rev.connect(rg);rg.connect(this.master);
+    this.rev=c.createConvolver();this.rev.buffer=this.impulse(3.2);const rg=c.createGain();rg.gain.value=.42;this.rev.connect(rg);rg.connect(this.master);this.musR.connect(this.rev);this.sfxR.connect(this.rev);this.applyVol();
     this.noiseBuf=this.mkNoise(2,false);this.brownBuf=this.mkNoise(4,true);
     this.ambient();
   },
@@ -2622,7 +2657,10 @@ const SND={ctx:null,on:true,mood:'calm',
     for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}return b;},
   mkNoise(sec,brown){const c=this.ctx,n=c.sampleRate*sec,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;
     for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5;}else d[i]=w;}return b;},
-  out(wet){const g=this.ctx.createGain();g.connect(this.master);if(wet){const s=this.ctx.createGain();s.gain.value=wet;g.connect(s);s.connect(this.rev);}return g;},
+  out(wet){const M=this._mus,g=this.ctx.createGain();g.connect(M?this.musG:this.sfxG);if(wet){const s=this.ctx.createGain();s.gain.value=wet;g.connect(s);s.connect(M?this.musR:this.sfxR);}return g;},
+  applyVol(){if(!this.ctx||!this.musG)return;const t=this.ctx.currentTime;[[this.musG,SET.mus],[this.musR,SET.mus],[this.sfxG,SET.sfx],[this.sfxR,SET.sfx]].forEach(([g,v])=>g.gain.setTargetAtTime(v,t,.08));},
+  mt(...a){this._mus=1;try{this.tone(...a);}finally{this._mus=0;}},
+  mn(...a){this._mus=1;try{this.noise(...a);}finally{this._mus=0;}},
   env(g,t,a,peak,dur){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);},
   tone(f,dur,o){if(!this.ctx)return;o=o||{};const c=this.ctx,t=c.currentTime+(o.delay||0),os=c.createOscillator(),g=c.createGain();
     os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
@@ -2630,7 +2668,8 @@ const SND={ctx:null,on:true,mood:'calm',
   noise(dur,o){if(!this.ctx)return;o=o||{};const c=this.ctx,t=c.currentTime+(o.delay||0),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
     s.buffer=o.brown?this.brownBuf:this.noiseBuf;s.loop=true;f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.fto)f.frequency.exponentialRampToValueAtTime(o.fto,t+dur);f.Q.value=o.q||1;
     s.connect(f);f.connect(g);g.connect(this.out(o.wet));this.env(g,t,o.a||.01,o.gain||.1,dur);s.start(t,Math.random());s.stop(t+dur+.05);},
-  ambient(){
+  ambient(){this._mus=1;try{this.ambient0();}finally{this._mus=0;}},
+  ambient0(){
     const c=this.ctx;
     // dron
     const dg=c.createGain();dg.gain.value=.0;dg.connect(this.out(.3));dg.gain.linearRampToValueAtTime(.05,c.currentTime+4);
@@ -2647,14 +2686,14 @@ const SND={ctx:null,on:true,mood:'calm',
   },
   loop(){
     if(!this.ctx)return;const self=this;
-    const drip=()=>{if(self.on){const f=1300+Math.random()*1100;self.tone(f,.16,{to:f*.45,gain:.035,wet:1.2});if(Math.random()<.4)self.tone(f*.8,.12,{to:f*.4,gain:.02,wet:1.2,delay:.18});}
+    const drip=()=>{if(self.on){const f=1300+Math.random()*1100;self.mt(f,.16,{to:f*.45,gain:.035,wet:1.2});if(Math.random()<.4)self.mt(f*.8,.12,{to:f*.4,gain:.02,wet:1.2,delay:.18});}
       setTimeout(drip,1400+Math.random()*4200);};
     const pad=()=>{if(self.on&&self.mood!=='heart'){const sc=[110,130.8,146.8,164.8,98,87.3,196,174.6],f=sc[Math.random()*sc.length|0];
-        const dur=self.mood==='tense'?4:7;self.tone(f,dur,{a:dur*.4,gain:.022,wet:1.5,type:'sine'});self.tone(f*1.005,dur,{a:dur*.45,gain:.016,wet:1.5,type:'triangle'});
-        if(self.mood==='tense')self.tone(f*1.06,dur*.8,{a:1,gain:.012,wet:1.2});}
+        const dur=self.mood==='tense'?4:7;self.mt(f,dur,{a:dur*.4,gain:.022,wet:1.5,type:'sine'});self.mt(f*1.005,dur,{a:dur*.45,gain:.016,wet:1.5,type:'triangle'});
+        if(self.mood==='tense')self.mt(f*1.06,dur*.8,{a:1,gain:.012,wet:1.2});}
       setTimeout(pad,(self.mood==='tense'?2600:6000)+Math.random()*5000);};
-    const creak=()=>{if(self.on&&Math.random()<.6){self.noise(1.4,{f:180+Math.random()*120,fto:90,q:8,gain:.03,a:.4,wet:.8});}setTimeout(creak,9000+Math.random()*14000);};
-    const heart=()=>{if(self.mood==='heart'&&self.on){self.tone(58,.16,{to:40,gain:.32});self.tone(52,.14,{to:36,gain:.24,delay:.22});}setTimeout(heart,self.mood==='heart'?820:1200);};
+    const creak=()=>{if(self.on&&Math.random()<.6){self.mn(1.4,{f:180+Math.random()*120,fto:90,q:8,gain:.03,a:.4,wet:.8});}setTimeout(creak,9000+Math.random()*14000);};
+    const heart=()=>{if(self.mood==='heart'&&self.on){self.mt(58,.16,{to:40,gain:.32});self.mt(52,.14,{to:36,gain:.24,delay:.22});}setTimeout(heart,self.mood==='heart'?820:1200);};
     setTimeout(drip,800);setTimeout(pad,1500);setTimeout(creak,5000);heart();
   },
   setMood(m){if(m===this.mood)return;this.mood=m;if(this.drone&&this.ctx)this.drone.gain.setTargetAtTime(m==='heart'?.015:m==='tense'?.07:.05,this.ctx.currentTime,1.5);},
@@ -3313,8 +3352,9 @@ function setupCamera(){
 }
 
 /* ================= MENU, ULOŽENÍ, PRAVIDLA ================= */
-const VERSION='0.90-beta';
+const VERSION='0.91-beta';
 const CHANGELOG=[
+  ['0.91-beta','Nové menu a multiplayer',['Hlavní menu: Hra jednoho hráče, Multiplayer, Tutoriál, Nastavení; pod tím Changelog, Tabulka výprav a Pravidla.','Multiplayer: Pokračovat / Načíst / Nová výprava, pak lobby se 4 sloty. Každý hráč hraje ovladačem nebo myší, libovolně kombinovat.','Online se zapíná přímo v lobby (🌐 Hrát i online). Na každém PC můžou hrát i dva a víc hráčů – myš i ovladače.','Nastavení: hlasitost hudby a zvuků, celá obrazovka, kamera při událostech.','Menu ve hře: Zpět do hry, Uložit hru, Nastavení, Pravidla, Ukončit hru (do hlavního menu).','Horní lišta ve hře jen Deník a Menu.','Ovladač: Y otevře velkou nabídku akcí přes obrazovku, B vrací do hry. Větší tlačítka A B X Y.']],
   ['0.90-beta','Nová pravidla (pravidla 2)',['Uložené a rozehrané výpravy pokračují v nové verzi podle nových pravidel.','Konec levelu: prošli všichni = nikdo nic neztrácí. Prošel aspoň jeden = 1 náhodná postava z těch, co neprošly, ztratí 1 max. život. Nikdo neprošel = 2 náhodné.','Kryt: kdo vstoupí, dostane 2 štíty (nejvýš 2). Štít pohltí jedno libovolné zranění a zmizí, léčit nejde, další návštěva krytu je doplní. Potápěči se nejdřív bere kyslík. Před Panikou kryt nechrání.','Patro 3: každá neutrální místnost přidá 2 náhodné laboratorní destičky (střílna, past, sliz, jádro, potrubí), ve všech aktech.','Střílna míří na dvě protilehlé strany (náhodně). Na jejím poli ji za 2 akce otočíš o 90°.','Na dohled: zóna se zařízením je o patro výš. Ztracení: všichni začínají se 2 štíty. Úprk: poloviční čas a 2/3 balíčku.','Střelec: výstřel jen rovně za 2 akce, vedle 70 % / o 2 pole 50 %; II: 90/70 %; III: 90/70 % za 1 akci.']],
   ['0.83-beta','Pořadí animací, dynamit, kamera u závalu',['Dílek s ampulí séra je rovná chodba, ne slepá ulička. Uložené hry se převedou samy, dílky už vyložené v rozehraném levelu zůstanou.','Pořadí animací: postava nejdřív dojde na dílek, pak dostane zranění (radiace, vyčerpání) a teprve pak spadne. Dřív občas spadla dřív, než tam vůbec vlezla, třeba při lezení po laně do radiace.','Dynamit pod nohama: na lanu nebo žebříku se udrží jen jeden (náhodně vybraný), ostatní spadnou.','Zával: po hodu kostkou jede kamera na každý padající zával zvlášť, jeden po druhém.','Online: hostům se přehrají i animace, které přibyly až během přehrávání.']],
   ['0.82-beta','Oprava pingu',['Ping už se sám nespouští: kontrola spojení, která běží každých 8 vteřin, se omylem hlásila jako ping od ostatních hráčů.','Ping má odpočet 5 vteřin, nedá se spamovat.']],
@@ -3375,35 +3415,62 @@ function loadSave(){try{const s=localStorage.getItem('hlubina-save');if(!s)retur
 function clearSave(){try{localStorage.removeItem('hlubina-save');}catch(e){}}
 
 function menuEl(){let m=document.getElementById('menu');if(!m){m=document.createElement('div');m.id='menu';document.body.appendChild(m);}return m;}
-function showMenu(sub){
-  UI.inMenu=true;MPL=null;const sv=loadSave(),m=menuEl();m.hidden=false;
-  if(sub==='mp'){const np=gpList().length;
-    m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">LOKÁLNÍ MULTIPLAYER</span><h1 style="font-size:46px">Multiplayer</h1><p>Dva až čtyři hráči, každý s vlastním ovladačem, jeden gauč. Připojeno ovladačů: <b>${np}</b> ze 3.</p></div>
-    <div class="mbtns">${sv&&sv.RUN.chars.some(r=>r.alive)?`<button class="mbtn primary" data-menu="mpcont">Pokračovat ve výpravě<small>${escH(saveSummary(sv))} · ovladače se znovu přiřadí</small></button>`:''}
-      <button class="mbtn" data-menu="loadmp">Načíst uloženou hru<small>${loadSlots().length?loadSlots().length+' uložených · ':''}nebo ze souboru</small></button>
-      <button class="mbtn ${sv?'':'primary'}" data-menu="mpnew">Nová výprava<small>${sv?'poslední hra zůstane jen v uložených':'každý si vybere postavu'}</small></button>
-      <button class="mbtn ghost" data-menu="menu">Zpět</button></div><div class="mver">verze ${VERSION}</div></div>`;return;}
+function showMenu(sub,err){
+  UI.inMenu=true;if(!(LB&&sub==='lobby'))MPL=null;const sv=loadSave(),m=menuEl();m.hidden=false;const alive=sv&&sv.RUN.chars.some(r=>r.alive);
+  if(sub==='mp'){
+    m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">2–4 HRÁČI</span><h1 style="font-size:46px">Multiplayer</h1><p>Ovladače, myš i online. Hráče přidáš v dalším kroku.</p></div>
+    <div class="mbtns">${alive?`<button class="mbtn primary" data-menu="mpcont">Pokračovat<small>${escH(saveSummary(sv))}</small></button>`:''}
+      <button class="mbtn" data-menu="loadmp">Načíst hru</button>
+      <button class="mbtn ${alive?'':'primary'}" data-menu="mpnew">Nová výprava</button></div>
+    <div class="mjoin"><input id="netCode" maxlength="6" placeholder="KÓD" aria-label="Kód online hry"><button class="mbtn" data-menu="mpjoin">Připojit se<small>k online hře kamaráda</small></button></div>
+    ${err?`<p class="neterr">${escH(err)}</p>`:''}
+    <div class="mbtns"><button class="mbtn ghost" data-menu="menu">Zpět</button></div></div>`;return;}
   if(sub==='sp'){
-    const cont=sv&&sv.RUN.chars.some(r=>r.alive)?`<button class="mbtn primary" data-menu="continue">Pokračovat ve výpravě<small>${sv.RUN.onMap||!sv.G?'plán laboratoře':`${lvlName(sv.RUN,sv.G)} · kolo ${sv.G.round}`}${sv.RUN.act>1?' · akt '+sv.RUN.act:''} · ${sv.RUN.chars.map(c=>c.name).join(', ')}</small></button>`:'';
-    m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">LAB 7 · SEKTOR HLUBINA</span><h1 style="font-size:46px">Hra pro jednoho</h1><p>Ovládáš celou výpravu sám, myší nebo ovladačem.</p></div>
-    <div class="mbtns">${cont}<button class="mbtn" data-menu="loadsp">Načíst uloženou hru<small>${loadSlots().length?loadSlots().length+' uložených · ':''}nebo ze souboru</small></button><button class="mbtn ${cont?'':'primary'}" data-menu="new">${cont?'Začít novou výpravu':'Start výpravy'}<small>${cont?'poslední hra zůstane jen v uložených':'pojmenuj průzkumníky a sestup'}</small></button>
-      <button class="mbtn ghost" data-menu="menu">Zpět</button></div><div class="mver">verze ${VERSION}</div></div>`;return;}
+    const cont=alive?`<button class="mbtn primary" data-menu="continue">Pokračovat<small>${sv.RUN.onMap||!sv.G?'plán laboratoře':`${lvlName(sv.RUN,sv.G)} · kolo ${sv.G.round}`}${sv.RUN.act>1?' · akt '+sv.RUN.act:''}</small></button>`:'';
+    m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">MYŠ NEBO OVLADAČ</span><h1 style="font-size:46px">Hra jednoho hráče</h1></div>
+    <div class="mbtns">${cont}<button class="mbtn" data-menu="loadsp">Načíst hru</button><button class="mbtn ${cont?'':'primary'}" data-menu="new">Nová výprava</button>
+      <button class="mbtn ghost" data-menu="menu">Zpět</button></div></div>`;return;}
+  if(sub==='settings'){showSettings();return;}
+  if(UI.menuFromGame&&(RUN||(G&&G.tut))){   /* menu během hry */
+    m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">${NET.started?'ONLINE · '+escH(NET.code||''):'PAUZA'}</span><h1 style="font-size:52px">Menu</h1></div>
+    <div class="mbtns"><button class="mbtn primary" data-menu="back">Zpět do hry</button>
+      ${liveSaveData()&&NET.role!=='guest'?'<button class="mbtn" data-menu="save">Uložit hru</button>':''}
+      <button class="mbtn" data-menu="settings">Nastavení</button>
+      <button class="mbtn" data-menu="rules">Pravidla</button>
+      <button class="mbtn" data-menu="quitgame">Ukončit hru<small>${NET.started?(NET.role==='host'?'hra se uloží, kamarády to odpojí':'odpojíš se, za tebe dohraje hostitel'):'do hlavního menu · hra zůstane uložená'}</small></button></div>
+    <div class="mver">verze ${VERSION}</div></div>`;return;}
   m.innerHTML=`<div class="mwrap">
     <div class="mtitle"><span class="mt-k">LAB 7 · SEKTOR HLUBINA</span><h1>HLUBINA</h1><p>Kooperativní sestup do opuštěné laboratoře.</p></div>
     <div class="mbtns">
-      <button class="mbtn primary" data-menu="sp">Hra pro jednoho<small>${sv&&sv.RUN.chars.some(r=>r.alive)?'pokračovat nebo nová výprava':'myš nebo ovladač'}</small></button>
-      <button class="mbtn" data-menu="mp">Multiplayer<small>2–4 hráči · ovladače</small></button>
-      <button class="mbtn" data-menu="net">Online multiplayer <span class="betatag">beta</span><small>hraj s kamarády přes internet · kód hry</small></button>
-      <button class="mbtn" data-menu="tut">Tutoriál<small>krok za krokem první výprava</small></button>
-      <button class="mbtn" data-menu="rules">Pravidla<small>sešit pravidel jako u deskové hry</small></button>
-      <button class="mbtn" data-menu="scores">Tabulka výprav<small>nejlepší skóre</small></button>
-      <button class="mbtn" data-menu="log">Co je nového<small>changelog</small></button>
-      <button class="mbtn" data-menu="test">Test room<small>všechny dílky, typy levelů, rychlé ladění</small></button>
-      ${liveSaveData()?'<button class="mbtn" data-menu="save">Uložit hru<small>pojmenovaná uložená hra, i jako soubor</small></button>':''}
-      ${UI.menuFromGame?'<button class="mbtn ghost" data-menu="back">Zpět do hry</button>':''}
+      <button class="mbtn primary" data-menu="sp">Hra jednoho hráče</button>
+      <button class="mbtn" data-menu="mp">Multiplayer<small>ovladače · myš · online</small></button>
+      <button class="mbtn" data-menu="tut">Tutoriál</button>
+      <button class="mbtn" data-menu="settings">Nastavení</button>
     </div>
+    <div class="mrow3"><button class="mbtn sm" data-menu="log">Changelog</button><button class="mbtn sm hot" data-menu="scores">Tabulka výprav</button><button class="mbtn sm" data-menu="rules">Pravidla</button></div>
+    <div class="mbtns">${/[?&]test/.test(location.search)?'<button class="mbtn ghost" data-menu="test">Test room</button>':''}<button class="mbtn ghost" data-menu="quit">Ukončit hru</button></div>
     <div class="mver">verze ${VERSION}</div></div>`;
 }
+/* ---------- nastavení ---------- */
+const SET={mus:.7,sfx:.85};
+try{const o=JSON.parse(localStorage.getItem('hlubina-set')||'null');if(o){if(o.mus!=null)SET.mus=+o.mus;if(o.sfx!=null)SET.sfx=+o.sfx;}else if(localStorage.getItem('hlubina-snd')==='0'){SET.mus=0;SET.sfx=0;}}catch(e){}
+function setSave(){try{localStorage.setItem('hlubina-set',JSON.stringify(SET));}catch(e){}SND.applyVol&&SND.applyVol();}
+function showSettings(){const m=menuEl();m.hidden=false;UI.inMenu=true;const fs=!!document.fullscreenElement,pct=v=>Math.round(v*100);
+  m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">HLUBINA</span><h1 style="font-size:46px">Nastavení</h1></div>
+  <div class="setl">
+    ${[['mus','Hudba a atmosféra'],['sfx','Zvuky']].map(([k,t])=>`<div class="setr vol"><span>${t}</span><button class="mbtn sm" data-setv="${k}:-1">−</button><input type="range" min="0" max="100" value="${pct(SET[k])}" data-set="${k}"><button class="mbtn sm" data-setv="${k}:1">+</button><b>${pct(SET[k])}</b></div>`).join('')}
+    <div class="setr"><span>Celá obrazovka</span><button class="mbtn sm ${fs?'on':''}" data-sett="fs">${fs?'Zapnuto':'Vypnuto'}</button></div>
+    <div class="setr"><span>Kamera sleduje události</span><button class="mbtn sm ${UI.autoCam?'on':''}" data-sett="cam">${UI.autoCam?'Zapnuto':'Vypnuto'}</button></div>
+  </div>
+  <div class="mbtns"><button class="mbtn ghost" data-menu="menu">Zpět</button></div></div>`;}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.set)return;SET[t.dataset.set]=(+t.value)/100;const b=t.parentNode.querySelector('b');if(b)b.textContent=t.value;SND.init();setSave();});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.set){SF('tick');}});
+document.addEventListener('click',e=>{const v=e.target.closest('[data-setv]');if(v){const [k,d]=v.dataset.setv.split(':');SET[k]=Math.max(0,Math.min(1,Math.round(SET[k]*10+(+d))/10));SND.init();setSave();SF('tick');const key=keyOf(v);showSettings();GPF.key=key;return;}
+  const b=e.target.closest('[data-sett]');if(!b)return;const k=b.dataset.sett;SF('tick');
+  if(k==='fs'){const d=document;const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(showSettings,120));return;}
+  if(k==='cam'){UI.autoCam=!UI.autoCam;const za=document.getElementById('zAuto');if(za)za.classList.toggle('on',UI.autoCam);try{localStorage.setItem('hlubina-autocam',UI.autoCam?'1':'0');}catch(x){}showSettings();}});
+function quitToMain(){if(NET.started){if(NET.role==='host'){try{saveGame();}catch(x){}}netSend({t:'bye'});setTimeout(()=>location.reload(),150);return;}
+  UI.menuFromGame=false;endTut();closeModal();hideMap();MP.on=false;showMenu();}
 function hideMenu(){UI.inMenu=false;menuEl().hidden=true;}
 function showNaming(diff){
   const m=menuEl();m.hidden=false;UI.inMenu=true;diff=diff||UI.nameDiff||'normal';UI.nameDiff=diff;
@@ -3506,6 +3573,7 @@ function setupMenu(){
     if(b.dataset.reroll!=null){const used=CHARS.map((c,i)=>(document.getElementById('nm'+i)||{}).value);const opts=NAMES.filter(n=>!used.includes(n));document.getElementById('nm'+b.dataset.reroll).value=pick(opts);SF('tick');return;}
     if(b.dataset.pg!=null){bookGo(+b.dataset.pg);return;}
     const k=b.dataset.menu;SF('card');
+    if(['continue','go','tut','test'].includes(k))UI.menuFromGame=false;
     if(k==='continue'){MP.on=false;continueRun();}
     else if(k==='sp')showMenu('sp');
     else if(k==='mp')showMenu('mp');
@@ -3517,13 +3585,16 @@ function setupMenu(){
     else if(k==='save')showSaveScreen('menu');
     else if(k==='loadsp')showLoadScreen('sp');
     else if(k==='loadmp')showLoadScreen('mp');
-    else if(k==='net')showNetMenu();
     else if(k==='log')showChangelog();
     else if(k==='scores')showScores();
     else if(k==='test')showTestSetup();
     else if(k==='tut'){MP.on=false;startTutorial();}
     else if(k==='menu')showMenu();
-    else if(k==='back')hideMenu();
+    else if(k==='back'){hideMenu();if(UI.menuFromGame==='map'&&RUN)showMap();}
+    else if(k==='settings')showSettings();
+    else if(k==='quitgame')quitToMain();
+    else if(k==='quit'){location.href=/lygames/.test(location.hostname)?'/':'https://www.lygames.cz/';}
+    else if(k==='mpjoin'){const c=((document.getElementById('netCode')||{}).value||'').trim();if(c.length<4){showMenu('mp','Zadej kód hry.');return;}netJoin(c);}
   });
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('nm0')&&UI.inMenu&&!menuEl().hidden)startRun();});
 }
@@ -3994,7 +4065,7 @@ function mapEl(){let m=document.getElementById('rmap');if(!m){m=document.createE
     if(e.target.closest('[data-mback]')||e.target.id==='mconf'){closeConf();return;}
     if(e.target.closest('#mconf'))return;
     const n=e.target.closest('[data-node]');if(n&&n.classList.contains('can')){SF('card');openConf(n.dataset.node);return;}
-    if(e.target.closest('[data-mapmenu]')){hideMap();UI.menuFromGame=false;showMenu();}});}
+    if(e.target.closest('[data-mapmenu]')){hideMap();UI.menuFromGame='map';showMenu();}});}
   return m;}
 function mrng(id){return rng(hash(id+'|'+(RUN?RUN.act:1)));}
 // mírně rozházené rozmístění, ať to nepůsobí jako tabulka
@@ -4443,79 +4514,133 @@ function navGeneric(ev,sel,onBack){
   if(ev.down.has(1)&&onBack)onBack();
 }
 
-/* ---------- lobby: 2–4 hráči, obtížnost určuje počet postav ---------- */
-// postavy se rozdělí dokola: lehká (4) ve dvou = 2+2, ve třech = 2+1+1, ve čtyřech 1+1+1+1; normální (3) ve dvou = 2+1; těžká (2) jen ve dvou = 1+1
+/* ---------- lobby: 2–4 hráči · ovladače, myš, online (každý počítač může mít víc hráčů) ----------
+   LB je u hostitele (nebo offline) „pravda“; hosté dostávají jeho stav a posílají operace (lop).
+   Hráč = {pid, peer (počítač), kind:'pad'|'mouse', pad, ready}. Postavy: own[i] = postavy hráče i. */
+let LB=null;const LBL={pick:{}};
+const lbPid=(peer,kind,pad)=>peer+':'+(kind==='mouse'?'m':'p'+pad);
+function lbHost(){return LB&&LB.host;}
 function showLobby(mode){
-  const sv=mode==='cont'?loadSave():null;if(mode==='cont'&&!sv){mode='new';}
-  MPL={mode,sv,slots:[],start:0,diff:sv?(sv.RUN.diff||(sv.RUN.chars.length>=4?'easy':sv.RUN.chars.length<=2?'hard':'normal')):'normal',names:CHARS.map(c=>c.name)};
-  if(mode==='new'){const p=shuffle(NAMES.slice());MPL.names=CHARS.map((c,i)=>p[i]);}
-  MP.on=false;GPF.key=null;UI.inMenu=true;menuEl().hidden=false;renderLobby();}
-function lobbyN(){return MPL.mode==='cont'?MPL.sv.RUN.chars.length:DIFF[MPL.diff].n;}
-function lobbyAlive(c){return MPL.mode!=='cont'||MPL.sv.RUN.chars[c].alive;}
-function lobbyAliveN(){let k=0;for(let c=0;c<lobbyN();c++)if(lobbyAlive(c))k++;return k;}
-function lobbyOwnBase(){const p=MPL.slots.length,n=lobbyN(),own=MPL.slots.map(()=>[]);if(!p)return own;
-  /* pokračování: každý hráč dostane zpátky své postavy z minula */
-  const mo=MPL.mode==='cont'&&MPL.sv.RUN.mpOwn;if(mo&&mo.length===p){const o=mo.map(l=>(l||[]).filter(c=>c<n&&lobbyAlive(c)));if(o.every(l=>l.length))return o;}
-  let j=0;for(let c=0;c<n;c++)if(lobbyAlive(c))own[(j++)%p].push(c);return own;}
-function lobbyOwn(){const p=MPL.slots.length,n=lobbyN(),o=MPL.ownOv;   /* ruční rozdělení (Y), dokud se nezmění hráči ani obtížnost */
-  if(o&&o.length===p){const all=o.flat();let ok=all.length===new Set(all).size&&all.every(c=>c<n&&lobbyAlive(c));for(let c=0;c<n&&ok;c++)if(lobbyAlive(c)&&!all.includes(c))ok=false;if(ok)return o.map(l=>l.slice());}
-  MPL.ownOv=null;return lobbyOwnBase();}
+  const sv=mode==='cont'?loadSave():null;if(mode==='cont'&&!sv)mode='new';
+  netReset();if(!NET.name)netSetName(netName()||'Hráč');
+  LB={host:true,mode,sv,pl:[],ownOv:null,diff:sv?(sv.RUN.diff||(sv.RUN.chars.length>=4?'easy':sv.RUN.chars.length<=2?'hard':'normal')):'normal',names:CHARS.map(c=>c.name)};
+  if(mode==='new'){const p=shuffle(NAMES.slice());LB.names=CHARS.map((c,i)=>p[i]);}
+  MPL=LB;LBL.pick={};MP.on=false;GPF.key=null;UI.inMenu=true;menuEl().hidden=false;
+  if(!gpList().length)lbOp(NET.id,{o:'join',kind:'mouse'});   /* bez ovladače rovnou hráč s myší */
+  else renderLobby();}
+/* ---- výpočty nad stavem hostitele ---- */
+function lobbyN(){return LB.mode==='cont'?LB.sv.RUN.chars.length:DIFF[LB.diff].n;}
+function lobbyAlive(c){return LB.mode!=='cont'||LB.sv.RUN.chars[c].alive;}
 function lobbyCids(){const r=[];for(let c=0;c<lobbyN();c++)if(lobbyAlive(c))r.push(c);return r;}
-/* Y: výběr postavy. Páčkou vybereš, A si ji vezmeš (komu patřila, tomu zmizí), B výběr zruší. */
-function lobbyAssign(si,c){const own=lobbyOwn();own.forEach(l=>{const k=l.indexOf(c);if(k>=0)l.splice(k,1);});own[si].push(c);MPL.ownOv=own;}
-function lobbyFix(){const p=MPL.slots.length;if(MPL.mode!=='new'||DIFF[MPL.diff].n>=p)return;MPL.diff=['hard','normal','easy'].find(k=>DIFF[k].n>=p)||'easy';}
-function lobbyChar(cid){if(MPL.mode==='cont'){const r=MPL.sv.RUN.chars[cid];return {cid,color:r.color,name:r.name,dead:!r.alive};}return {cid,color:CHARS[cid].color,name:MPL.names[cid]};}
-function lobbyValid(){const p=MPL.slots.length;return p>=2&&p<=4&&lobbyAliveN()>=p&&lobbyOwn().every(l=>l.length);}
-function renderLobby(){
-  const pk={};MPL.slots.forEach((q,k)=>{if(q.pick!=null){const c=lobbyCids()[q.pick];if(c!=null)(pk[c]=pk[c]||[]).push(k);}});
-  const pkOn=cid=>pk[cid]?' pk':'',pkSty=cid=>{if(!pk[cid])return '';const o=lobbyOwn()[pk[cid][0]]||[],cl=o.length?lobbyChar(o[0]).color:(PCOL[pk[cid][0]]||'#ffe23a');return ` style="--pkc:${cl}"`;};
-  const m=menuEl(),n=gpList().length,own=lobbyOwn(),ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.lnm!=null?{k:ae.dataset.lnm,s:ae.selectionStart,e:ae.selectionEnd}:null;
-  const box=i=>{const s=MPL.slots[i];
-    if(!s)return `<div class="lslot empty"><div class="lsn">Hráč ${i+1}${i>=2?' (nepovinný)':''}</div><div class="lwait">${n>i?'zmáčkni '+gpb('A'):'připoj ovladač'}</div></div>`;
-    const cs=(own[i]||[]).map(lobbyChar),col=cs[0]?cs[0].color:(PCOL[i]||'#888');
-    return `<div class="lslot ${s.ready?'lock':''}" style="--pc:${col}"><div class="lsn">Hráč ${i+1}${i===0?' · vedoucí':''}</div>
-      <div class="lpick">${cs.map(c=>`<span class="lpc${pkOn(c.cid)}" data-pc="${c.cid}"${pkSty(c.cid)}><img class="pimg" src="${portraitURL({color:c.color})}" alt="">${c.dead?`<b style="color:${shade(c.color,.35)}">${escH(c.name)} †</b>`:`<input class="lnm" data-lnm="${c.cid}" maxlength="14" value="${escH(c.name)}" aria-label="Jméno postavy" title="Klikni a přepiš jméno" style="color:${shade(c.color,.35)}">`}</span>`).join('')||'<small class="lnone">bez postavy</small>'}</div>
-      <div class="lst">${s.pick!=null?`<span class="lk">◀ ▶ vyber postavu</span><span class="lk">${gpb('A')} vzít</span><span class="lk">${gpb('B')} zpět</span>`:s.ready?'<span class="lready">PŘIPRAVEN ✓</span>':`<span class="lk">${gpb('A')} připraven</span><span class="lk">${gpb('X')} jiná jména</span>`+(MPL.slots.length>1?`<span class="lk">${gpb('Y')} vzít postavu</span>`:'')}</div></div>`;};
-  const dsel=MPL.mode==='new'?`<div class="dsel">${['easy','normal','hard'].map(k=>`<span class="mbtn sm dbtn ${k===MPL.diff?'on':''} ${DIFF[k].n<Math.max(2,MPL.slots.length)?'off':''}">${DIFF[k].name}<small>${DIFF[k].n} postavy · ${DIFF[k].hp} životů · skóre × ${String(DIFF[k].mult).replace('.',',')}</small></span>`).join('')}</div><p class="hint" style="text-align:center">vedoucí mění obtížnost ◀ ▶</p>`:`<p class="hint" style="text-align:center">Obtížnost: <b>${DIFF[MPL.diff].name}</b> (${lobbyN()} postavy)</p>`;
-  m.innerHTML=`<div class="mwrap wide"><div class="mtitle"><span class="mt-k">LOKÁLNÍ MULTIPLAYER · 2–4 OVLADAČE</span><h1 style="font-size:40px">${MPL.mode==='cont'?'Pokračovat ve výpravě':'Nová výprava'}</h1>
-    <p>Připojeno ovladačů: <b>${n}</b>. Každý hráč se přihlásí ${gpb('A')}. Postavy se mezi hráče rozdělí podle počtu hráčů.</p></div>
-    ${dsel}<div class="lslots">${[0,1,2,3].map(box).join('')}</div>
-    <p class="hint" style="margin-top:12px">${MPL.slots.length>=2&&own.some(l=>!l.length)?`<b style="color:var(--bad)">Každý hráč musí mít aspoň jednu postavu (${own.map((l,k)=>l.length?null:'hráč '+(k+1)).filter(Boolean).join(', ')} nemá žádnou).</b> `:''}${!lobbyValid()&&MPL.slots.length>=2&&!own.some(l=>!l.length)?`<b style="color:var(--bad)">${MPL.mode==='cont'?'Ve výpravě zbývá jen '+lobbyAliveN()+' živých postav, víc hráčů ji hrát nemůže.':DIFF[MPL.diff].name+' obtížnost má jen '+DIFF[MPL.diff].n+' postavy, hraje ji nejvýš '+DIFF[MPL.diff].n+' hráčů.'}</b> `:''}${gpb('B')} zpět · hra začne, až budou všichni přihlášení připraveni (aspoň 2). Mapu, menu a dialogy ovládá vedoucí (hráč 1).</p>
-    ${MPL.mode==='cont'&&MPL.sv.RUN.mpOwn?`<p class="hint" style="text-align:center">Minule: ${MPL.sv.RUN.mpOwn.map((l,i)=>`<b>P${i+1}</b> ${l.map(c=>escH(MPL.sv.RUN.chars[c].name)).join(' + ')}`).join(' · ')}. Přihlaste se ve stejném pořadí, nebo si postavy přeberte.</p>`:''}
-    <p class="hint" style="text-align:center">${gpb('Y')} vzít postavu: páčkou vyber kteroukoli postavu, ${gpb('A')} si ji vezmeš, ${gpb('B')} výběr zruší. Hra začne, až má každý hráč aspoň jednu postavu. Jména jde přepsat myší a klávesnicí.</p>
-    <div class="mbtns" style="margin-top:10px"><button class="mbtn ghost" data-menu="mp">Zpět</button></div></div>`;
-  if(keep){const el=m.querySelector(`[data-lnm="${keep.k}"]`);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}}
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.lnm==null||!MPL)return;const cid=+t.dataset.lnm,v=t.value.trim().slice(0,14);if(!v)return;
-  if(MPL.mode==='cont')MPL.sv.RUN.chars[cid].name=v;else MPL.names[cid]=v;});
-document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.lnm!=null&&e.key==='Enter')t.blur();});
-function lobbyInput(evs){
-  if(!MPL)return;let dirty=false;const n=gpList().length;
-  if(n!==MPL.n){MPL.n=n;dirty=true;}
-  evs.forEach(ev=>{const si=MPL.slots.findIndex(s=>s.gp===ev.i),s=MPL.slots[si];
-    if(!s){if(ev.down.has(0)&&MPL.slots.length<4){MPL.slots.push({gp:ev.i,ready:false});lobbyFix();MPL.ownOv=null;MPL.slots.forEach(q=>q.ready=false);SF('card');dirty=true;}
-      else if(ev.down.has(1)&&!MPL.slots.length){MPL=null;showMenu('mp');}
+function lobbyOwnBase(){const p=LB.pl.length,n=lobbyN(),own=LB.pl.map(()=>[]);if(!p)return own;
+  const mo=LB.mode==='cont'&&LB.sv.RUN.mpOwn;if(mo&&mo.length===p){const o=mo.map(l=>(l||[]).filter(c=>c<n&&lobbyAlive(c)));if(o.every(l=>l.length))return o;}
+  let j=0;for(let c=0;c<n;c++)if(lobbyAlive(c))own[(j++)%p].push(c);return own;}
+function lobbyOwn(){const p=LB.pl.length,n=lobbyN(),o=LB.ownOv;
+  if(o&&o.length===p){const all=o.flat();let ok=all.length===new Set(all).size&&all.every(c=>c<n&&lobbyAlive(c));for(let c=0;c<n&&ok;c++)if(lobbyAlive(c)&&!all.includes(c))ok=false;if(ok)return o.map(l=>l.slice());}
+  LB.ownOv=null;return lobbyOwnBase();}
+function lobbyAssign(i,c){const own=lobbyOwn();own.forEach(l=>{const k=l.indexOf(c);if(k>=0)l.splice(k,1);});own[i].push(c);LB.ownOv=own;}
+function lobbyFix(){const p=LB.pl.length;if(LB.mode!=='new'||DIFF[LB.diff].n>=p)return;LB.diff=['hard','normal','easy'].find(k=>DIFF[k].n>=p)||'easy';}
+function lobbyValid(){const p=LB.pl.length;return p>=2&&p<=4&&lobbyCids().length>=p&&lobbyOwn().every(l=>l.length);}
+function lbChars(){const n=lobbyN(),r=[];for(let c=0;c<n;c++){const R=LB.mode==='cont'?LB.sv.RUN.chars[c]:null;r.push({cid:c,name:R?R.name:LB.names[c],color:R?R.color:CHARS[c].color,alive:lobbyAlive(c)});}return r;}
+function lbPeerName(id){const p=(NET.peers||[]).find(q=>q.id===id);return p?p.name:(id===NET.id?NET.name:'?');}
+function lbState(){return {t:'lobby',code:NET.code,v:VERSION,host:NET.id,mode:LB.mode,diff:LB.diff,chars:lbChars(),own:lobbyOwn(),
+  pl:LB.pl.map(p=>({pid:p.pid,peer:p.peer,kind:p.kind,pad:p.pad,ready:p.ready,name:lbPeerName(p.peer)})),
+  peers:NET.role?NET.peers.map(q=>({id:q.id,name:q.name,on:q.on!==false})):[{id:NET.id,name:NET.name,on:true}],
+  summary:LB.sv?saveSummary(LB.sv):'',prev:LB.mode==='cont'&&LB.sv.RUN.mpOwn?LB.sv.RUN.mpOwn.map(l=>l.map(c=>LB.sv.RUN.chars[c].name).join(' + ')):null,canStart:lobbyValid()};}
+function lbView(){return LB&&LB.host?lbState():(LB&&LB.view)||null;}
+/* ---- operace (hostitel / offline je provede, host je pošle) ---- */
+function lbSend(op){if(!LB)return;if(LB.host)lbOp(NET.id,op);else netSend({t:'lop',op});}
+function lbUnready(){LB.pl.forEach(p=>p.ready=false);}
+function lbOp(peer,op){const L=LB;if(!L||!L.host||L.started)return;
+  const pi=op.pid?L.pl.findIndex(p=>p.pid===op.pid&&p.peer===peer):-1,P=pi>=0?L.pl[pi]:null;
+  if(op.o==='join'){if(L.pl.length>=4)return;const pid=lbPid(peer,op.kind,op.pad);if(L.pl.some(p=>p.pid===pid))return;
+    L.pl.push({pid,peer,kind:op.kind==='mouse'?'mouse':'pad',pad:op.kind==='mouse'?null:+op.pad,ready:false});L.ownOv=null;lbUnready();lobbyFix();SF('card');}
+  else if(op.o==='leave'){if(!P)return;L.pl.splice(pi,1);L.ownOv=null;lbUnready();}
+  else if(op.o==='ready'){if(!P)return;P.ready=!!op.v;if(op.v)SF('clink');}
+  else if(op.o==='take'){if(!P||!lobbyAlive(op.cid)||op.cid>=lobbyN())return;lobbyAssign(pi,op.cid);lbUnready();SF('card');}
+  else if(op.o==='rnd'){if(!P)return;const own=lobbyOwn()[pi]||[];if(L.mode==='new'){own.forEach(c=>{L.names[c]=pick(NAMES.filter(x=>!L.names.includes(x)));});}else{const R=L.sv.RUN;own.forEach(c=>{const used=R.chars.map(q=>q.name);R.chars[c].name=pick(NAMES.filter(x=>!used.includes(x)));});}}
+  else if(op.o==='name'){const own=lobbyOwn(),ok=L.pl.some((p,i)=>p.peer===peer&&(own[i]||[]).includes(op.cid));if(!ok)return;const v=String(op.name||'').trim().slice(0,14);if(!v)return;
+    if(L.mode==='cont')L.sv.RUN.chars[op.cid].name=v;else L.names[op.cid]=v;}
+  else if(op.o==='diff'){if(peer!==NET.id||L.mode!=='new'||!DIFF[op.d])return;if(DIFF[op.d].n<Math.max(2,L.pl.length))return;L.diff=op.d;L.ownOv=null;lbUnready();}
+  else return;
+  lbChanged(op.o==='name');}
+function lbChanged(quiet){if(!LB||!LB.host)return;if(NET.role==='host'&&!LB.started)netSend(lbState());
+  clearTimeout(LB.rT);if(quiet)LB.rT=setTimeout(renderLobby,300);else renderLobby();
+  clearTimeout(LB.goT);if(lobbyValid()&&LB.pl.every(p=>p.ready))LB.goT=setTimeout(()=>{if(LB&&LB.host&&!LB.started&&lobbyValid()&&LB.pl.every(p=>p.ready))lobbyStart();},700);}
+/* ---- vykreslení (stejné u hostitele i hosta) ---- */
+const DEVI={pad:'🎮',mouse:'🖱'};
+function renderLobby(){const V=lbView();if(!V){return;}const m=menuEl();m.hidden=false;UI.inMenu=true;
+  const me=NET.id,host=V.host===me||!NET.role,ae=document.activeElement,keep=ae&&ae.dataset&&(ae.dataset.lnm!=null||ae.dataset.lbname!=null)?{k:ae.dataset.lnm!=null?`[data-lnm="${ae.dataset.lnm}"]`:'[data-lbname]',s:ae.selectionStart,e:ae.selectionEnd}:null;
+  const own=V.own,chars=V.chars,ch=c=>chars[c],myMouse=V.pl.findIndex(p=>p.peer===me&&p.kind==='mouse'),pads=gpList().length;
+  const pk={};Object.entries(LBL.pick).forEach(([pad,k])=>{const c=V.chars.filter(q=>q.alive)[k];if(c)pk[c.cid]=pad;});
+  const slot=i=>{const p=V.pl[i];
+    if(!p)return `<div class="lslot empty"><div class="lsn">P${i+1}</div><div class="lwait">${pads?gpb('A'):''}${myMouse<0?`<button class="mbtn sm" data-lb="addm">+ ${DEVI.mouse} myš</button>`:''}</div></div>`;
+    const cs=(own[i]||[]).map(ch),col=cs[0]?cs[0].color:(PCOL[i]||'#888'),mine=p.peer===me;
+    const status=p.ready?'<span class="lready">✓</span>':mine&&p.kind==='pad'?(LBL.pick[p.pad]!=null?`<span class="lk">◀ ▶ vybrat</span><span class="lk">${gpb('A')} vzít</span><span class="lk">${gpb('B')} zpět</span>`:`<span class="lk">${gpb('A')} hotovo</span><span class="lk">${gpb('Y')} vzít postavu</span><span class="lk">${gpb('X')} jiná jména</span>`)
+      :mine?`<button class="mbtn sm primary" data-lb="rdy" data-pid="${p.pid}">Hotovo</button>`:'<span class="lk dim">čeká</span>';
+    return `<div class="lslot ${p.ready?'lock':''} ${mine?'me':''}" style="--pc:${col}"><div class="lsn">P${i+1} · ${DEVI[p.kind]} ${escH(p.name||'')}${mine?`<button class="lrm" data-lb="rm" data-pid="${p.pid}" title="Odebrat">×</button>`:''}</div>
+      <div class="lpick">${cs.map(c=>`<span class="lpc${pk[c.cid]!=null?' pk':''}" style="--pkc:${col}"><img class="pimg" src="${portraitURL({color:c.color})}" alt="">${mine&&c.alive?`<input class="lnm" data-lnm="${c.cid}" maxlength="14" value="${escH(c.name)}" style="color:${shade(c.color,.35)}">`:`<b style="color:${shade(c.color,.35)}">${escH(c.name)}${c.alive?'':' †'}</b>`}</span>`).join('')||'<small class="lnone">bez postavy</small>'}</div>
+      <div class="lst">${p.ready&&mine?`<button class="mbtn sm ghost" data-lb="unrdy" data-pid="${p.pid}">${p.kind==='pad'?gpb('B'):''}Zpět</button>`:status}</div></div>`;};
+  const dsel=V.mode==='new'?`<div class="dsel">${['easy','normal','hard'].map(k=>`<button class="mbtn sm dbtn ${k===V.diff?'on':''} ${DIFF[k].n<Math.max(2,V.pl.length)?'off':''}" ${host?`data-lb="diff" data-d="${k}"`:'disabled'}>${DIFF[k].name}<small>${DIFF[k].n} postavy · ${DIFF[k].hp} ♥ · × ${String(DIFF[k].mult).replace('.',',')}</small></button>`).join('')}</div>`
+    :`<p class="hint" style="text-align:center">${escH(V.summary)}${V.prev?' · minule: '+V.prev.map((t,i)=>`P${i+1} ${escH(t)}`).join(', '):''}</p>`;
+  const take=myMouse>=0?`<div class="ltake"><span class="lsm">${DEVI.mouse} vzít postavu:</span>${chars.filter(c=>c.alive&&!(own[myMouse]||[]).includes(c.cid)).map(c=>`<button class="mbtn sm" data-lb="take" data-cid="${c.cid}" style="border-color:${c.color}"><img class="pimg" src="${portraitURL({color:c.color})}" alt="">${escH(c.name)}</button>`).join('')||'<small class="lsm">máš všechny</small>'}</div>`:'';
+  const miss=V.pl.length>=2&&own.some(l=>!l.length)?'Každý hráč potřebuje aspoň jednu postavu.':V.pl.length<2?'Potřeba aspoň 2 hráči – stiskni A na ovladači nebo zapni online.':!V.canStart?'Málo postav pro tolik hráčů.':V.pl.every(p=>p.ready)?'Startuje…':'Hra začne, až budou všichni hotovi.';
+  const online=NET.role?`<div class="lonline"><span class="lsm">ONLINE · kód</span><span class="netcode">${escH(NET.code||'')}</span><span class="lsm">${host?'kamarádi: Multiplayer → Připojit se':V.peers.map(q=>escH(q.name)+(q.on?'':' (odpojen)')).join(' · ')}</span></div>`
+    :`<button class="mbtn sm" data-lb="online">🌐 Hrát i online<small>vytvoří kód pro kamarády</small></button>`;
+  m.innerHTML=`<div class="mwrap wide lobby"><div class="mtitle"><span class="mt-k">MULTIPLAYER · 2–4 HRÁČI</span><h1 style="font-size:40px">${V.mode==='cont'?'Pokračování':'Nová výprava'}</h1></div>
+    <div class="lrow1"><label class="lsm lnmbox">Tvoje jméno <input data-lbname="1" maxlength="16" value="${escH(NET.name||'')}"></label>${online}</div>
+    ${dsel}<div class="lslots">${[0,1,2,3].map(slot).join('')}</div>${take}
+    <p class="hint lmiss">${gpList().some(g=>!V.pl.some(p=>p.peer===me&&p.kind==='pad'&&p.pad===g.index))?`${gpb('A')} přidat ovladač · `:''}${myMouse<0?`${DEVI.mouse} přidat myš · `:''}${miss}</p>
+    <div class="mbtns"><button class="mbtn ghost" data-lb="back">${host?'Zpět':'Odejít'}</button></div></div>`;
+  if(keep){const el=m.querySelector(keep.k);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b||!b.closest('#menu')||!LB)return;const k=b.dataset.lb,pid=b.dataset.pid;SF('tick');
+  if(k==='addm')lbSend({o:'join',kind:'mouse'});
+  else if(k==='rm')lbSend({o:'leave',pid});
+  else if(k==='rdy')lbSend({o:'ready',pid,v:true});
+  else if(k==='unrdy')lbSend({o:'ready',pid,v:false});
+  else if(k==='take'){const V=lbView(),mi=V.pl.findIndex(p=>p.peer===NET.id&&p.kind==='mouse');if(mi>=0)lbSend({o:'take',pid:V.pl[mi].pid,cid:+b.dataset.cid});}
+  else if(k==='diff')lbSend({o:'diff',d:b.dataset.d});
+  else if(k==='online')netHostLobby();
+  else if(k==='back'){lbLeave();}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!LB||!t.closest('#menu'))return;
+  if(t.dataset.lnm!=null){const v=t.value.trim().slice(0,14);if(v)lbSend({o:'name',cid:+t.dataset.lnm,name:v});}
+  else if(t.dataset.lbname!=null){netSetName(t.value);if(NET.role==='guest')netSend({t:'pname',name:NET.name});else if(NET.role==='host'){const me=NET.peers.find(q=>q.id===NET.id);if(me)me.name=NET.name;lbChanged(true);}else lbChanged(true);}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.lnm!=null||t.dataset.lbname!=null)&&e.key==='Enter')t.blur();});
+function lbLeave(){if(LB&&!LB.host){netReset();LB=null;MPL=null;showMenu('mp');return;}clearTimeout(LB&&LB.goT);netReset();LB=null;MPL=null;showMenu('mp');}
+/* ---- ovladače v lobby (na každém počítači jen jeho ovladače) ---- */
+function lobbyInput(evs){const V=lbView();if(!V)return;let dirty=false;const n=gpList().length;if(n!==LBL.n){LBL.n=n;dirty=true;}
+  const host=V.host===NET.id||!NET.role,firstMine=V.pl.findIndex(p=>p.peer===NET.id);
+  evs.forEach(ev=>{const pid=lbPid(NET.id,'pad',ev.i),si=V.pl.findIndex(p=>p.pid===pid),P=V.pl[si];
+    if(!P){if(ev.down.has(0))lbSend({o:'join',kind:'pad',pad:ev.i});else if(ev.down.has(1)&&firstMine<0)lbLeave();return;}
+    const pk=LBL.pick[ev.i];
+    if(pk!=null){const cs=V.chars.filter(c=>c.alive);if(!cs.length){delete LBL.pick[ev.i];dirty=true;return;}
+      if(ev.dir){LBL.pick[ev.i]=(pk+(ev.dir==='l'||ev.dir==='u'?cs.length-1:1))%cs.length;SF('tick',.4);dirty=true;}
+      if(ev.down.has(0)){lbSend({o:'take',pid,cid:cs[LBL.pick[ev.i]].cid});delete LBL.pick[ev.i];dirty=true;}
+      else if(ev.down.has(1)||ev.down.has(3)){delete LBL.pick[ev.i];SF('tick');dirty=true;}
       return;}
-    if(si===0&&s.pick==null&&MPL.mode==='new'&&(ev.dir==='l'||ev.dir==='r')){const ks=['easy','normal','hard'];let k=ks.indexOf(MPL.diff);k=(k+(ev.dir==='r'?1:2))%3;MPL.diff=ks[k];MPL.ownOv=null;MPL.slots.forEach(q=>q.pick=null);MPL.slots.forEach(q=>q.ready=false);SF('tick');dirty=true;}
-    if(s.pick!=null){const cs=lobbyCids();if(!cs.length){s.pick=null;dirty=true;return;}
-      if(ev.dir){s.pick=(s.pick+(ev.dir==='l'||ev.dir==='u'?cs.length-1:1))%cs.length;SF('tick',.4);dirty=true;}
-      if(ev.down.has(0)){lobbyAssign(si,cs[s.pick]);s.pick=null;MPL.slots.forEach(q=>q.ready=false);SF('card');dirty=true;}
-      else if(ev.down.has(1)||ev.down.has(3)){s.pick=null;SF('tick');dirty=true;}
-      return;}
-    if(ev.down.has(3)&&!s.ready){const cs=lobbyCids(),mine=lobbyOwn()[si]||[];let k=cs.findIndex(c=>!mine.includes(c));s.pick=k<0?0:k;SF('tick');dirty=true;return;}
-    if(ev.down.has(2)&&!s.ready){const own=lobbyOwn()[si]||[];if(MPL.mode==='new'){const used=MPL.names;own.forEach(c=>{MPL.names[c]=pick(NAMES.filter(x=>!used.includes(x)));});}else{const R=MPL.sv.RUN;own.forEach(c=>{const used=R.chars.map(q=>q.name);R.chars[c].name=pick(NAMES.filter(x=>!used.includes(x)));});}SF('tick');dirty=true;}
-    if(ev.down.has(0)&&!s.ready){s.ready=true;SF('clink');dirty=true;}
-    else if(ev.down.has(1)){if(s.ready)s.ready=false;else{MPL.slots.splice(si,1);MPL.ownOv=null;MPL.slots.forEach(q=>q.ready=false);}dirty=true;}});
-  if(MPL&&lobbyValid()&&MPL.slots.every(s=>s.ready)){if(!MPL.start)MPL.start=performance.now()+700;else if(performance.now()>MPL.start){lobbyStart();return;}}else if(MPL)MPL.start=0;
-  if(dirty&&MPL)renderLobby();
-}
-function lobbyStart(){
-  const L=MPL,own=lobbyOwn();MPL=null;endTut();
-  if(L.mode==='new'){RUN=null;newRun(L.names.slice(),L.diff);RUN.mp=true;clearSave();UI.live=true;hideMenu();closeModal();showMap();}
-  else{try{localStorage.setItem('hlubina-save',JSON.stringify(L.sv));}catch(e){}continueRun();if(RUN)RUN.mp=true;}   /* i s přejmenovanými postavami */
+    if(host&&si===firstMine&&V.mode==='new'&&!P.ready&&(ev.dir==='l'||ev.dir==='r')){const ks=['easy','normal','hard'].filter(k=>DIFF[k].n>=Math.max(2,V.pl.length));let k=ks.indexOf(V.diff);if(k<0)k=0;k=(k+(ev.dir==='r'?1:ks.length-1))%ks.length;lbSend({o:'diff',d:ks[k]});}
+    if(ev.down.has(3)&&!P.ready){const cs=V.chars.filter(c=>c.alive),mine=V.own[si]||[];let k=cs.findIndex(c=>!mine.includes(c.cid));LBL.pick[ev.i]=k<0?0:k;SF('tick');dirty=true;return;}
+    if(ev.down.has(2)&&!P.ready)lbSend({o:'rnd',pid});
+    if(ev.down.has(0)&&!P.ready)lbSend({o:'ready',pid,v:true});
+    else if(ev.down.has(1)){if(P.ready)lbSend({o:'ready',pid,v:false});else lbSend({o:'leave',pid});}});
+  if(dirty)renderLobby();}
+/* ---- start: hráči z počítače hostitele jdou první (P1 = vedoucí na hostiteli) ---- */
+function lobbyStart(){const L=LB;if(!L||!L.host||L.started)return;const own0=lobbyOwn();
+  const order=L.pl.map((p,i)=>i).sort((a,b)=>(L.pl[a].peer===NET.id?0:1)-(L.pl[b].peer===NET.id?0:1)||a-b);
+  const pl=order.map(i=>({pid:L.pl[i].pid,peer:L.pl[i].peer,kind:L.pl[i].kind,pad:L.pl[i].pad,name:lbPeerName(L.pl[i].peer)})),own=order.map(i=>own0[i].slice());
+  L.started=true;clearTimeout(L.goT);LB=null;MPL=null;LBL.pick={};endTut();UI.menuFromGame=false;
+  if(L.mode==='new'){RUN=null;newRun(L.names.slice(),L.diff);RUN.mp=true;clearSave();UI.live=true;hideMenu();closeModal();}
+  else{try{localStorage.setItem('hlubina-save',JSON.stringify(L.sv));}catch(e){}continueRun();if(RUN)RUN.mp=true;}
   if(RUN)RUN.mpOwn=own.map(l=>l.slice());
-  MP.on=true;MP.gp=L.slots.map(s=>s.gp);MP.own=own;MP.lead=0;MP.shop=[];MP.ready=[];GPF.key=null;GPF.menu=false;SF('portal');
-  if(typeof render==='function'&&G)render();
-}
+  mpSetup(pl,own);
+  if(NET.role==='host'){NET.started=true;netSend({t:'start',pl,own,peers:NET.peers.map(q=>({id:q.id,name:q.name}))});}
+  SF('portal');if(L.mode==='new')showMap();
+  if(G&&!UI.onMap)render();if(NET.role==='host'){netBar();netQueueState(true);}}
+/* rozložení hráčů na tomhle počítači: MP.gp[slot] = index ovladače (jen místní), MP.mouse = slot místní myši */
+function mpSetup(pl,own){MP.on=true;MP.pl=pl;MP.own=own;MP.lead=0;MP.shop=[];MP.ready=[];GPF.key=null;GPF.menu=false;
+  MP.gp=pl.map((p,i)=>p.peer===NET.id&&p.kind==='pad'?p.pad:-100-i);MP.mouse=pl.findIndex(p=>p.peer===NET.id&&p.kind==='mouse');}
+function slotName(s){const p=MP.pl&&MP.pl[s];return p?(DEVI[p.kind]+' '+(p.name||'')):'P'+(s+1);}
+function mySlots(){return (MP.pl||[]).map((p,i)=>p.peer===NET.id?i:-1).filter(i=>i>=0);}
 
 /* ---------- ve hře ---------- */
 function boardTargets(){return [...document.querySelectorAll('#marks button:not([disabled])')].filter(e=>visible(e)&&!e.closest('.wrapdup'));}
@@ -4544,25 +4669,26 @@ function gameInput(ev,own){
   const a=G.active!=null?G.chars[G.active]:null,mine=MP.on?charsOfPad(ev.i):[],lead=!MP.on||slotOf(ev.i)===MP.lead;
   const ctl=!a?true:MP.on?mine.includes(a.id):true;
   if(ctl)camInput(ev);
-  if(ev.down.has(8)&&(ctl||!a)&&!UI.playing){UI.ladShown=null;undo();GPF.key=null;return;}
+  const GU=NET.role==='guest'&&NET.started,sl=slotOf(ev.i),clickCrew=id=>{const el=document.querySelector(`#crewList .crew[data-c="${id}"]`);if(el)el.click();};
+  if(ev.down.has(8)&&(ctl||!a)&&!UI.playing&&!GU){UI.ladShown=null;undo();GPF.key=null;return;}
   if(G.over){if(lead&&ev.down.has(0)){const b=document.querySelector('#actions [data-a]');if(b)b.click();}return;}
   if(UI.playing||UI.busy)return;
   if(G.placing){const P=G.placing,ok=!MP.on||mine.includes(P.cid);if(!ok)return;
-    if(ev.dir==='l'||ev.dir==='r'||ev.down.has(3)||ev.down.has(4)||ev.down.has(5)){if(tAllow('rot')){rotatePlacing();SF('tick');}}
-    if(ev.down.has(0))tryPlace();
+    if(ev.dir==='l'||ev.dir==='r'||ev.down.has(3)||ev.down.has(4)||ev.down.has(5)){if(GU)netSend({t:'key',k:'r',s:sl});else if(tAllow('rot')){rotatePlacing();SF('tick');}}
+    if(ev.down.has(0)){if(GU)netSend({t:'key',k:'Enter',s:sl});else tryPlace();}
     if(ev.down.has(2)){const b=document.querySelector('[data-a="swap"]:not([disabled])');if(b)b.click();}
     return;}
   if(!a){
     if(lead&&ev.down.has(9)){const b=document.querySelector('[data-a="endall"]:not([disabled])');if(b)b.click();return;}
-    if(MP.on){if(ev.down.has(0)){const c=mine.map(i=>G.chars[i]).find(canSelect);if(c){G.active=c.id;UI.camSel=true;G.mode='move';GPF.key=null;GPF.menu=false;SF('card');render();}}return;}
+    if(MP.on){if(ev.down.has(0)){const c=mine.map(i=>G.chars[i]).find(canSelect);if(c){if(GU){clickCrew(c.id);return;}G.active=c.id;UI.camSel=true;G.mode='move';GPF.key=null;GPF.menu=false;SF('card');render();}}return;}
     if(ev.down.has(0)||ev.down.has(5)||ev.down.has(4)){const s=G.chars.filter(canSelect);if(s.length){G.active=s[ev.down.has(4)?s.length-1:0].id;UI.camSel=true;G.mode='move';GPF.key=null;render();}}
     return;}
   if(!ctl)return;
-  if((ev.down.has(4)||ev.down.has(5))&&!a.started){const s=G.chars.filter(c=>canSelect(c)&&(!MP.on||mine.includes(c.id)));if(s.length>1){const k=s.indexOf(a),n=s[(k+(ev.down.has(5)?1:s.length-1))%s.length];G.active=n.id;UI.camSel=true;G.mode='move';GPF.key=null;GPF.menu=false;render();}return;}
+  if((ev.down.has(4)||ev.down.has(5))&&!a.started){const s=G.chars.filter(c=>canSelect(c)&&(!MP.on||mine.includes(c.id)));if(s.length>1){const k=s.indexOf(a),n=s[(k+(ev.down.has(5)?1:s.length-1))%s.length];if(GU){clickCrew(n.id);return;}G.active=n.id;UI.camSel=true;G.mode='move';GPF.key=null;GPF.menu=false;render();}return;}
   if(lead&&ev.down.has(9)){const b=document.querySelector('[data-a="endall"]');if(b&&!b.disabled)b.click();}
   // B: krátce zpět / deaktivace, podržet = ukončit tah
   const s=GPS[ev.i];
-  if(ev.pr[1]){const h=ev.held(1);if(h>220&&!s.bDone)holdUI(a,(h-220)/800);if(h>1020&&!s.bDone){s.bDone=true;holdUI(a,null);if(tAllow('end')){GPF.key=null;GPF.menu=false;SF('endturn');pushUndo();endTurn(a,false);settle();}return;}}
+  if(ev.pr[1]){const h=ev.held(1);if(h>220&&!s.bDone)holdUI(a,(h-220)/800);if(h>1020&&!s.bDone){s.bDone=true;holdUI(a,null);if(GU){const b=document.querySelector('#actions [data-a="end"]');if(b)b.click();return;}if(tAllow('end')){GPF.key=null;GPF.menu=false;SF('endturn');pushUndo();endTurn(a,false);settle();}return;}}
   if(ev.up.has(1)){holdUI(a,null);if(ev.bLong)return;
     if(GPF.menu){GPF.menu=false;GPF.key=null;if(G.mode!=='move'){G.mode='move';render();}return;}
     if(G.mode!=='move'){G.mode='move';GPF.key=null;render();return;}
@@ -4614,20 +4740,22 @@ function spShopInput(ev){const mb=document.getElementById('mbox'),sec=mb.querySe
 // multiplayer: každý nakupuje jen svým postavám; schopnost = vybrat a pak slot, vylepšení a život = A a potvrdit A
 function shopInput(evs){
   const mb=document.getElementById('mbox'),sec=mb.querySelector('.shopsec');if(!sec||sec.classList.contains('hid'))return;
-  evs.forEach(ev=>{const sl=slotOf(ev.i);if(sl<0)return;const st=MP.shop[sl]||(MP.shop[sl]={key:null,arm:false,pick:null});const own=MP.own[sl]||[];
+  const guest=NET.role==='guest'&&NET.started;
+  evs.forEach(ev=>{const sl=slotOf(ev.i);if(sl<0)return;GPA=sl;try{const st=MP.shop[sl]||(MP.shop[sl]={key:null,arm:false,pick:null});const own=MP.own[sl]||[];
     if(st.pick&&!RUN.offers.includes(st.pick))st.pick=null;
     const rows=shopRows(own,st.pick,true);if(!rows.length)return;const flat=rows.flat();
     let cur=findKey(st.key,mb);if(!cur||!flat.includes(cur)){cur=flat[0];st.key=keyOf(cur);st.arm=false;}
     if(ev.dir){const n=gridMove(rows,cur,ev.dir);if(n&&n!==cur){cur=n;st.key=keyOf(n);st.arm=false;SF('tick',.3);}}
-    if(ev.down.has(1)){if(st.pick){st.key=`[data-offer="${st.pick}"]`;st.pick=null;}else if(st.arm)st.arm=false;else if(MP.ready[sl])MP.ready[sl]=false;}
+    if(ev.down.has(1)){if(st.pick){st.key=`[data-offer="${st.pick}"]`;st.pick=null;}else if(st.arm)st.arm=false;else if(MP.ready[sl]&&!guest){MP.ready[sl]=false;if(NET.started){netQueueState(true);netBar();}}}
     if(ev.down.has(2)){const cid=shopCidOf(cur,own);const b=mb.querySelector(`[data-rrnd="${cid}"]`);if(b){b.click();st.key=keyOf(cur);}return;}
     if(cur.dataset.rrnd!=null&&ev.down.has(0)){cur.click();return;}
     if(ev.down.has(0)){
-      if(cur.dataset.a==='nextlvl'){MP.ready[sl]=true;SF('clink');}
+      if(cur.dataset.a==='nextlvl'){if(guest)cur.click();else{MP.ready[sl]=true;SF('clink');netShopDecor();if(NET.started){netQueueState(true);netBar();}}}
       else if(cur.dataset.offer){if(RUN.gems<ABIL_NEW){SF('hurt');return;}const r2=shopRows(own,cur.dataset.offer,true);if(!r2.length||!r2[0][0].dataset.slot){SF('hurt');return;}st.pick=cur.dataset.offer;st.key=keyOf(r2[0][0]);SF('card');}
       else if(cur.dataset.slot&&st.pick){const {c,i}=slotOfEl(cur);const p=st.pick;st.pick=null;st.key=null;buyAbility(c,i,p);}
       else if(!st.arm){st.arm=true;SF('tick');}
-      else{st.arm=false;cur.click();}}});
+      else{st.arm=false;cur.click();}}}finally{GPA=null;}});
+  if(guest)return;
   const need=MP.own.map((l,s)=>(l||[]).some(c=>RUN.chars[c]&&RUN.chars[c].alive)?s:-1).filter(s=>s>=0);
   if(need.length&&need.every(s=>MP.ready[s])){MP.ready=[];MP.shop=[];const nx=mb.querySelector('[data-a="nextlvl"]');if(nx){NET.bypassNext=true;nx.click();NET.bypassNext=false;}}
 }
@@ -4652,6 +4780,7 @@ function ctxNow(){
   const rm=document.getElementById('rmap');if(rm&&!rm.hidden)return 'map';
   return 'game';}
 function gpHighlight(ctx){
+  gpActs(ctx);
   document.querySelectorAll('.gpf').forEach(e=>e.classList.remove('gpf'));
   if(ctx==='shop'){shopMarks();return;}
   document.querySelectorAll('.tok.gptgt').forEach(e=>e.classList.remove('gptgt'));
@@ -4660,6 +4789,13 @@ function gpHighlight(ctx){
   {const tb=G&&G.tut&&document.querySelector('#tut:not([hidden]) #tutbox [data-tnext]');document.querySelectorAll('[data-tnext] .gpb').forEach(e=>{if(!tb||!e.closest('#tutbox'))e.remove();});if(tb&&ctx==='game'&&!tb.querySelector('.gpb'))tb.insertAdjacentHTML('afterbegin',gpb('A')+' ');}
   gpGlyphs();}
 // na tlačítkách ukázat, co je na ovladači
+/* Y: speciální akce přes celou obrazovku, ať je dobře vidět, co vybírám */
+function gpActs(ctx){let o=document.getElementById('gpacts');const on=ctx==='game'&&GPF.menu&&G&&G.active!=null;
+  if(!on){if(o)o.hidden=true;return;}
+  if(!o){o=document.createElement('div');o.id='gpacts';document.body.appendChild(o);}
+  const l=menuActs(),cur=findKey(GPF.key,document.getElementById('actions')),a=G.chars[G.active];
+  const html=`<div class="gpa-in"><div class="gpa-h" style="color:${a.color}">${escH(a.name)} · akce</div><div class="gpa-l">${l.map(b=>{const c=b.cloneNode(true),sm=c.querySelector('small'),cost=sm?sm.textContent.trim():'';c.querySelectorAll('small,.gpb').forEach(x=>x.remove());return `<div class="gpa-b ${b===cur?'on':''}">${escH(c.textContent.trim().replace(/\s+/g,' '))}${cost?`<small>${escH(cost)} ${cost==='1'?'akce':'akce'}</small>`:''}</div>`;}).join('')}</div><div class="gpa-f">${gpb('A')} provést · ${gpb('B')} zpět do hry</div></div>`;
+  if(o._h!==html){o._h=html;o.innerHTML=html;}o.hidden=false;}
 function gpGlyphs(){[['[data-a="place"]','A'],['[data-a="swap"]','X'],['#actions [data-a="end"]','B']].forEach(([sel,k])=>document.querySelectorAll(sel).forEach(b=>{if(!b.querySelector('.gpb'))b.insertAdjacentHTML('afterbegin',gpb(k)+(k==='B'?'<small class="gphold">podržet</small> ':' '));}));}
 function gpHint(ctx,any){let el=document.getElementById('gphint');
   if(!any){if(el)el.hidden=true;return;}
@@ -4667,32 +4803,32 @@ function gpHint(ctx,any){let el=document.getElementById('gphint');
   let t='';
   if(ctx==='game'&&G&&!G.over){const a=G.active!=null?G.chars[G.active]:null;
     const A=gpb('A'),B=gpb('B'),X=gpb('X'),Y=gpb('Y');
-    if(G.placing)t=`◀ ▶ / LB RB otočit dílek · ${A} položit`+(document.querySelector('[data-a="swap"]')?` · ${X} vyměnit`:'');
-    else if(!a)t=MP.on?`${A} aktivuje tvou postavu · Start (vedoucí) ukončí kolo · View vrátí krok · pravá páčka kamera, triggery zoom`:`${A} vybrat postavu · LB/RB přepnout · Start ukončit kolo`;
-    else t=`${MP.on?'<b style="color:'+a.color+'">'+a.name+'</b> · ':''}páčka vybere cíl · ${A} provést · ${Y} speciální akce${GPF.menu?' (otevřeno)':''} · ${B} zpět${!a.started?' / deaktivovat':''} · podržet ${B} ukončí tah`;}
-  else if(ctx==='shop')t=`každý hráč: páčka vybírá · ${gpb('A')} označit, znovu ${gpb('A')} koupit (jen pro sebe) · Hotovo + ${gpb('A')} až všichni`;
-  else if(ctx==='map')t=(MP.on?'vedoucí: ':'')+`páčka vybírá místnost · ${gpb('A')} otevřít · ${gpb('B')} zpět`;
-  else if(ctx==='modal'||ctx==='menu')t=`páčka vybírá · ${gpb('A')} potvrdit · ${gpb('B')} zpět`;
+    if(G.placing)t=`◀ ▶ otočit · ${A} položit`+(document.querySelector('[data-a="swap"]')?` · ${X} vyměnit`:'');
+    else if(!a)t=`${A} postava · LB RB přepnout · Start konec kola`;
+    else if(GPF.menu)t=`páčka vybírá · ${A} provést · ${B} zpět do hry`;
+    else t=`${MP.on?'<b style="color:'+a.color+'">'+a.name+'</b> · ':''}páčka cíl · ${A} provést · ${Y} akce · ${B} zpět · držet ${B} konec tahu`;}
+  else if(ctx==='shop')t=`${gpb('A')} vybrat, ${gpb('A')} koupit · Hotovo ${gpb('A')}`;
+  else if(ctx==='map')t=`${gpb('A')} vybrat · ${gpb('B')} zpět`;
+  else if(ctx==='modal'||ctx==='menu')t=`${gpb('A')} potvrdit · ${gpb('B')} zpět`;
   el.hidden=!t;el.innerHTML=t;el.classList.toggle('bot',ctx!=='game');}
 function gpLoop(){try{gpStep();}catch(e){console.error(e);}requestAnimationFrame(gpLoop);}
 function gpStep(){
-  if(NET.role==='guest'&&NET.started)return;
   const pads=gpList();
   if(pads.length){
     const evs=pads.map(gpRead),ctx=ctxNow();
     if(ctx==='lobby')lobbyInput(evs);
     else if(ctx==='shop')shopInput(evs);
     else{
-      const leadEvs=MP.on?evs.filter(e=>slotOf(e.i)===MP.lead||(slotOf(e.i)<0&&!MP.gp.some(gi=>pads.some(p=>p.index===gi)))):evs;
-      if(ctx==='menu')leadEvs.forEach(ev=>navGeneric(ev,'#menu button:not([disabled])',()=>{const b=document.querySelector('#menu [data-menu="menu"],#menu [data-menu="back"]');if(b)b.click();}));
+      const leadEvs=MP.on?evs.filter(e=>slotOf(e.i)===MP.lead||(slotOf(e.i)<0&&!MP.gp.some(gi=>pads.some(p=>p.index===gi))&&!(NET.role==='guest'&&NET.started))):evs;
+      if(ctx==='menu')leadEvs.forEach(ev=>gpAs(ev,ev=>navGeneric(ev,'#menu button:not([disabled])',()=>{const b=document.querySelector('#menu [data-menu="menu"],#menu [data-menu="back"]');if(b)b.click();})));
       else if(ctx==='modal'&&document.querySelector('#mbox.shopbox'))leadEvs.forEach(spShopInput);
       else if(ctx==='modal'&&document.querySelector('#mbox.bookbox')&&leadEvs.some(ev=>ev.down.has(4)||ev.down.has(5))){const ev=leadEvs.find(e=>e.down.has(4)||e.down.has(5)),st=window.innerWidth>900?2:1,n=BOOK_P+(ev.down.has(5)?st:-st);if(n>=0&&n<bookPages().length)bookGo(n);}
-      else if(ctx==='modal')leadEvs.forEach(ev=>navGeneric(ev,'#mbox button:not([disabled]),#mbox [data-offer],#mbox [data-slot],#tut:not([hidden]) #tutbox [data-tnext]',()=>{const b=document.querySelector('#mbox [data-a="close"]');if(b)b.click();}));
-      else if(ctx==='map'){const conf=document.getElementById('mconf'),rm=document.getElementById('rmap');evs.forEach(ev=>{const dz=v=>Math.abs(v)<.18?0:v;const rx=dz(ev.rx),ry=dz(ev.ry);if(rx||ry)rm.scrollBy(rx*22,ry*22);});leadEvs.forEach(ev=>navGeneric(ev,conf?'#mconf [data-mgo],#mconf [data-mback]':'#rmap [data-node].can,#rmap [data-mapmenu]',()=>{if(document.getElementById('mconf'))closeConf();}));}
+      else if(ctx==='modal')leadEvs.forEach(ev=>gpAs(ev,ev=>navGeneric(ev,'#mbox button:not([disabled]),#mbox [data-offer],#mbox [data-slot],#tut:not([hidden]) #tutbox [data-tnext]',()=>{const b=document.querySelector('#mbox [data-a="close"]');if(b)b.click();})));
+      else if(ctx==='map'){const conf=document.getElementById('mconf'),rm=document.getElementById('rmap');evs.forEach(ev=>{const dz=v=>Math.abs(v)<.18?0:v;const rx=dz(ev.rx),ry=dz(ev.ry);if(rx||ry)rm.scrollBy(rx*22,ry*22);});leadEvs.forEach(ev=>gpAs(ev,ev=>navGeneric(ev,conf?'#mconf [data-mgo],#mconf [data-mback]':'#rmap [data-node].can,#rmap [data-mapmenu]',()=>{if(document.getElementById('mconf'))closeConf();})));}
       else if(ctx==='game'&&G&&G.tut){const tb=document.querySelector('#tut:not([hidden]) #tutbox [data-tnext]');
         if(tb&&visible(tb)){GPF.key=null;evs.forEach(ev=>{if(ev.down.has(0)){SF('card');tutNext();}});}
         else evs.forEach(ev=>gameInput(ev));}
-      else if(ctx==='game'&&G)evs.forEach(ev=>gameInput(ev));
+      else if(ctx==='game'&&G)evs.forEach(ev=>gpAs(ev,gameInput));
     }
     gpHighlight(ctx);gpHint(ctx,true);
   }else if(GPF.any){gpHint('',false);}
@@ -4737,7 +4873,6 @@ function showLoadScreen(mode){const m=menuEl();m.hidden=false;UI.inMenu=true;UI.
     <div class="mbtns" style="margin-top:12px"><button class="mbtn" data-ldfile="1">Načíst ze souboru…<small>.json uložený dřív tlačítkem Uložit jako soubor</small></button><button class="mbtn ghost" data-menu="${mode}">Zpět</button></div>
     <input type="file" id="ldFile" accept=".json,application/json" hidden><div id="ldMsg" class="hint"></div></div>`;}
 function startLoaded(d){if(!useSave(d)){const e=document.getElementById('ldMsg');if(e)e.textContent='Hru se nepodařilo načíst (plné úložiště prohlížeče).';return;}
-  if(UI.loadMode==='net'){netHost('cont');return;}
   if(UI.loadMode==='mp')showLobby('cont');else{MP.on=false;continueRun();}}
 function validSave(d){return d&&d.RUN&&Array.isArray(d.RUN.chars)&&d.RUN.chars.length&&(d.G==null||Array.isArray(d.G.board));}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sv],[data-ld],[data-ldf],[data-ldx],[data-ldfile],[data-rrnd]');if(!b)return;
@@ -5212,7 +5347,7 @@ function onClick(ev){
 }
 function boot(){
   setSize('9x8');makeStatic();UI.wasDown={};
-  try{SND.on=localStorage.getItem('hlubina-snd')!=='0';}catch(e){}
+  SND.on=true;   /* hlasitost se teď řídí v Nastavení */
   const sb=document.getElementById('bSnd');sb.textContent=SND.on?'♪':'♪̸';sb.classList.toggle('off',!SND.on);
   UI.inMenu=true;UI.live=false;   // dokud hráč nezačne nebo nenačte výpravu, nic se neukládá (jinak by úvodní ukázková hra přepsala uloženou výpravu)
   UI.ready=true;newGame();setupCamera();
@@ -5242,7 +5377,7 @@ if(typeof document!=='undefined')boot();
    Host je „pravda“: celá hra běží u hosta, hosté jen zobrazují stav a posílají kliknutí.
    Přenos: Supabase Realtime (broadcast kanál = kód hry). Pro testy ?netlocal=1 → BroadcastChannel mezi záložkami.
    Bez online se nic nemění: hra pro jednoho i lokální multiplayer běží offline jako dřív. */
-const NET={role:null,code:null,id:Math.random().toString(36).slice(2,10),name:'',tr:null,players:[],started:false,lobby:null,hostId:null,
+const NET={role:null,code:null,id:Math.random().toString(36).slice(2,10),name:'',tr:null,players:[],peers:[],started:false,lobby:null,hostId:null,
   q:[],lastSt:'',stT:0,hb:0,hostSeen:0,snapG:null,snapFr:null,snapDirty:false,injecting:false,lvlKey:'',modalFromHost:false,bypassNext:false};
 const NET_LOCAL=/[?&]netlocal=1/.test(location.search);
 const SB_RT={url:'https://ttgjzbpglgerxvbmaqdt.supabase.co',key:'sb_publishable_MDCkjnVd2_hNMKLfJZq4JQ_pSoVWmiv',
@@ -5265,139 +5400,80 @@ function netCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i
 function netName(){try{return localStorage.getItem('hlubina-netname')||'';}catch(e){return '';}}
 function netSetName(v){NET.name=String(v||'').trim().slice(0,16)||'Hráč';try{localStorage.setItem('hlubina-netname',NET.name);}catch(e){}}
 
-/* ---------- menu ---------- */
-function showNetMenu(err){const m=menuEl();m.hidden=false;UI.inMenu=true;MPL=null;const sv=loadSave(),nm=netName();
-  m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">BETA · ONLINE</span><h1 style="font-size:42px">Online multiplayer</h1><p>Hostitel založí hru a pošle kamarádům kód. Každý hraje na svém počítači myší a klávesnicí, hostitel může i ovladačem. Hra pro jednoho a lokální multiplayer fungují dál i bez internetu.</p></div>
-    <label class="svlab">Tvoje jméno<input id="netName" maxlength="16" value="${escH(nm)}" placeholder="např. Tomáš"></label>
-    <div class="mbtns"><button class="mbtn primary" data-net="hostnew">Založit novou online výpravu<small>dostaneš kód pro kamarády</small></button>
-      ${sv&&sv.RUN&&sv.RUN.chars.some(r=>r.alive)?`<button class="mbtn" data-net="hostcont">Pokračovat online<small>${escH(saveSummary(sv))}</small></button>`:''}
-      <button class="mbtn" data-net="hostload">Načíst uloženou hru online<small>vybereš ze seznamu nebo ze souboru</small></button></div>
-    <div class="netjoin"><label class="svlab">Kód hry od hostitele<input id="netCode" maxlength="6" placeholder="např. K7QXA" style="text-transform:uppercase;letter-spacing:.2em"></label><button class="mbtn" data-net="join">Připojit se<small>do hry, kterou založil kamarád</small></button></div>
-    ${err?`<p class="neterr">${escH(err)}</p>`:''}
-    <div class="mbtns"><button class="mbtn ghost" data-menu="menu">Zpět</button></div><div class="mver">verze ${VERSION}</div></div>`;}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-net]');if(!b)return;SF('card');const k=b.dataset.net;
-  const ni=document.getElementById('netName');if(ni)netSetName(ni.value);
-  if(k==='hostnew')netHost('new');else if(k==='hostcont')netHost('cont');else if(k==='hostload')showLoadScreen('net');
-  else if(k==='join'){const c=(document.getElementById('netCode')||{}).value||'';if(c.trim().length<4){showNetMenu('Zadej kód hry.');return;}netJoin(c);}});
-
-/* ---------- lobby ---------- */
-function netLobbyN(){const L=NET.lobby;return L.mode==='cont'?L.sv.RUN.chars.length:DIFF[L.diff].n;}
-function netAlive(c){const L=NET.lobby;return L.mode!=='cont'||L.sv.RUN.chars[c].alive;}
-function netLobbyChars(){const L=NET.lobby,n=netLobbyN(),r=[];for(let c=0;c<n;c++){const R=L.mode==='cont'?L.sv.RUN.chars[c]:null;r.push({cid:c,name:R?R.name:L.names[c],color:R?R.color:CHARS[c].color,alive:netAlive(c)});}return r;}
-function netDefaultOwn(){const L=NET.lobby,p=NET.players.length,n=netLobbyN(),own=NET.players.map(()=>[]);if(!p)return own;
-  const mo=L.mode==='cont'&&L.sv.RUN.mpOwn;if(mo&&mo.length===p){const o=mo.map(l=>(l||[]).filter(c=>c<n&&netAlive(c)));if(o.every(l=>l.length))return o;}
-  let j=0;for(let c=0;c<n;c++)if(netAlive(c))own[(j++)%p].push(c);return own;}
-function netFixOwn(){const L=NET.lobby,p=NET.players.length,n=netLobbyN();let o=L.own;
-  const ok=o&&o.length===p&&(()=>{const all=o.flat();if(all.length!==new Set(all).size)return false;for(let c=0;c<n;c++)if(netAlive(c)&&!all.includes(c))return false;return all.every(c=>c<n&&netAlive(c));})();
-  if(!ok)L.own=netDefaultOwn();}
-function netLobbyValid(){const L=NET.lobby;return NET.players.length>=2&&L.own.every(l=>l.length);}
-function netLobbyState(){const L=NET.lobby;return {t:'lobby',code:NET.code,v:VERSION,players:NET.players.map(p=>({id:p.id,name:p.name,on:p.on!==false})),mode:L.mode,diff:L.diff,chars:netLobbyChars(),own:L.own,summary:L.sv?saveSummary(L.sv):''};}
-function netBroadcastLobby(){if(NET.role!=='host'||NET.started)return;netFixOwn();netSend(netLobbyState());renderNetLobby(netLobbyState());}
-async function netHost(mode){netReset();NET.role='host';NET.code=netCode();if(!NET.name)netSetName(netName());NET.players=[{id:NET.id,name:NET.name||'Hostitel',on:true,seen:Date.now()}];
-  const sv=mode==='cont'?loadSave():null;
-  NET.lobby={mode:sv?'cont':'new',diff:sv?(sv.RUN.diff||'normal'):'normal',sv,names:(()=>{const p=shuffle(NAMES.slice());return CHARS.map((c,i)=>p[i]);})(),own:null};
-  renderNetLobby(null,'Zakládám online hru…');
-  try{NET.tr=await netTransport(NET.code,netOnMsg);}catch(e){netReset();showNetMenu(e.message||'Online hru se nepodařilo založit.');return;}
-  netBroadcastLobby();netBeat();}
-async function netJoin(code){netReset();NET.role='guest';NET.code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!NET.name)netSetName(netName());
-  renderNetLobby(null,'Připojuji se ke hře '+NET.code+'…');
-  try{NET.tr=await netTransport(NET.code,netOnMsg);}catch(e){netReset();showNetMenu(e.message||'Připojení se nepodařilo.');return;}
-  netSend({t:'hello',name:NET.name,v:VERSION});NET.joinT=setTimeout(()=>{if(NET.role==='guest'&&!NET.hostId){const c=NET.code;netReset();showNetMenu(`Hru s kódem ${c} jsem nenašel. Je hostitel v lobby a máte stejný kód?`);}},9000);
+/* ---------- online lobby: hostitel otevře lobby online, hosté se připojí kódem (Multiplayer → Připojit se) ---------- */
+async function netHostLobby(){if(!LB||!LB.host||NET.role)return;NET.role='host';NET.code=netCode();NET.peers=[{id:NET.id,name:NET.name||'Hostitel',on:true,seen:Date.now()}];
+  LB.netWait=true;renderLobby();
+  try{NET.tr=await netTransport(NET.code,netOnMsg);}catch(e){const L=LB;netReset();LB=L;MPL=L;if(LB){LB.netWait=false;renderLobby();}netToast(e.message||'Online se nepodařilo spustit.');return;}
+  if(LB)LB.netWait=false;netBeat();lbChanged();}
+async function netJoin(code){netReset();NET.role='guest';NET.code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!NET.name)netSetName(netName()||'Hráč');
+  LB={host:false,view:null};MPL=LB;LBL.pick={};lbWait('Připojuji se ke hře '+NET.code+'…');
+  try{NET.tr=await netTransport(NET.code,netOnMsg);}catch(e){netReset();showMenu('mp',e.message||'Připojení se nepodařilo.');return;}
+  netSend({t:'hello',name:NET.name,v:VERSION});NET.joinT=setTimeout(()=>{if(NET.role==='guest'&&!NET.hostId){const c=NET.code;netReset();showMenu('mp',`Hru s kódem ${c} jsem nenašel. Je hostitel v lobby a zapnul online?`);}},9000);
   netBeat();}
+function lbWait(t){const m=menuEl();m.hidden=false;UI.inMenu=true;m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">ONLINE</span><h1 style="font-size:38px">Multiplayer</h1><p>${escH(t)}</p></div><div class="mbtns"><button class="mbtn ghost" data-lb="back">Zrušit</button></div></div>`;}
 function netReset(){try{if(NET.tr){netSend({t:'bye'});NET.tr.close();}}catch(e){}clearInterval(NET.hb);clearTimeout(NET.joinT);
-  Object.assign(NET,{role:null,code:null,tr:null,players:[],started:false,lobby:null,hostId:null,q:[],lastSt:'',hb:0,hostSeen:0,snapG:null,modalFromHost:false});const b=document.getElementById('netbar');if(b)b.remove();}
-function renderNetLobby(st,wait){const m=menuEl();m.hidden=false;UI.inMenu=true;MPL=null;
-  if(!st){m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">ONLINE · BETA</span><h1 style="font-size:40px">Online výprava</h1><p>${escH(wait||'')}</p></div><div class="mbtns"><button class="mbtn ghost" data-nleave="1">Zrušit</button></div></div>`;return;}
-  const host=NET.role==='host',meIdx=st.players.findIndex(p=>p.id===NET.id),ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.nnm!=null?{k:ae.dataset.nnm,s:ae.selectionStart,e:ae.selectionEnd}:null;
-  const ownerOfC=c=>st.own.findIndex(l=>l.includes(c));
-  const pl=st.players.map((p,i)=>`<div class="netpl" style="--pc:${NET_COLS[i]}"><b>${i===0?'👑 ':''}${escH(p.name)}</b><small>${i===0?'hostitel':'hráč '+(i+1)}${p.on?'':' · odpojen'}${p.id===NET.id?' · ty':''}</small><small>${st.own[i]&&st.own[i].length?st.own[i].map(c=>escH(st.chars[c].name)).join(', '):'<span class="neterr">bez postavy</span>'}</small></div>`).join('');
-  const ch=st.chars.map(c=>{const o=ownerOfC(c.cid),mine=o===meIdx;return `<div class="netch ${c.alive?'':'dead'} ${mine?'mine':''}" style="--pc:${o>=0?NET_COLS[o]:'#555'}"><img class="pimg" src="${portraitURL({color:c.color})}" alt="">
-    ${mine&&c.alive?`<input class="lnm" data-nnm="${c.cid}" maxlength="14" value="${escH(c.name)}" style="color:${shade(c.color,.35)}" title="Přepiš jméno">`:`<b style="color:${shade(c.color,.35)}">${escH(c.name)}${c.alive?'':' †'}</b>`}
-    <small>${c.alive?(o>=0?escH(st.players[o].name):'nikdo'):'ztracen(a)'}</small>${c.alive&&!mine?`<button class="mbtn sm" data-ntake="${c.cid}">Vzít</button>`:''}</div>`;}).join('');
-  const dsel=st.mode==='new'?`<div class="dsel">${['easy','normal','hard'].map(k=>`<button class="mbtn sm dbtn ${k===st.diff?'on':''}" ${host?`data-ndiff="${k}"`:'disabled'}>${DIFF[k].name}<small>${DIFF[k].n} postavy · ${DIFF[k].hp} životů</small></button>`).join('')}</div>`:`<p class="hint" style="text-align:center">Pokračování: ${escH(st.summary||'')}</p>`;
-  const miss=st.players.map((p,i)=>st.own[i]&&st.own[i].length?null:p.name).filter(Boolean);
-  m.innerHTML=`<div class="mwrap wide"><div class="mtitle"><span class="mt-k">ONLINE · BETA</span><h1 style="font-size:40px">${st.mode==='cont'?'Online pokračování':'Online výprava'}</h1>
-    <div class="netcodebox">Kód hry <span class="netcode">${escH(st.code)}</span>${host?'<small>pošli ho kamarádům, připojí se v Online multiplayer → Připojit se</small>':''}</div></div>
-    <div class="netpls">${pl}</div>${dsel}<div class="netchs">${ch}</div>
-    <p class="hint" style="text-align:center">Klikni na <b>Vzít</b> u postavy, kterou chceš hrát. Jména svých postav můžeš přepsat. ${miss.length?`<b class="neterr">Bez postavy: ${miss.map(escH).join(', ')}.</b>`:''}</p>
-    <div class="mbtns" style="margin-top:8px">${host?`<button class="mbtn primary" data-nstart="1" ${netLobbyValid()?'':'disabled'}>Spustit hru<small>${st.players.length<2?'čeká se na aspoň jednoho kamaráda':miss.length?'každý hráč musí mít aspoň jednu postavu':'všichni jsou připraveni'}</small></button>`:'<p class="hint" style="text-align:center">Hru spustí hostitel.</p>'}
-      <button class="mbtn ghost" data-nleave="1">${host?'Zrušit online hru':'Odejít'}</button></div></div>`;
-  if(keep){const el=m.querySelector(`[data-nnm="${keep.k}"]`);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ntake],[data-ndiff],[data-nstart],[data-nleave]');if(!b||!b.closest('#menu'))return;SF('card');
-  if(b.dataset.nleave){netReset();showNetMenu();return;}
-  if(NET.role==='host'){
-    if(b.dataset.ntake!=null){netTake(0,+b.dataset.ntake);return;}
-    if(b.dataset.ndiff){NET.lobby.diff=b.dataset.ndiff;NET.lobby.own=null;netBroadcastLobby();return;}
-    if(b.dataset.nstart){if(netLobbyValid())netStart();return;}}
-  else if(NET.role==='guest'&&b.dataset.ntake!=null)netSend({t:'ltake',cid:+b.dataset.ntake});});
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.nnm==null||!NET.role)return;const v=t.value.trim().slice(0,14);if(!v)return;const cid=+t.dataset.nnm;
-  if(NET.role==='host')netRename(0,cid,v,true);else netSend({t:'lname',cid,name:v});});
-function netTake(p,c){const L=NET.lobby;if(!L||NET.started||!netAlive(c))return;netFixOwn();L.own.forEach(l=>{const k=l.indexOf(c);if(k>=0)l.splice(k,1);});(L.own[p]=L.own[p]||[]).push(c);netBroadcastLobby();}
-function netRename(p,cid,name,lobby){if(!NET.started){const L=NET.lobby;if(!L||!(L.own[p]||[]).includes(cid))return;if(L.mode==='cont')L.sv.RUN.chars[cid].name=name;else L.names[cid]=name;clearTimeout(NET.lnT);NET.lnT=setTimeout(netBroadcastLobby,lobby?400:150);return;}
-  if(!(MP.own[p]||[]).includes(cid)||!RUN)return;const r=RUN.chars[cid];if(!r)return;r.name=name;if(G&&G.chars[cid])G.chars[cid].name=name;const inp=document.querySelector(`[data-rn="${cid}"]`);if(inp&&document.activeElement!==inp)inp.value=name;netQueueState();}
-
-/* ---------- start ---------- */
-function netStart(){const L=NET.lobby;netFixOwn();const own=L.own.map(l=>l.slice());NET.started=true;
-  endTut();
-  if(L.mode==='new'){RUN=null;newRun(L.names.slice(),L.diff);RUN.mp=true;clearSave();UI.live=true;hideMenu();closeModal();}
-  else{try{localStorage.setItem('hlubina-save',JSON.stringify(L.sv));}catch(e){}continueRun();if(RUN)RUN.mp=true;}
-  if(RUN)RUN.mpOwn=own.map(l=>l.slice());
-  const pads=gpList();MP.on=true;MP.gp=own.map((_,i)=>i===0?(pads[0]?pads[0].index:-1):-100-i);MP.own=own;MP.lead=0;MP.shop=[];MP.ready=[];GPF.key=null;GPF.menu=false;
-  netSend({t:'start',own,players:NET.players.map(p=>({id:p.id,name:p.name}))});SF('portal');
-  if(L.mode==='new')showMap();
-  if(G&&!UI.onMap)render();netBar();netQueueState(true);}
-function netGuestStart(m){NET.started=true;NET.players=m.players;MP.on=true;MP.own=m.own;MP.gp=[];MP.lead=0;
+  Object.assign(NET,{role:null,code:null,tr:null,peers:[],started:false,hostId:null,q:[],lastSt:'',hb:0,hostSeen:0,snapG:null,modalFromHost:false});const b=document.getElementById('netbar');if(b)b.remove();}
+/* přejmenování postavy během hry (obchod) */
+function netRename(s,cid,name){if(!(MP.own[s]||[]).includes(cid)||!RUN)return;const r=RUN.chars[cid];if(!r)return;r.name=name;if(G&&G.chars[cid])G.chars[cid].name=name;const inp=document.querySelector(`[data-rn="${cid}"]`);if(inp&&document.activeElement!==inp)inp.value=name;netQueueState();}
+function netGuestStart(m){NET.started=true;NET.peers=m.peers||[];LB=null;MPL=null;LBL.pick={};mpSetup(m.pl,m.own);
   /* host je pravda: u hosta se nic nepočítá, jen zobrazuje */
   NET.orig=NET.orig||{};['settle','applyGravity','checkOver','endAllTurns','showOver','saveGame','clearSave','beginLevel','nextLevel','undo','showVictory','recordScore','renderShop','buyAbility'].forEach(f=>{if(!(f in NET.orig))NET.orig[f]=window[f];});
   ['settle','applyGravity','checkOver','endAllTurns','showOver','saveGame','clearSave','beginLevel','nextLevel','undo','showVictory'].forEach(f=>{try{window[f]=function(){};}catch(e){}});
   try{window.recordScore=function(){return null;};}catch(e){}
   NET.shop0=NET.shop0||renderShop;NET.gsel=null;
   window.renderShop=function(){NET.gsel=RUN?RUN.sel||null:null;const r=NET.shop0();netShopDecor();return r;};          /* výběr schopnosti je u hosta jen jeho */
-  window.buyAbility=function(c,i,id){NET.gsel=null;if(RUN)RUN.sel=null;netSend({t:'buy',c,i,id});SF('card');};
+  window.buyAbility=function(c,i,id){const s=GPA!=null?GPA:netOwnerSlot(c);NET.gsel=null;if(RUN)RUN.sel=null;netSend({t:'buy',c,i,id,s});SF('card');};
   UI.live=false;endTut();hideMenu();closeModal();netBar();}
+function netOwnerSlot(cid){const s=MP.own.findIndex(l=>l&&l.includes(cid));return s>=0&&MP.pl[s]&&MP.pl[s].peer===NET.id?s:(MP.mouse>=0?MP.mouse:(mySlots()[0]??-1));}
+/* hráč (slot) smí poslat jen počítač, kterému patří */
+function netSlotOk(s,peer){return Number.isInteger(s)&&MP.pl&&MP.pl[s]&&MP.pl[s].peer===peer;}
 
 /* ---------- zprávy ---------- */
 function netOnMsg(m){if(!m||m.from===NET.id||!NET.role)return;
-  if(NET.role==='host'){let p=NET.players.findIndex(q=>q.id===m.from);if(p>=0)NET.players[p].seen=Date.now();
-    if(m.t==='hello'){if(m.v!==VERSION){netSend({t:'reject',to:m.from,hr:RULES,why:`Máte jinou verzi hry (hostitel ${VERSION}, ty ${m.v}). Obnovte oba stránku.`});return;}
-      const re=NET.players.findIndex(q=>q.name===m.name&&q.on===false);
-      if(re>=0){NET.players[re].id=m.from;NET.players[re].on=true;NET.players[re].seen=Date.now();if(NET.started){netSend({t:'start',to:m.from,own:MP.own,players:NET.players.map(q=>({id:q.id,name:q.name}))});NET.lastSt='';netQueueState(true);netBar();}else netBroadcastLobby();return;}
-      if(p>=0){if(!NET.started)netBroadcastLobby();return;}
-      if(NET.started){netSend({t:'reject',to:m.from,why:'Tahle hra už běží. Připojit se dá jen hráč, který se odpojil (pod stejným jménem).'});return;}
-      if(NET.players.length>=4){netSend({t:'reject',to:m.from,why:'Hra je plná (4 hráči).'});return;}
-      let nm=String(m.name||'Hráč').slice(0,16);while(NET.players.some(q=>q.name===nm))nm+='²';
-      NET.players.push({id:m.from,name:nm,on:true,seen:Date.now()});NET.lobby.own=null;netBroadcastLobby();SF('clink');return;}
-    if(p<0)return;
-    if(m.t==='bye'){if(!NET.started){NET.players.splice(p,1);NET.lobby.own=null;netBroadcastLobby();}else{NET.players[p].on=false;netBar();netQueueState(true);}return;}
-    if(m.t==='ltake'){netTake(p,m.cid);return;}
-    if(m.t==='lname'){netRename(p,m.cid,String(m.name||'').slice(0,14),true);return;}
+  if(NET.role==='host'){let pe=NET.peers.find(q=>q.id===m.from);if(pe)pe.seen=Date.now();
+    if(m.t==='hello'){if(m.v!==VERSION){netSend({t:'reject',to:m.from,why:`Máte jinou verzi hry (hostitel ${VERSION}, ty ${m.v}). Obnovte oba stránku.`});return;}
+      const re=NET.peers.find(q=>q.name===m.name&&q.on===false&&q.id!==NET.id);
+      if(re&&NET.started){const old=re.id;re.id=m.from;re.on=true;re.seen=Date.now();(MP.pl||[]).forEach(p=>{if(p.peer===old)p.peer=m.from;});
+        netSend({t:'start',to:m.from,pl:MP.pl,own:MP.own,peers:NET.peers.map(q=>({id:q.id,name:q.name}))});NET.lastSt='';netQueueState(true);netBar();return;}
+      if(pe){if(LB&&LB.host)netSend(lbState());return;}
+      if(NET.started||!LB||!LB.host){netSend({t:'reject',to:m.from,why:'Tahle hra už běží. Připojit se dá jen hráč, který se odpojil (pod stejným jménem).'});return;}
+      if(NET.peers.length>=4){netSend({t:'reject',to:m.from,why:'Hra je plná.'});return;}
+      let nm=String(m.name||'Hráč').slice(0,16);while(NET.peers.some(q=>q.name===nm))nm+='²';
+      NET.peers.push({id:m.from,name:nm,on:true,seen:Date.now()});SF('clink');lbChanged();return;}
+    if(!pe)return;
+    if(m.t==='bye'){if(!NET.started){NET.peers=NET.peers.filter(q=>q!==pe);if(LB&&LB.host){LB.pl=LB.pl.filter(p=>p.peer!==m.from);LB.ownOv=null;lbUnready();lbChanged();}}else{pe.on=false;netBar();netQueueState(true);}return;}
+    if(m.t==='lop'){lbOp(m.from,m.op||{});return;}
+    if(m.t==='pname'){if(!NET.started){let nm=String(m.name||'Hráč').slice(0,16);if(NET.peers.some(q=>q!==pe&&q.name===nm))nm+='²';pe.name=nm;lbChanged(true);}return;}
     if(!NET.started)return;
-    if(m.t==='mping'){pingRecv(m,p);return;}
-    if(m.t==='click'){netHostClick(p,m);return;}
-    if(m.t==='key'){netHostKey(p,m.k);return;}
-    if(m.t==='buy'){if((MP.own[p]||[]).includes(m.c)&&RUN&&RUN.offers.includes(m.id)){const sel=RUN.sel;buyAbility(m.c,m.i,m.id);RUN.sel=sel&&RUN.offers.includes(sel)?sel:null;netQueueState(true);}return;}
-    if(m.t==='rename'){netRename(p,m.cid,String(m.name||'').slice(0,14));return;}
+    const s=m.s;
+    if(m.t==='mping'){if(netSlotOk(s,m.from))pingRecv(m,s);return;}
+    if(m.t==='click'){if(netSlotOk(s,m.from))netHostClick(s,m);return;}
+    if(m.t==='key'){if(netSlotOk(s,m.from))netHostKey(s,m.k);return;}
+    if(m.t==='buy'){if(netSlotOk(s,m.from)&&(MP.own[s]||[]).includes(m.c)&&RUN&&RUN.offers.includes(m.id)){const sel=RUN.sel;buyAbility(m.c,m.i,m.id);RUN.sel=sel&&RUN.offers.includes(sel)?sel:null;netQueueState(true);}return;}
+    if(m.t==='rename'){const k=MP.own.findIndex(l=>l&&l.includes(m.cid));if(netSlotOk(k,m.from))netRename(k,m.cid,String(m.name||'').slice(0,14));return;}
     if(m.t==='hi'){NET.lastSt='';netQueueState(true);return;}
     return;}
   /* host */
   if(m.to&&m.to!==NET.id)return;
-  if(m.t==='reject'){if(m.hr&&m.hr!==RULES){const c=NET.code;netReset();if(goBuild(m.hr,'go=join&code='+c))return;}const w=m.why;netReset();showNetMenu(w);return;}
-  if(m.t==='mping'){if(NET.started){const k=NET.players.findIndex(q=>q.id===m.from);pingRecv(m,k>=0?k:m.s);}return;}
+  if(m.t==='reject'){const w=m.why;netReset();LB=null;MPL=null;showMenu('mp',w);return;}
+  if(m.t==='mping'){if(NET.started&&netSlotOk(m.s,m.from))pingRecv(m,m.s);return;}
   if(NET.hostId&&m.from!==NET.hostId)return;
   NET.hostSeen=Date.now();
-  if(m.t==='lobby'){if(!NET.hostId){NET.hostId=m.from;clearTimeout(NET.joinT);}if(!m.players.some(p=>p.id===NET.id)){netSend({t:'hello',name:NET.name,v:VERSION});return;}if(!NET.started)renderNetLobby(m);return;}
+  if(m.t==='lobby'){if(!NET.hostId){NET.hostId=m.from;clearTimeout(NET.joinT);}if(!m.peers.some(p=>p.id===NET.id)){netSend({t:'hello',name:NET.name,v:VERSION});return;}
+    if(!NET.started){if(!LB||LB.host){LB={host:false};MPL=LB;}LB.view=m;NET.peers=m.peers;renderLobby();}return;}
   if(m.t==='start'){NET.hostId=m.from;clearTimeout(NET.joinT);netGuestStart(m);netSend({t:'hi'});return;}
   if(m.t==='st'||m.t==='act'){if(!NET.started)return;if(m.t==='st'){NET.q=NET.q.filter(x=>x.t!=='st');}NET.q.push(m);netPump();return;}
   if(m.t==='relobby'){netGuestRelobby();return;}
-  if(m.t==='bye'){netGuestLost('Hostitel ukončil online hru.');return;}}
+  if(m.t==='bye'){if(NET.started)netGuestLost('Hostitel ukončil online hru.');else{netReset();LB=null;MPL=null;showMenu('mp','Hostitel zavřel lobby.');}return;}}
 function netBeat(){clearInterval(NET.hb);NET.hb=setInterval(()=>{if(!NET.role)return;netSend({t:'ping'});const now=Date.now();
-  if(NET.role==='host'){let ch=false;NET.players.forEach((p,i)=>{if(i&&p.on!==false&&now-(p.seen||now)>25000){p.on=false;ch=true;}});if(ch){if(NET.started){netBar();netQueueState(true);}else{NET.players=NET.players.filter((p,i)=>!i||p.on!==false);NET.lobby.own=null;netBroadcastLobby();}}}
+  if(NET.role==='host'){let ch=false;NET.peers.forEach(q=>{if(q.id!==NET.id&&q.on!==false&&now-(q.seen||now)>25000){q.on=false;ch=true;}});
+    if(ch){if(NET.started){netBar();netQueueState(true);}else{const gone=NET.peers.filter(q=>q.on===false).map(q=>q.id);NET.peers=NET.peers.filter(q=>q.on!==false);if(LB&&LB.host){LB.pl=LB.pl.filter(p=>!gone.includes(p.peer));LB.ownOv=null;lbUnready();lbChanged();}}}}
   else if(NET.hostId&&now-NET.hostSeen>25000)netGuestLost('Spojení s hostitelem se ztratilo.');},8000);}
 function netGuestLost(why){if(document.getElementById('netlost'))return;const d=document.createElement('div');d.id='netlost';d.innerHTML=`<div><b>${escH(why)}</b><p>Až bude hostitel zpátky, připoj se znovu stejným kódem a jménem.</p><button class="btn primary" onclick="location.reload()">Zpět do menu</button></div>`;document.body.appendChild(d);}
 
 /* ---------- host: posílání stavu ---------- */
 function netView(){return {lag:UI.lag,oxyLag:UI.oxyLag,wDisp:UI.wDisp,leftDisp:UI.leftDisp,noOxDisp:UI.noOxDisp,pending:UI.pending,endConfirm:UI.endConfirm,own:MP.own,ready:MP.ready,
-  players:NET.players.map(p=>({name:p.name,on:p.on!==false}))};}
+  peers:NET.peers.map(q=>({id:q.id,name:q.name,on:q.on!==false}))};}
 function netScr(){const md=document.getElementById('modal'),mb=document.getElementById('mbox'),rm=document.getElementById('rmap'),cf=document.getElementById('mconf');
   const modal=md&&!md.hidden&&mb&&!netLocalModal()?{html:mb.innerHTML,cls:mb.className}:null;
   return {map:!!(rm&&!rm.hidden),conf:cf?((cf.querySelector('[data-mgo]')||{dataset:{}}).dataset.mgo||null):null,modal};}
@@ -5412,8 +5488,8 @@ function netSendAct(){const items=SEQ.filter(x=>x&&typeof x==='object'&&!NET_SEN
 /* ---------- host: příkazy od hostů ---------- */
 function netCtx(el){return ['marks','actions','crewList','tokens','mbox','rmap'].find(id=>el.closest('#'+id))||null;}
 const NET_SEL='#marks button,#marks [data-a],#actions button,#crewList .crew,#tokens .tok,#mbox button,#mbox [data-offer],#mbox [data-slot],#rmap [data-node],#rmap button';
-function netOwnerOff(s){const p=NET.players[s];return !p||p.on===false;}
-function netAllowed(p,el,ctx){const own=(MP.own[p]||[]).slice(),lead=p===0;if(lead)MP.own.forEach((l,s)=>{if(s&&netOwnerOff(s))own.push(...l);});   /* za odpojené hraje hostitel */
+function netOwnerOff(s){const p=MP.pl&&MP.pl[s];if(!p)return true;if(!NET.started)return false;const q=NET.peers.find(x=>x.id===p.peer);return !q||q.on===false;}
+function netAllowed(p,el,ctx){const own=p>=0?(MP.own[p]||[]).slice():[],lead=p===0||p<0;   /* p<0: myš bez vlastního hráče = jen plán, dialogy a postavy odpojených */if(lead)MP.own.forEach((l,s)=>{if(s&&netOwnerOff(s))own.push(...l);});   /* za odpojené hraje hostitel */
   const a=G&&G.active!=null?G.chars[G.active]:null,myA=!!a&&own.includes(a.id);
   if(ctx==='rmap')return lead;
   if(ctx==='crewList'||ctx==='tokens'){const c=+el.dataset.c;if(isNaN(c))return lead;if(!own.includes(c))return false;if(a&&a.id!==c&&a.started&&!own.includes(a.id))return false;return true;}
@@ -5424,33 +5500,39 @@ function netAllowed(p,el,ctx){const own=(MP.own[p]||[]).slice(),lead=p===0;if(le
     if(el.dataset.offer)return true;const da=el.dataset.a;if(da==='buytime'||da==='nextlvl')return true;return lead;}
   return lead;}
 function netNeedReady(){return MP.own.map((l,s)=>(l||[]).some(c=>RUN&&RUN.chars[c]&&RUN.chars[c].alive)&&!(s&&netOwnerOff(s))?s:-1).filter(s=>s>=0);}
-function netNextLvl(p){if(NET.bypassNext){NET.bypassNext=false;MP.ready=[];return true;}MP.ready[p]=true;const need=netNeedReady();if(need.every(s=>MP.ready[s])){MP.ready=[];return true;}netShopDecor();netQueueState(true);netBar();SF('clink');return false;}
+function netNextLvl(p){if(NET.bypassNext){NET.bypassNext=false;MP.ready=[];return true;}MP.ready[p]=true;const need=netNeedReady();if(need.every(s=>MP.ready[s])){MP.ready=[];MP.shop=[];return true;}netShopDecor();if(NET.started){netQueueState(true);netBar();}SF('clink');return false;}
 function netHostClick(p,m){const root=document.getElementById(m.ctx);if(!root)return;let el=null;try{el=root.querySelector(m.k);}catch(e){}if(!el||el.disabled)return;
   if(!netAllowed(p,el,m.ctx)){netQueueState(true);return;}
   if(el.dataset.a==='nextlvl'&&!netNextLvl(p))return;
   NET.injecting=true;try{el.click();}finally{NET.injecting=false;}netQueueState();}
 function netHostKey(p,k){if(!G||!G.placing||!(MP.own[p]||[]).includes(G.placing.cid))return;if(k==='r'&&tAllow('rot')){rotatePlacing();SF('tick');}else if(k==='Enter')tryPlace();netQueueState();}
-/* hostitel sám: smí jen své postavy (a za odpojené); na plánu a v dialozích je vedoucí */
-window.addEventListener('click',e=>{if(!NET.started||NET.injecting)return;const t=e.target;
-  if(NET.role==='host'){const nr=t.closest('#mbox [data-a="newrun"]');if(nr){e.stopPropagation();e.preventDefault();netRelobby();return;}
-    if(t.closest('#mbox')&&netLocalModal())return;
-    const el=t.closest(NET_SEL);if(!el)return;const ctx=netCtx(el);if(!ctx)return;
-    if(!netAllowed(0,el,ctx)){e.stopPropagation();e.preventDefault();netToast('Tohle je postava jiného hráče.');return;}
-    if(el.dataset.a==='nextlvl'&&!netNextLvl(0)){e.stopPropagation();e.preventDefault();return;}
-    setTimeout(()=>netQueueState(),0);return;}
-  if(NET.role==='guest'){
-    if(t.closest('#bNew')){e.stopPropagation();e.preventDefault();netGameMenu();return;}
+/* Kdo kliká: ovladač (GPA = jeho slot) nebo myš (MP.mouse = slot hráče s myší na tomhle počítači).
+   Offline bez hráče s myší smí myš všechno jako dřív. Online i offline se hlídá, že hráč ovládá jen své postavy. */
+let GPA=null;function gpAs(ev,fn){const o=GPA;GPA=MP.on?slotOf(ev.i):null;try{return fn(ev);}finally{GPA=o;}}
+window.addEventListener('click',e=>{if(!MP.on||NET.injecting)return;const t=e.target;if(t.closest&&t.closest('[data-mapmenu],#bNew,#bLog'))return;
+  if(NET.role==='guest'&&NET.started){
     if(t.closest('#bUndo')){e.stopPropagation();e.preventDefault();return;}
     if(t.closest('#netlost')||t.closest('#menu'))return;
     if(t.closest('#mbox')&&netLocalModal())return;
     const el=t.closest(NET_SEL);if(!el)return;const ctx=netCtx(el);if(!ctx)return;
     if(el.dataset.offer!=null)return;   /* výběr schopnosti řeší lokální obchod (klik / tažení) */
     e.stopPropagation();e.preventDefault();if(el.disabled)return;
+    const sl=GPA!=null?GPA:MP.mouse;
     if(el.dataset.slot!=null&&!t.closest('[data-up]')){if(NET.gsel){const [c,i]=el.dataset.slot.split('|').map(Number);buyAbility(c,i,NET.gsel);}return;}
-    if(ctx==='rmap'||(ctx==='mbox'&&!document.getElementById('mbox').classList.contains('shopbox'))){netToast('Tohle ovládá hostitel.');return;}
-    netSend({t:'click',k:keyOf(el),ctx});SF('tick',.5);}},true);
+    if(sl<0){netToast('Na tomhle počítači nehraje nikdo myší.');return;}
+    if(ctx==='rmap'||(ctx==='mbox'&&!document.getElementById('mbox').classList.contains('shopbox'))){netToast('Tohle ovládá vedoucí (P1).');return;}
+    netSend({t:'click',k:keyOf(el),ctx,s:sl});SF('tick',.5);return;}
+  const nr=t.closest('#mbox [data-a="newrun"]');if(nr&&NET.role==='host'&&NET.started){e.stopPropagation();e.preventDefault();netRelobby();return;}
+  if(t.closest('#mbox')&&netLocalModal())return;
+  const el=t.closest(NET_SEL);if(!el)return;const ctx=netCtx(el);if(!ctx)return;
+  const sl=GPA!=null?GPA:MP.mouse;
+  if(!NET.started&&GPA==null&&MP.mouse<0)return;   /* offline jen s ovladači: myš smí všechno */
+  if(!NET.started&&(ctx==='rmap'||(ctx==='mbox'&&!document.getElementById('mbox').classList.contains('shopbox'))||el.dataset.a==='endall'))return;   /* u jedné obrazovky plán a dialogy smí každý */
+  if(!netAllowed(sl,el,ctx)){e.stopPropagation();e.preventDefault();netToast(sl<0?'Na tomhle počítači nehraje nikdo myší.':'Tohle je postava jiného hráče.');return;}
+  if(el.dataset.a==='nextlvl'&&!netNextLvl(sl<0?0:sl)){e.stopPropagation();e.preventDefault();return;}
+  if(NET.role==='host'&&NET.started)setTimeout(()=>netQueueState(),0);},true);
 window.addEventListener('keydown',e=>{if(NET.role!=='guest'||!NET.started)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea'))return;
-  if(e.key==='r'||e.key==='R'||e.key==='Enter'){netSend({t:'key',k:e.key==='Enter'?'Enter':'r'});e.stopPropagation();e.preventDefault();}
+  if(e.key==='r'||e.key==='R'||e.key==='Enter'){if(MP.mouse>=0)netSend({t:'key',k:e.key==='Enter'?'Enter':'r',s:MP.mouse});e.stopPropagation();e.preventDefault();}
   else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.stopPropagation();e.preventDefault();}},true);
 document.addEventListener('input',e=>{const t=e.target;if(NET.role!=='guest'||!NET.started||!t||!t.dataset||t.dataset.rn==null)return;const v=t.value.trim().slice(0,14);if(v)netSend({t:'rename',cid:+t.dataset.rn,name:v});},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rrnd]');if(!b||NET.role!=='host'||!NET.started)return;setTimeout(()=>netQueueState(),0);});
@@ -5473,7 +5555,7 @@ function netApply(m){
   if(m.G){const g=JSON.parse(m.G),key=`${RUN&&RUN.act}|${RUN&&RUN.level}|${g.node}|${g.board.length}`;
     if(key!==NET.lvlKey){NET.lvlKey=key;G=g;setSize('9x'+Math.round(g.board.length/9));resetView();NET.needCam=true;}else G=g;}
   const v=m.view||{};UI.lag=v.lag||{};UI.oxyLag=v.oxyLag||{};UI.wDisp=v.wDisp??null;UI.leftDisp=v.leftDisp??null;UI.noOxDisp=v.noOxDisp||null;UI.pending=v.pending??null;UI.endConfirm=v.endConfirm||null;
-  if(v.own)MP.own=v.own;MP.ready=v.ready||[];NET.readyKey=JSON.stringify(MP.ready);if(v.players)NET.players.forEach((p,i)=>{if(v.players[i])p.on=v.players[i].on;});
+  if(v.own)MP.own=v.own;MP.ready=v.ready||[];NET.readyKey=JSON.stringify(MP.ready);if(v.peers)NET.peers=v.peers;
   if(m.fr&&m.fr.length)fresh=new Map(m.fr.map((k,i)=>[k,i]));
   if(m.seq){try{SEQ=JSON.parse(m.seq);}catch(e){SEQ=[];}}
   netScreen(m.scr||{});
@@ -5492,36 +5574,30 @@ function netScreen(s){NET.lastScr=s;const rm=document.getElementById('rmap');
     else{if(!typing&&mb.innerHTML!==s.modal.html)mb.innerHTML=s.modal.html;mb.className=s.modal.cls;}md.hidden=false;NET.modalFromHost=true;}
   else if(NET.modalFromHost){md.hidden=true;NET.modalFromHost=false;}}
 /* zámek: cizí postava na tahu → bez značek a tlačítek */
-function netLockUI(){if(!NET.started||!G)return;const me=NET.role==='host'?0:NET.players.findIndex(p=>p.id===NET.id);let own=(MP.own[me]||[]).slice();
+function netLockUI(){if(!NET.started||!G)return;const own=[];mySlots().forEach(s=>own.push(...(MP.own[s]||[])));
   if(NET.role==='host')MP.own.forEach((l,s)=>{if(s&&netOwnerOff(s))own.push(...l);});
   const a=G.active!=null?G.chars[G.active]:null,foreign=!!a&&!own.includes(a.id),mk=document.getElementById('marks'),ac=document.getElementById('actions');
   if(mk)mk.classList.toggle('netlock',foreign);if(ac)ac.classList.toggle('netlock',foreign);
-  if(foreign&&ac&&!ac.querySelector('.netwho')){const o=MP.own.findIndex(l=>l.includes(a.id));ac.insertAdjacentHTML('afterbegin',`<div class="netwho">Na tahu: <b style="color:${shade(a.color,.35)}">${escH(a.name)}</b> · hraje ${escH((NET.players[o]||{}).name||'jiný hráč')}</div>`);}}
+  if(foreign&&ac&&!ac.querySelector('.netwho')){const o=MP.own.findIndex(l=>l.includes(a.id));ac.insertAdjacentHTML('afterbegin',`<div class="netwho">Na tahu <b style="color:${shade(a.color,.35)}">${escH(a.name)}</b> · ${escH(slotName(o))}</div>`);}}
 function netBar(){if(!NET.started)return;let b=document.getElementById('netbar');if(!b){b=document.createElement('div');b.id='netbar';document.body.appendChild(b);}
-  const me=NET.role==='host'?0:NET.players.findIndex(p=>p.id===NET.id),shop=!document.getElementById('modal').hidden&&document.getElementById('mbox').classList.contains('shopbox');
-  const need=shop&&NET.role==='host'?netNeedReady():null,wait=shop?NET.players.map((p,i)=>MP.ready[i]?null:p.name).filter(Boolean):[];
-  b.innerHTML=`<span class="nb-k">ONLINE β · ${escH(NET.code||'')}</span>${NET.players.map((p,i)=>`<span class="nb-p ${p.on===false?'off':''} ${i===me?'me':''}" style="--pc:${NET_COLS[i]}">${i===0?'👑':''}${escH(p.name)}${p.on===false?' (odpojen)':''}</span>`).join('')}${shop&&wait.length?`<span class="nb-w">obchod: čeká se na ${wait.map(escH).join(', ')}</span>`:''}`;}
+  const mine=mySlots(),shop=!document.getElementById('modal').hidden&&document.getElementById('mbox').classList.contains('shopbox');
+  const wait=shop?(MP.pl||[]).map((p,i)=>MP.ready[i]||netOwnerOff(i)?null:'P'+(i+1)).filter(Boolean):[];
+  b.innerHTML=`<span class="nb-k">ONLINE · ${escH(NET.code||'')}</span>${(MP.pl||[]).map((p,i)=>`<span class="nb-p ${netOwnerOff(i)?'off':''} ${mine.includes(i)?'me':''}" style="--pc:${pcol(i)}">P${i+1} ${DEVI[p.kind]} ${escH(p.name||'')}${netOwnerOff(i)?' ✕':''}</span>`).join('')}${shop&&wait.length?`<span class="nb-w">čeká se na ${wait.join(', ')}</span>`:''}`;}
 function netToast(t){let d=document.getElementById('nettoast');if(!d){d=document.createElement('div');d.id='nettoast';document.body.appendChild(d);}d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),1800);}
-function netGameMenu(){const m=menuEl();m.hidden=false;UI.inMenu=true;const host=NET.role==='host';
-  m.innerHTML=`<div class="mwrap"><div class="mtitle"><span class="mt-k">ONLINE β · ${escH(NET.code||'')}</span><h1 style="font-size:40px">Menu</h1><p>${host?'Hraješ jako hostitel: hra běží a ukládá se u tebe. Kamarádi se můžou kdykoli znovu připojit kódem '+escH(NET.code||''):'Hraješ online u hostitele, hra se ukládá u něj.'}</p></div>
-  <div class="mbtns"><button class="mbtn primary" data-menu="back">Zpět do hry</button>${host&&liveSaveData()?'<button class="mbtn" data-menu="save">Uložit hru<small>pojmenovaná uložená hra, i jako soubor</small></button>':''}<button class="mbtn" data-menu="rules">Pravidla</button>
-  <button class="mbtn ghost" data-netquit="1">${host?'Ukončit online hru':'Odejít z online hry'}<small>${host?'hra zůstane uložená, půjde v ní pokračovat':'hostitel za tvoje postavy dohraje'}</small></button></div><div class="mver">verze ${VERSION}</div></div>`;}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-netquit]'))return;if(NET.role==='host'){try{saveGame();}catch(x){}}netSend({t:'bye'});setTimeout(()=>location.reload(),150);});
-(function(){const S0=showMenu;showMenu=function(sub){if(NET.started&&!sub){netGameMenu();return;}return S0.apply(this,arguments);};})();
 /* nová výprava po prohře: stejní hráči, stejný kód, zpátky do online lobby */
-function netRelobby(){if(NET.role!=='host')return;closeModal();clearSave();NET.started=false;MP.on=false;MP.ready=[];
-  NET.players=NET.players.filter((p,i)=>!i||p.on!==false);
-  NET.lobby={mode:'new',diff:(RUN&&RUN.diff)||'normal',sv:null,names:(()=>{const p=shuffle(NAMES.slice());return CHARS.map((c,i)=>p[i]);})(),own:null};
-  hideMap();const b=document.getElementById('netbar');if(b)b.remove();netSend({t:'relobby'});netBroadcastLobby();}
+function netRelobby(){if(NET.role!=='host')return;closeModal();clearSave();NET.started=false;const pl=(MP.pl||[]).filter((p,i)=>!netOwnerOff(i));MP.on=false;MP.ready=[];
+  NET.peers=NET.peers.filter(q=>q.on!==false);hideMap();const b=document.getElementById('netbar');if(b)b.remove();
+  const p=shuffle(NAMES.slice());LB={host:true,mode:'new',sv:null,diff:(RUN&&RUN.diff)||'normal',names:CHARS.map((c,i)=>p[i]),ownOv:null,pl:pl.map(q=>({pid:q.pid,peer:q.peer,kind:q.kind,pad:q.pad,ready:false}))};MPL=LB;lobbyFix();
+  netSend({t:'relobby'});lbChanged();}
 function netGuestRelobby(){if(NET.orig)for(const k in NET.orig)window[k]=NET.orig[k];NET.started=false;MP.on=false;NET.q=[];NET.lvlKey='';NET.gsel=null;closeModal();hideMap();
-  const b=document.getElementById('netbar');if(b)b.remove();renderNetLobby(null,'Hostitel zakládá novou výpravu…');}
+  const b=document.getElementById('netbar');if(b)b.remove();LB={host:false,view:null};MPL=LB;lbWait('Hostitel zakládá novou výpravu…');}
 
-function netMe(){return NET.role==='host'?0:NET.players.findIndex(p=>p.id===NET.id);}
+function netMe(){return MP.mouse>=0?MP.mouse:(mySlots()[0]??-1);}
 /* obchod: cizí sloty ztlumit, u tlačítka dál ukázat, kdo už je hotový */
-function netShopDecor(){if(!NET.started)return;const mb=document.getElementById('mbox');if(!mb.classList.contains('shopbox'))return;const me=netMe(),own=MP.own[me]||[];
+function netShopDecor(){if(!MP.on)return;const mb=document.getElementById('mbox');if(!mb.classList.contains('shopbox'))return;const me=netMe(),own=[];mySlots().forEach(s=>own.push(...(MP.own[s]||[])));
   if(NET.role==='guest')mb.querySelectorAll('[data-slot]').forEach(el=>{const c=+el.dataset.slot.split('|')[0];if(!own.includes(c)){el.classList.remove('tgt');if(RUN&&RUN.sel)el.classList.add('dim');}});
   const nx=mb.querySelector('[data-a="nextlvl"]');if(!nx)return;
-  if(MP.ready[me]){nx.textContent='✓ Hotovo · čeká se na ostatní';nx.classList.add('netready');}
+  if(me>=0&&MP.ready[me]){nx.textContent='✓ Hotovo · čekáme';nx.classList.add('netready');}
   if(NET.role==='guest'){const cl=mb.querySelector('[data-a="close"]');if(cl)cl.remove();}}
 
 (function(){const C0=closeModal;closeModal=function(){const loc=netLocalModal();const r=C0.apply(this,arguments);
@@ -5536,7 +5612,7 @@ SND.ping=function(){this.tone(1046,.16,{type:'sine',gain:.1});this.tone(1568,.32
 function pingCell(e){const v=document.getElementById('view'),r=v.getBoundingClientRect(),c=UI.cam;
   const x=Math.floor(((e.clientX-r.left)-c.x)/c.z/CS),y=Math.floor(((e.clientY-r.top)-c.y)/c.z/CS);
   if(x<0||y<0||x>=COLS||y>=ROWS)return null;return {x,y};}
-function pingColor(s){return s==null||s<0?PING_COL:(NET_COLS[s]||PING_COL);}
+function pingColor(s){return s==null||s<0?PING_COL:pcol(s);}
 function pingShow(x,y,s,who){if(!G||!UI.ready)return;const col=pingColor(s);
   UI.pings=UI.pings.filter(p=>!(p.x===x&&p.y===y));const p={x,y,col,who:who||'',t0:Date.now(),id:Math.random().toString(36).slice(2,7)};UI.pings.push(p);
   let L=document.getElementById('pings');if(!L){L=document.createElement('div');L.id='pings';L.className='layer';document.getElementById('board').appendChild(L);}
@@ -5556,11 +5632,11 @@ let pingLast=0;
 /* Pozor: {t:'ping'} je heartbeat spojení (každých 8 s). Ping na mapě má vlastní typ 'mping' – dřív se oba pletly a každý heartbeat pípnul jako ping. */
 const PING_CD=5000,pingSeen={};
 function pingRecv(m,k){if(!Number.isInteger(m.x)||!Number.isInteger(m.y)||k==null||k<0)return;const now=Date.now();
-  if(now-(pingSeen[k]||0)<PING_CD-300)return;pingSeen[k]=now;pingShow(m.x,m.y,k,(NET.players[k]||{}).name);}
+  if(now-(pingSeen[k]||0)<PING_CD-300)return;pingSeen[k]=now;pingShow(m.x,m.y,k,'P'+(k+1)+' '+((MP.pl&&MP.pl[k]&&MP.pl[k].name)||''));}
 document.addEventListener('mousedown',e=>{if(e.button!==1)return;const v=document.getElementById('view');if(!v||!v.contains(e.target)||UI.onMap||UI.inMenu||!G)return;
   e.preventDefault();const cl=pingCell(e);if(!cl)return;
   const wait=PING_CD-(Date.now()-pingLast);if(wait>0){netToast(`Ping půjde znovu za ${Math.ceil(wait/1000)} s.`);return;}pingLast=Date.now();
-  if(NET.started){const me=netMe();pingShow(cl.x,cl.y,me,(NET.players[me]||{}).name);netSend({t:'mping',x:cl.x,y:cl.y,s:me});}
+  if(NET.started){const me=netMe();if(me<0)return;pingShow(cl.x,cl.y,me,'P'+(me+1)+' '+((MP.pl[me]&&MP.pl[me].name)||''));netSend({t:'mping',x:cl.x,y:cl.y,s:me});}
   else pingShow(cl.x,cl.y,null,'');},true);
 document.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest&&e.target.closest('#view'))e.preventDefault();},true);
 
