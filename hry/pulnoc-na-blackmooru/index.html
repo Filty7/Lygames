@@ -2308,6 +2308,46 @@ body.bui #menupop .bmp-h.bui-only { display: block !important; }
 .bcamp .cp-olgrid > section { background: linear-gradient(#1c0807e8, #0e0404e8); border: 1px solid #6a2a20; box-shadow: inset 0 0 30px #8a181014, 0 10px 30px #000a; }
 .bcamp .cp-olgrid .cp-h h3 { font: 400 24px 'BM Fraktur', var(--f-disp); color: #ffb0a0; }
 .bcamp .cp-olgrid .ess { color: #ffc0b0; }
+/* v201: Dům v obchodě – témata vylepšení s ikonami + karty po kategoriích */
+.bcamp .cp-olgrid.bol { grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); }
+.bgu .gth-list { display: grid; gap: 9px; margin-top: 4px; }
+.bgu .gth { position: relative; display: grid; gap: 4px; padding: 3px 6px 5px 12px; border-left: 2px solid #8a3a28; background: linear-gradient(90deg, #2a0c0866, transparent 70%); }
+.bgu .gth::before { content: ''; position: absolute; left: -2px; top: 0; width: 10px; height: 2px; background: #8a3a28; } .bgu .gth::after { content: ''; position: absolute; left: -2px; bottom: 0; width: 10px; height: 2px; background: #8a3a28; }
+.bgu .gth-h { display: flex; align-items: baseline; gap: 7px; } .bgu .gth-h .ic { width: 16px; height: 16px; color: #e05a3a; align-self: center; }
+.bgu .gth-h b { font: 400 18px 'BM Fraktur', var(--f-disp); color: #ffb0a0; } .bgu .gth-h small { font: 400 12px var(--f-body); color: #a87a6a; }
+.gup2 { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 3px 8px 3px 3px; border: 1px solid #5a2218; background: linear-gradient(#200a08e8, #120504e8); box-shadow: inset 0 0 0 1px #000; }
+.gup2.has { border-color: #a8442a; box-shadow: inset 0 0 18px #c0301a22, inset 0 0 0 1px #000; }
+.gup2 .gup-b b { display: block; font: 400 17px var(--f-disp); color: #ffc0b0; line-height: 1.1; } .gup2 .gup-b small { display: block; font: 400 12px/1.25 var(--f-body); color: #c8a090; }
+.gup2 .gup-pips { margin-top: 2px; } .gup2 .gup-pips i { width: 9px; height: 9px; }
+.gup2 .gup-max { padding: 0 6px; font-size: 14px; }
+.gv { position: relative; display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 4px; background: radial-gradient(circle at 50% 60%, #3a120c, #0e0404 75%); box-shadow: inset 0 0 0 1px #4a1a12; overflow: visible; }
+.gv .gv-m { display: grid; place-items: center; } .gv .gv-m .mport, .gv .gv-m svg { width: 40px; height: 40px; }
+.gv .gv-m.el { filter: drop-shadow(0 0 4px #f3cf6e) drop-shadow(0 0 1px #f3cf6e); }
+.gv-row { gap: 0; } .gv-row .gv-m .mport, .gv-row .gv-m svg { width: 30px; height: 34px; } .gv-row .gv-m.el .mport, .gv-row .gv-m.el svg { width: 36px; height: 40px; }
+.gv .gv-m.ghost { position: relative; opacity: .9; } .gv .gv-m.ghost svg { opacity: .3; filter: grayscale(1); } .gv .gv-m.ghost i { position: absolute; inset: 0; display: grid; place-items: center; font: 800 22px var(--f-num); color: #ff8a6a; font-style: normal; text-shadow: 0 0 6px #ff3a2a; }
+.gv .gv-ar { font-style: normal; color: #f3cf6e; font-size: 15px; margin: 0 1px; }
+.gv-b { position: absolute; right: 2px; bottom: 2px; display: flex; align-items: center; gap: 1px; padding: 0 4px; border-radius: 8px; background: #000c; font: 800 12px/16px var(--f-num); color: #ff9a7a; font-style: normal; }
+.gv-b .ic { width: 12px; height: 12px; color: #e0403a; }
+.gv-thr > .ic { width: 34px; height: 34px; color: #e05a3a; filter: drop-shadow(0 0 6px #ff3a2a88); }
+.gv-card .gv-cb { position: absolute; width: 26px; height: 36px; border-radius: 3px; background: linear-gradient(#3a1410, #1a0604); border: 1px solid #8a3a28; transform: translate(-8px, 2px) rotate(-12deg); }
+.gv-card .gv-cb + .gv-cb { transform: translate(0, 0) rotate(-3deg); } .gv-card .gv-cb.top { transform: translate(9px, -2px) rotate(8deg); display: grid; place-items: center; border-color: #e05a3a; box-shadow: 0 0 8px #ff3a2a66; }
+.gv-card .gv-cb.top .ic { width: 16px; height: 16px; color: #ffb0a0; }
+.bol-c .bs-hint { margin: 2px 0 6px; font: 400 13px var(--f-body); color: #c8a090; }
+.bol-tabs { display: flex; gap: 6px; margin-bottom: 8px; border-bottom: 1px solid #6a2a2066; padding-bottom: 6px; }
+.bol-tabs button { position: relative; display: flex; align-items: center; gap: 6px; padding: 5px 12px; background: #140605; border: 1px solid #4a1a12; color: #a88070; cursor: pointer; font: 400 16px var(--f-disp); }
+.bol-tabs button .ic { width: 16px; height: 16px; } .bol-tabs button small { font: 700 11px var(--f-num); color: #7a5a4a; }
+.bol-tabs button b { font-weight: 400; }
+.bol-tabs button[aria-pressed="true"] { background: linear-gradient(#3a100c, #1c0605); border-color: #c0503a; color: #ffd0c0; box-shadow: 0 0 10px #ff3a2a44; }
+.bol-tabs button:hover { color: #ffd0c0; }
+.bol-tabs .bs-dot { top: -9px; right: -8px; background: #9a2a1a; box-shadow: 0 0 8px #ff5a3a; }
+.bol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 6px 14px; overflow: auto; min-height: 0; align-content: start; }
+.bol-r { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #3a141066; background: #0e0404aa; }
+.bol-r .card { zoom: .46; } .bol-r .bs-cur .bs-cat small { color: #a87a6a; }
+.bol-r .bs-arrow { color: #e08a6a; } .bol-r .bs-arrow small { color: #ffc0a0; }
+.bol-r [data-olpv] { cursor: zoom-in; }
+#treepv.olpv .card { zoom: 1; }
+.bgu .grp-hint { min-height: 2.7em; line-height: 1.35; margin: 0; } .bgu .gup-next { margin-top: 6px; } .bgu .cp-scdet { margin-top: 8px; } .bgu .cp-scdet .sd-hook { display: none; }
+
 body.bui #menupop .btn { justify-content: center !important; text-align: center !important; }
 body.bui #menupop > label, body.bui #menupop > .pop-row { align-self: center; justify-content: center; text-align: center; }
 .mm-mis .mm-sub { grid-column: 1 / -1; margin: 10px 0 0; font: 400 24px 'BM Fraktur', var(--f-disp); color: #e8a090; text-align: center; text-shadow: 0 2px 0 #000; }
@@ -18020,8 +18060,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v200';
+const GAME_VER = 'v201';
 const CHANGELOG = [
+  ['v201 · 4. 12.', ['Obchod Domu přehledněji: vylepšení Domu jsou v užším panelu rozdělená do tří témat (Příprava, Zocelení, Síla skupin) a každé má obrázek – přisluhovač a elita se srdcem, posila, povýšení na elitu, karta a Hrozba.', 'Karty Domu se vylepšují jako u lovců – obrázek současné karty a dvou verzí, mezi kategoriemi Kletby, Moc domu a Vyvolání a reakce se přepíná. Najetím kartu zvětšíš.']],
   ['v200 · 28. 11.', ['Probuzení andělů: sochu probudíš prohledáním (karta s prohledáním) a anděl procitne přímo na jejím místě. Dům určí jednu zkaženou a jednu prázdnou sochu (prázdná se jen rozpadne), zbylé tři jsou dobré.', 'Dobrý anděl síň v tu chvíli rozsvítí, padlý ji zhasne – ani jedno už neplatí natrvalo. Padlý anděl se probouzí rovnou bdělý a Tma ho neomezuje.', 'Strážný anděl stojí na hexu níž, má štít s armorem a zdraví bez srdíčka; na spojence (anděla) už nikdo nevstoupí.', 'Monstra: skupina se probudí, jakmile kohokoli z ní uvidíte (i přes dveře do další místnosti), a už neusne.', 'Thomas Wren: bonusy za pohyb se počítají jako vzdálenost od pole, kde začal tah (jako nálet havranů).', 'Hroby padlých kostlivců jsou vidět i v ohni; nálezy za zdí jsou méně výrazné; slabší záblesk kritického zásahu.', 'Lovec, který leží, se během pádu nezvedá kvůli Strachu nebo Panice; aktivace lovce přetažením karty už nehlásí „zahrál jsi všechny karty“.', 'Výkon: během zoomu a posunu mapy se zastaví ambientní animace (méně blikání), odstraněno přes 20 nepoužívaných funkcí.']],
   ['v199 · 25. 11.', ['Obchod: předměty 3. úrovně se nabízejí častěji – na začátku kampaně zhruba v 10 % případů, uprostřed ve 24 %, ke konci ve 36 %.']],
   ['v198 · 24. 11.', ['Obchod v táboře: čím dál v kampani, tím častěji nabízí vzácnější předměty. Na začátku je předmět 3. úrovně v nabídce zhruba v 6 % případů, ke konci kampaně ve 27 %; běžné předměty se nabízejí pořád, jen méně často.']],
@@ -18294,7 +18335,49 @@ function campGrpHTML(st) {
     ${nextT.length ? `<div class="gup-next"><span>Skupiny pro další scénář:</span>${nextT.map(t => `<span class="gup-t" title="${esc(C.MDEF[t].name)}">${monPortrait(t)}</span>`).join('')}</div>` : ''}${campScenDetHTML(nx, 'Další scénář')}</section>`;
 }
 const grpBadge = (t, g) => [g.hp ? '+' + g.hp * C.D.grpHpPer(t) + ' zdraví' : '', g.hpN ? '+' + g.hpN + ' zdraví přisluhovačům' : '', g.hpE ? '+' + g.hpE + ' zdraví elitám' : '', g.plus ? '+' + g.plus + ' přisluhovač' + (g.plus > 1 ? 'i' : '') : '', g.elite ? '+' + g.elite + ' elita' : ''].filter(Boolean).join(' · ');
+// v201: Dům v betě – témata vylepšení s ikonografií vlevo, karty Domu jako obrázky po kategoriích vpravo
+const GUP_THEMES = [
+  { name: 'Příprava', sub: 'start scénáře', ic: 'hourglass', ks: ['card', 'threat'] },
+  { name: 'Zocelení', sub: 'víc zdraví', ic: 'heart', ks: ['hpN', 'hpE'] },
+  { name: 'Síla skupin', sub: 'víc a silnější monstra', ic: 'jaws', ks: ['plus', 'elite'] },
+];
+const GUP_SHORT = { card: '+1 karta Domu v ruce na startu', threat: '+1 Hrozba na startu', hpN: '+1 zdraví každému přisluhovači', hpE: '+1 zdraví každé elitě', plus: '+1 přisluhovač v každé skupině', elite: 'jeden přisluhovač ve skupině je elita' };
+function gupVis(k) {
+  const t = 'kostlivci', mn = `<span class="gv-m">${monPortrait(t)}</span>`, el = `<span class="gv-m el">${monPortrait(t, true)}</span>`;
+  const plus1 = ic => `<em class="gv-b">${ic ? A.icon(ic) : ''}+1</em>`;
+  if (k === 'card') return `<span class="gv gv-card"><span class="gv-cb"></span><span class="gv-cb"></span><span class="gv-cb top">${A.icon('deck')}</span>${plus1()}</span>`;
+  if (k === 'threat') return `<span class="gv gv-thr">${A.icon('threat')}${plus1()}</span>`;
+  if (k === 'hpN') return `<span class="gv">${mn}${plus1('heart')}</span>`;
+  if (k === 'hpE') return `<span class="gv">${el}${plus1('heart')}</span>`;
+  if (k === 'plus') return `<span class="gv gv-row">${mn}${mn}<span class="gv-m ghost">${monPortrait(t)}<i>+</i></span></span>`;
+  if (k === 'elite') return `<span class="gv gv-row">${mn}<i class="gv-ar">➜</i>${el}</span>`;
+  return '';
+}
+function campGrpB(st) {
+  const gold = st.ol.gold || 0, g = Camp.gupOf(st), nx = Camp.scenById(st.next), U = Object.fromEntries(Camp.GRP_UPS.map(u => [u.k, u]));
+  const nextT = nx ? Camp.groupsFor(st).filter(t => (nx.cats || []).includes(C.MDEF[t].cat)) : [];
+  const row = k => { const u = U[k]; if (!u) return ''; const n = g[k] || 0, cost = Camp.grpCost(st, k), why = Camp.grpCan(st, k);
+    return `<div class="gup2${n ? ' has' : ''}${cost != null && !why ? ' can' : ''}">${gupVis(k)}<div class="gup-b"><b>${esc(u.name)}</b><small>${esc(GUP_SHORT[k] || u.text)}</small><span class="gup-pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>${cost == null ? '<span class="gup-max">max</span>' : `<button class="bbtn sm${why ? '' : ' primary'}" data-gup="${k}" ${why ? 'aria-disabled="true"' : ''} data-hint="${esc(u.name + ': ' + u.text + ' Cena ' + cost + ' temné esence.' + (why ? ' ' + why : ''))}">${cost} ${A.icon('crown')}</button>`}</div>`; };
+  return `<section class="grp-up bgu"><div class="cp-h"><h3>Vylepšení Domu</h3><span class="ess gold">${A.icon('crown')} <b>${gold}</b> temné esence</span></div>
+    <p class="grp-hint" data-hint0="Platí natrvalo, pro všechny skupiny a každý další scénář.">Platí natrvalo, pro všechny skupiny a každý další scénář.</p>
+    <div class="gth-list">${GUP_THEMES.map(th => `<div class="gth"><div class="gth-h">${A.icon(th.ic)}<b>${esc(th.name)}</b><small>${esc(th.sub)}</small></div>${th.ks.map(row).join('')}</div>`).join('')}</div>
+    ${nextT.length ? `<div class="gup-next"><span>Skupiny pro další scénář:</span>${nextT.map(t => `<span class="gup-t" title="${esc(C.MDEF[t].name)}">${monPortrait(t)}</span>`).join('')}</div>` : ''}${campScenDetHTML(nx, 'Další scénář')}</section>`;
+}
+const OLU_TABS = [{ k: 'kletba', name: 'Kletby', ic: 'whisper', cats: ['kletba'] }, { k: 'dum', name: 'Moc domu', ic: 'door', cats: ['dum'] }, { k: 'vyv', name: 'Vyvolání a reakce', ic: 'mirror', cats: ['vyvolani', 'reakce'] }];
+function campOlB(st) {
+  const xp = st.ol.xp, catOf = id => (OL_META[id] || { cat: C.OL_CARDS[id].cat }).cat;
+  const canUp = id => { const cur = st.ol.up[id] || ''; return C.OL_VAR[id] && Camp.nextVariants(cur).length && Camp.upCost(cur) <= xp; };
+  if (!OLU_TABS.some(t => t.k === S.campOlTab)) S.campOlTab = OLU_TABS[0].k;
+  const tab = OLU_TABS.find(t => t.k === S.campOlTab), ids = C.OL_DECK.filter(id => tab.cats.includes(catOf(id)));
+  const tabs = `<nav class="bol-tabs">${OLU_TABS.map(t => { const tid = C.OL_DECK.filter(id => t.cats.includes(catOf(id))), n = tid.filter(canUp).length; return `<button data-oltab="${t.k}" aria-pressed="${t.k === tab.k}">${A.icon(t.ic)}<b>${esc(t.name)}</b><small>${tid.length}</small>${n ? `<em class="bs-dot" title="Může vylepšit">${n}</em>` : ''}</button>`; }).join('')}</nav>`;
+  const rows = ids.map(id => { const cur = st.ol.up[id] || '', nx = C.OL_VAR[id] ? Camp.nextVariants(cur) : [], cost = Camp.upCost(cur), poor = cost > xp;
+    return `<div class="bol-r"><div class="bs-cur" data-olpv="${id}|${cur}"><p class="bs-cat"><small>${cur ? 'úroveň ' + C.levelOf(cur) : 'základ'}</small></p>${olCardHTML({ id, v: cur }, 'mini')}</div>
+      ${nx.length ? `<div class="bs-arrow">${poor ? '' : '<b>vylepšit</b>'}<span>➜</span><small>${cost} xp</small></div><div class="bs-next">${nx.map(v => `<div class="bs-opt${poor ? ' poor' : ''}" data-olpv="${id}|${v}">${olCardHTML({ id, v }, 'mini')}<button class="bbtn sm${poor ? '' : ' o'}" ${poor ? 'disabled' : `data-olup="${id}" data-v="${v}"`}>${poor ? `Chybí ${cost - xp} xp` : `Vylepšit · ${cost} xp`}</button></div>`).join('')}</div>` : '<div class="bs-max">Nejvyšší úroveň</div>'}</div>`; }).join('');
+  return `<div class="cp-olgrid bol">${campGrpB(st)}<section class="cp-olc bol-c"><div class="cp-h"><h3>Karty Domu</h3><span class="ess">${i80('xp')} <b>${xp}</b> xp</span></div>
+    <p class="bs-hint">Každá karta Domu jde vylepšit na jednu ze dvou silnějších verzí. Najetím kartu zvětšíš.</p>${tabs}<div class="bol-grid">${rows}</div></section></div>`;
+}
 function campOlHTML(st) {
+  if (buiOn()) return campOlB(st);
   return `<div class="cp-olgrid">${campGrpHTML(st)}<section class="cp-olc"><div class="cp-h"><h3>Karty Domu</h3><span class="ess">${st.ol.xp} xp</span><span class="ess o">${A.icon('threat')} 3 sloty skupin</span></div>
     <div class="ol-up">${C.OL_DECK.map(id => { const cur = st.ol.up[id] || '', nodes = Object.assign({ '': C.OL_CARDS[id].name }, Object.fromEntries(Object.entries(C.OL_VAR[id] || {}).map(([k, v]) => [k, v[0]]))); const nx = Camp.nextVariants(cur), cost = Camp.upCost(cur); return `<div class="olu"><p class="ab-name"><b class="ab-cur" data-pv="${cur}">${esc(nodes[cur] || C.OL_CARDS[id].name)}</b> <small>${cur ? 'úr. ' + C.levelOf(cur) : 'základ'}</small>${C.OL_VAR[id] && nx.length ? `<span class="olu-c${cost > st.ol.xp ? ' poor' : ''}">${cost} xp</span>` : ''}</p><div class="ab-next">${C.OL_VAR[id] ? treeMiniHTML(nodes, cur, st.ol.xp, `data-olup="${id}" data-v`, true) : '<small class="tmax">bez vylepšení</small>'}</div></div>`; }).join('')}</div><p class="grp-hint">Najetím na kartu nebo variantu uvidíš její znění.</p></section></div>`;
 }
@@ -18535,6 +18618,9 @@ function showCampShop() {
   box.querySelectorAll('.cp-hero .bagi').forEach(b => b.addEventListener('click', () => { S.campShopSel = null; const src = JSON.parse(b.dataset.src), id = st.heroes[src.hero].bag[src.idx]; const cur = S.campInspect; S.campInspect = cur && cur.hero === src.hero && cur.bag === src.idx ? null : { hero: src.hero, bag: src.idx, id }; sfx('card'); re(); }));
   wireDet();
   box.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const [hid, key] = b.dataset.up.split('|'); const w = campDo('upgradeHero', hid, key, b.dataset.v); sfx(w ? 'deny' : 'coin'); re(); }));
+  box.querySelectorAll('[data-oltab]').forEach(b => b.addEventListener('click', () => { S.campOlTab = b.dataset.oltab; sfx('card'); re(); }));
+  box.querySelectorAll('[data-olpv]').forEach(b => { b.addEventListener('mouseenter', () => { const [id, v] = b.dataset.olpv.split('|'); let pv = $('#treepv'); if (!pv) { pv = el('div', { id: 'treepv' }); document.body.appendChild(pv); } pv.innerHTML = olCardHTML({ id, v }, 'mid'); pv.classList.add('olpv'); const r = rz(b.getBoundingClientRect()); pv.hidden = false; const w = pv.offsetWidth || 220, h = pv.offsetHeight || 320; const L = r.right + 10 + w > window.innerWidth / Z() ? r.left - w - 10 : r.right + 10; pv.style.left = Math.max(8, L) + 'px'; pv.style.top = Math.max(8, Math.min(window.innerHeight / Z() - h - 8, r.top - 20)) + 'px'; });
+    b.addEventListener('mouseleave', () => { const pv = $('#treepv'); if (pv) { pv.hidden = true; pv.classList.remove('olpv'); } }); });
   box.querySelectorAll('[data-olup]').forEach(b => b.addEventListener('click', () => { const w = campDo('upgradeOl', b.dataset.olup, b.dataset.v); sfx(w ? 'deny' : 'coin'); re(); }));
   box.querySelectorAll('[data-gup]').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') === 'true') { sfx('deny'); return; } const w = campDo('buyGroupUp', b.dataset.gup); sfx(w ? 'deny' : 'coin'); re(); }));
   if (S.camp && S.camp.ol && S.camp.ol.refund) { toast('Vylepšení monster teď platí pro všechny skupiny. Dům dostal zpět ' + S.camp.ol.refund + ' temné esence.'); delete S.camp.ol.refund; Camp.save(S.camp); }
