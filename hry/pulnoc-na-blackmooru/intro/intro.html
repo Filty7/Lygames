@@ -634,6 +634,7 @@ window.__setV = setV; window.__frame = t => { frame(t); const s = SUBS.find(q =>
   addEventListener('pointerdown', press, true);
   setInterval(() => { if (started && !done && cur >= TOTAL - 0.05) finish(); }, 100);
   addEventListener('message', e => { if (e.data === 'blackmoor-intro-skip') finish(); });
+  document.addEventListener('visibilitychange', () => { if (!started || done) return; if (document.hidden) setPlay(false); else if (!muted) setPlay(true); else { playing = true; last = performance.now(); } });
   window.focus();
 })();
 </script>

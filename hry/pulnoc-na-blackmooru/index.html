@@ -19168,6 +19168,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 // intro (v202): přehraje se přes celou obrazovku nad menu; 2× libovolná klávesa/klik = přeskočit; ?nointro vypne
 (() => {
   if (/[?&]nointro\b/.test(location.search)) return;
+  try { if (window.top !== window.self) return; } catch (e) { return; }   // vložená hra (náhled artefaktu, cizí stránka) → rovnou menu
   const f = document.createElement('iframe'); f.src = 'intro/intro.html'; f.title = 'Intro'; f.allow = 'autoplay; fullscreen';
   f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#000';
   document.body.appendChild(f); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) { } });
