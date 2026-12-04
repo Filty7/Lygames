@@ -18060,8 +18060,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v201';
+const GAME_VER = 'v202';
 const CHANGELOG = [
+  ['v202 · 5. 12.', ['Úvodní intro: animovaný příběh prokletého rodu z Blackmooru s vypravěčem, hudbou a názvem hry. Spustí se před menu; přeskočíš ho dvojím stiskem libovolné klávesy nebo kliknutím (poprvé se vpravo dole zeptá), případně odkazem „přeskočit intro“ hned na začátku.']],
   ['v201 · 4. 12.', ['Obchod Domu přehledněji: vylepšení Domu jsou v užším panelu rozdělená do tří témat (Příprava, Zocelení, Síla skupin) a každé má obrázek – přisluhovač a elita se srdcem, posila, povýšení na elitu, karta a Hrozba.', 'Karty Domu se vylepšují jako u lovců – obrázek současné karty a dvou verzí, mezi kategoriemi Kletby, Moc domu a Vyvolání a reakce se přepíná. Najetím kartu zvětšíš.']],
   ['v200 · 28. 11.', ['Probuzení andělů: sochu probudíš prohledáním (karta s prohledáním) a anděl procitne přímo na jejím místě. Dům určí jednu zkaženou a jednu prázdnou sochu (prázdná se jen rozpadne), zbylé tři jsou dobré.', 'Dobrý anděl síň v tu chvíli rozsvítí, padlý ji zhasne – ani jedno už neplatí natrvalo. Padlý anděl se probouzí rovnou bdělý a Tma ho neomezuje.', 'Strážný anděl stojí na hexu níž, má štít s armorem a zdraví bez srdíčka; na spojence (anděla) už nikdo nevstoupí.', 'Monstra: skupina se probudí, jakmile kohokoli z ní uvidíte (i přes dveře do další místnosti), a už neusne.', 'Thomas Wren: bonusy za pohyb se počítají jako vzdálenost od pole, kde začal tah (jako nálet havranů).', 'Hroby padlých kostlivců jsou vidět i v ohni; nálezy za zdí jsou méně výrazné; slabší záblesk kritického zásahu.', 'Lovec, který leží, se během pádu nezvedá kvůli Strachu nebo Panice; aktivace lovce přetažením karty už nehlásí „zahrál jsi všechny karty“.', 'Výkon: během zoomu a posunu mapy se zastaví ambientní animace (méně blikání), odstraněno přes 20 nepoužívaných funkcí.']],
   ['v199 · 25. 11.', ['Obchod: předměty 3. úrovně se nabízejí častěji – na začátku kampaně zhruba v 10 % případů, uprostřed ve 24 %, ke konci ve 36 %.']],
@@ -19163,7 +19164,16 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 })();
 
 </script>
-
+<script>
+// intro (v202): přehraje se přes celou obrazovku nad menu; 2× libovolná klávesa/klik = přeskočit; ?nointro vypne
+(() => {
+  if (/[?&]nointro\b/.test(location.search)) return;
+  const f = document.createElement('iframe'); f.src = 'intro/intro.html'; f.title = 'Intro'; f.allow = 'autoplay; fullscreen';
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#000';
+  document.body.appendChild(f); f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) { } });
+  addEventListener('message', e => { if (e.data === 'blackmoor-intro-done' && f.isConnected) { f.remove(); window.focus(); } });
+})();
+</script>
 <script src="/stats.js" defer></script>
 </body>
 </html>

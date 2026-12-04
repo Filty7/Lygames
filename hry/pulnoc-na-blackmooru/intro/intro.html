@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackmoor – intro</title>
+<style>
+:root{--bg:#070504;--fg:#e8d8c8;--mut:#9a8676;--acc:#c0392b}
+:root[data-theme="dark"]{--bg:#070504}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#070504}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Georgia,serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box}
+#wrap{position:relative;width:min(100%,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;box-shadow:0 0 40px #000}
+canvas{width:100%;height:100%;display:block}
+#sub{position:absolute;left:0;right:0;bottom:6.5%;text-align:center;font:italic clamp(13px,2.1vw,26px)/1.3 Georgia,serif;color:#f0e2d0;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .5s;padding:0 8%}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--mut)}
+button{background:#1a0d0a;color:var(--fg);border:1px solid #5a2a20;padding:7px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}
+label{display:flex;gap:6px;align-items:center}
+select{background:#1a0d0a;color:var(--fg);border:1px solid #5a2a20;font:inherit}
+#start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(14px,2vw,22px);padding:12px 22px;background:#140605e8;border-color:#c0392b}
+#start[hidden]{display:none}
+.ctl{display:flex;gap:8px;align-items:center;width:min(100%,calc((100vh - 110px)*16/9))}
+.ctl input[type=range]{flex:1;accent-color:#c0392b;min-width:0}
+#tm{font:13px ui-monospace,monospace;color:var(--fg);min-width:64px;text-align:right}
+#pp,#rw{min-width:44px}
+</style><style>
+body{padding:0;gap:0;background:#000;overflow:hidden;cursor:none}
+#wrap{width:min(100vw,calc(100vh*16/9));box-shadow:none}
+.ctl,.bar{display:none!important}
+#start{cursor:pointer}
+body{cursor:default}
+#skipnow{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);background:#140605d0;border:1px solid #3a1a14;padding:4px 12px;color:#cdb9a6;font:italic 15px Georgia,serif;text-decoration:underline;cursor:pointer}
+#skip{position:fixed;right:28px;bottom:24px;font:italic 18px/1.3 Georgia,serif;color:#e8d8c8;background:#140605d9;border:1px solid #6a2a20;padding:10px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
+#skip.on{opacity:1}
+#skip small{display:block;font-style:normal;font-size:13px;color:#9a8676}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="1920" height="1080"></canvas><div id="sub"></div><button id="start">▶ Přehrát se zvukem</button></div>
+<audio id="bed" preload="auto" src="a/bed.mp3"></audio><audio id="vo_Enceladus" preload="none"></audio><audio id="vo_Algenib" preload="auto" src="a/vo_Algenib.mp3"></audio><audio id="vo_Charon" preload="none"></audio><audio id="vo_Gacrux" preload="none"></audio>
+<div class="ctl"><button id="pp" title="Přehrát / pauza (mezerník)">❚❚</button><button id="rw" title="Na začátek">⏮</button><input type="range" id="seek" min="0" max="85.5" step="0.01" value="0"><span id="tm">0.00 s</span></div>
+<div class="bar"><label>hlas <select id="voice"><option value="Enceladus">Enceladus</option><option value="Algenib" selected>Algenib</option><option value="Charon">Charon</option><option value="Gacrux">Gacrux</option></select></label>
+<label>hlasitost hlasu <input type="range" id="vvo" min="0" max="1" step="0.01" value="1"></label><label>hudba a zvuky <input type="range" id="vbed" min="0" max="1" step="0.01" value="0.5"></label>
+<span>← → po 0,1 s · Shift + ← → po 1 s · mezerník = pauza</span><label><input type="checkbox" id="subs" checked> titulky</label><label><input type="checkbox" id="loop"> smyčka</label></div>
+<script>
+const VAR = { b: { l0: 'img/s2b_l0.webp', l1: 'img/s2b_l1.webp', l2: 'img/s2b_l2.webp', glow: 'img/s2b_glow.webp', s3l0: 'img/s3b_l0.webp', s3l1: 'img/s3b_l1.webp', s3l2: 'img/s3b_l2.webp', s3glow: 'img/s3b_glow.webp', strip: 'img/strip_b.webp', mass1: 'img/mass1.webp', mass2: 'img/mass2.webp', s1l0: 'img/s1_l0.webp', s4aplate: 'img/s4a_plate.webp', s4aghost: 'img/s4a_ghost.webp', s4b: 'img/s4b_full.webp', s4blight: 'img/s4b_light.webp', s4con: 'img/s4c_on.webp', s4coff: 'img/s4c_off.webp', s4d: 'img/s4d_full.webp', s4dwarm: 'img/s4d_warm.webp', s4dteal: 'img/s4d_teal.webp', s5far: 'img/s5_far.webp', s5ground: 'img/s5_ground.webp', s5mid: 'img/s5_mid.webp', s5gopen: 'img/s5_gopen.webp', s5gclosed: 'img/s5_gclosed.webp', manor: 'img/manor.webp', wclose: 'img/win_close.webp', wglass: 'img/win_glass.webp', branches: 'img/branches.webp', courtyard: 'img/courtyard.webp', s5heroes: 'img/s5_heroes.webp', s5fg: 'img/s5_fg.webp', s5floor: 'img/s5_floor.webp', s6a_bg: 'img/s6a_bg.webp', e_dust: 'img/e_dust.webp', e_sigil: 'img/e_sigil.webp', e_book: 'img/e_book.webp', e_title: 'img/e_title.webp', s6a_ch: 'img/s6a_ch.webp', s6a_fg: 'img/s6a_fg.webp', s6b_bg: 'img/s6b_bg.webp', s6b_ch: 'img/s6b_ch.webp', s6b_fg: 'img/s6b_fg.webp', s6c_bg: 'img/s6c_bg.webp', s6c_ch: 'img/s6c_ch.webp', s6c_fg: 'img/s6c_fg.webp', s5floorf: 'img/s5_floorf.webp', s5violet: 'img/s5_violet.webp', s5warm: 'img/s5_warm.webp', s1fg: 'img/s1_fg.webp', s1glow: 'img/s1_glow.webp', eye: '255,40,30', fog: [150, 215, 210], fogA: 0.8, moon: [120, 220, 215], shade: 0.5 } };
+let V = VAR.b;
+const cv = document.getElementById('c'), X = cv.getContext('2d'), W = 1920, H = 1080; let x = X;
+const S2D = 6.8, TR0 = 6.6, TRD = 3.4, S3START = 8.6, DUR = 20.0, HS = 2560, OV = 160, OFF = 10.0, REV = 1.3, S4 = OFF + DUR, S4D = [2.6, 2.4, 3.4, 5.5], S4END = S4 + 13.9, FLY = 3.0, S5 = S4END + FLY, S6 = S5 + 15.0, E6 = { hitA: 0.42, flyA: [0.82, 1.15], b: 1.15, shotB: 1.5, whip: [1.6, 1.92], hitB: 1.97, vfl: [2.12, 2.35], c: 2.35, hitC: 2.75, D: 4.2, K: 12.6, SLAM: 12.85, T: 17.6, END: 23.6 }, END = S6 + E6.END, TOTAL = END;
+const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, S2C = mk(), S3C = mk();
+const sub = document.getElementById('sub'), tm = document.getElementById('tm');
+const SUBSV = {"Enceladus": [[0.5, 5.37, "Psáno léta Páně tisícího šestistého…"], [5.47, 8.34, "…a pak už nikdo nepsal."], [10.3, 14.17, "Hrabě z Blackmooru chtěl žít navěky."], [14.27, 18.83, "Tak dal svou krev tomu, co spí pod domem."], [20.3, 23.57, "Smlouva platí dodnes."], [23.67, 27.95, "A každá generace ji splácí znovu."], [30.25, 32.37, "Dům má hlad."], [32.85, 35.06, "Zamyká dveře."], [35.25, 37.72, "Zhasíná svíce."], [38.65, 42.19, "Šeptá jména těch, kdo vešli."], [47.5, 50.76, "A přece přicházejí."], [51.0, 55.4, "Rváč, mystička a mechanik."], [55.8, 59.81, "Se solí, ocelí a modlitbou."], [62.15, 69.45, "Někteří z vás ponesou světlo… jiní budou prokletou tmou…"], [69.7, 74.2, "Vyber si… dokud ještě můžeš."], [76.0, 79.42, "Půlnoc se blíží."]], "Algenib": [[0.5, 6.72, "Psáno léta Páně tisícího šestistého…"], [6.82, 9.06, "…a pak už nikdo nepsal."], [10.3, 14.57, "Hrabě z Blackmooru chtěl žít navěky."], [14.67, 18.94, "Tak dal svou krev tomu, co spí pod domem."], [20.3, 23.55, "Smlouva platí dodnes."], [23.65, 27.57, "A každá generace ji splácí znovu."], [30.25, 32.05, "Dům má hlad."], [32.85, 34.45, "Zamyká dveře."], [35.25, 37.58, "Zhasíná svíce."], [38.65, 42.55, "Šeptá jména těch, kdo vešli."], [47.5, 50.13, "A přece přicházejí."], [51.0, 55.73, "Rváč, mystička a mechanik."], [55.8, 60.37, "Se solí, ocelí a modlitbou."], [62.15, 68.56, "Někteří z vás ponesou světlo… jiní budou prokletou tmou…"], [69.7, 73.63, "Vyber si… dokud ještě můžeš."], [76.0, 78.54, "Půlnoc se blíží."]], "Charon": [[0.5, 7.16, "Psáno léta Páně tisícího šestistého…"], [7.26, 9.88, "…a pak už nikdo nepsal."], [10.3, 14.26, "Hrabě z Blackmooru chtěl žít navěky."], [14.36, 19.41, "Tak dal svou krev tomu, co spí pod domem."], [20.3, 23.98, "Smlouva platí dodnes."], [24.08, 28.23, "A každá generace ji splácí znovu."], [30.25, 32.59, "Dům má hlad."], [32.85, 34.59, "Zamyká dveře."], [35.25, 37.98, "Zhasíná svíce."], [38.65, 42.34, "Šeptá jména těch, kdo vešli."], [47.5, 50.88, "A přece přicházejí."], [51.0, 55.45, "Rváč, mystička a mechanik."], [55.8, 59.52, "Se solí, ocelí a modlitbou."], [62.15, 68.63, "Někteří z vás ponesou světlo… jiní budou prokletou tmou…"], [69.7, 73.78, "Vyber si… dokud ještě můžeš."], [76.0, 79.1, "Půlnoc se blíží."]], "Gacrux": [[0.5, 6.56, "Psáno léta Páně tisícího šestistého…"], [6.66, 9.6, "…a pak už nikdo nepsal."], [10.3, 14.78, "Hrabě z Blackmooru chtěl žít navěky."], [14.88, 19.27, "Tak dal svou krev tomu, co spí pod domem."], [20.3, 24.23, "Smlouva platí dodnes."], [24.33, 28.92, "A každá generace ji splácí znovu."], [30.25, 32.2, "Dům má hlad."], [32.85, 34.85, "Zamyká dveře."], [35.25, 38.48, "Zhasíná svíce."], [38.65, 41.79, "Šeptá jména těch, kdo vešli."], [47.5, 50.04, "A přece přicházejí."], [51.0, 55.34, "Rváč, mystička a mechanik."], [55.8, 60.48, "Se solí, ocelí a modlitbou."], [62.15, 68.17, "Někteří z vás ponesou světlo… jiní budou prokletou tmou…"], [69.7, 74.27, "Vyber si… dokud ještě můžeš."], [76.0, 79.51, "Půlnoc se blíží."]]};
+let SUBS = SUBSV.Algenib;
+const IM = {}, KEYS = ['l0', 'l1', 'l2', 'glow', 's3l0', 's3l1', 's3l2', 's3glow', 'strip', 'mass1', 'mass2', 's1l0', 's1fg', 's1glow', 's4aplate', 's4aghost', 's4b', 's4blight', 's4con', 's4coff', 's4d', 's4dwarm', 's4dteal', 's5far', 's5ground', 's5mid', 's5gopen', 's5gclosed', 'manor', 'wclose', 'wglass', 'branches', 'courtyard', 's5heroes', 's5fg', 's5violet', 's5warm', 's5floor', 's5floorf', 's6a_bg', 's6a_ch', 's6a_fg', 's6b_bg', 's6b_ch', 's6b_fg', 's6c_bg', 's6c_ch', 's6c_fg', 'e_dust', 'e_sigil', 'e_book', 'e_title']; let loaded = 0, L;
+for (const v of ['b']) { IM[v] = {}; for (const k of KEYS) { const im = new Image(); im.onload = () => { if (++loaded === KEYS.length) start(); }; im.src = VAR[v][k]; IM[v][k] = im; } }
+// --- šum (hodnotový, fraktální) ---
+function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function noiseCanvas(w, h, oct, seed, tile) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const r = rng(seed);
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let o = 0; o < oct; o++) {
+    const n = 4 << o, cw = Math.ceil(w / n) + 1, ch = Math.ceil(h / n) + 1, t = document.createElement('canvas'); t.width = cw; t.height = ch;
+    const tg = t.getContext('2d'), id = tg.createImageData(cw, ch);
+    for (let i = 0; i < cw * ch; i++) { const v = r() * 255; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+    if (tile) for (let y = 0; y < ch; y++) { const a = y * cw * 4, b = (y * cw + cw - 1) * 4; for (let q = 0; q < 3; q++) id.data[b + q] = id.data[a + q]; }
+    tg.putImageData(id, 0, 0); g.globalAlpha = 0.55 / (o + 1) * 1.6; g.imageSmoothingEnabled = true; g.globalCompositeOperation = o ? 'overlay' : 'source-over'; g.drawImage(t, 0, 0, cw * n, ch * n);
+  }
+  return c;
+}
+let fog = [], grain = [], inkN, inkMask, inkCtx;
+function makeFog(seed) {
+  const n = noiseCanvas(512, 128, 3, seed, true), g = n.getContext('2d'), id = g.getImageData(0, 0, 512, 128), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const y = Math.floor(i / 4 / 512) / 127, v = d[i] / 255, band = Math.pow(Math.sin(Math.PI * y), 1.8), a = Math.max(0, Math.min(1, (v - 0.36) * 1.8)) * band; d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; d[i + 3] = a * 255; }
+  g.putImageData(id, 0, 0);
+  const o = document.createElement('canvas'); o.width = 512; o.height = 128; const og = o.getContext('2d'); og.filter = 'blur(6px)';
+  for (let k = -1; k < 2; k++) og.drawImage(n, k * 512, 0); return o;
+}
+let shadowC;
+function prep() {
+  { const n = noiseCanvas(256, 96, 3, 51, true), g = n.getContext('2d'), id = g.getImageData(0, 0, 256, 96), d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const v = d[i] / 255, k = Math.max(0, Math.min(1, (v - 0.45) * 3)); d[i] = d[i + 1] = d[i + 2] = 255 - k * 230; d[i + 3] = 255; }
+    g.putImageData(id, 0, 0); shadowC = document.createElement('canvas'); shadowC.width = 256; shadowC.height = 96; const sg = shadowC.getContext('2d'); sg.filter = 'blur(5px)'; for (let k = -1; k < 2; k++) sg.drawImage(n, k * 256, 0); }
+  fog = [makeFog(11), makeFog(23), makeFog(37)];
+  for (const v in VAR) VAR[v].fogC = fog.map(f => { const c = document.createElement('canvas'); c.width = f.width; c.height = f.height; const g = c.getContext('2d'); g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${VAR[v].fog})`; g.fillRect(0, 0, c.width, c.height); return c; });
+  for (let s = 0; s < 4; s++) { const c = document.createElement('canvas'); c.width = 480; c.height = 270; const g = c.getContext('2d'), id = g.createImageData(480, 270), r = rng(91 + s);
+    for (let i = 0; i < id.data.length; i += 4) { const v = 110 + r() * 70; id.data[i] = v; id.data[i + 1] = v * .96; id.data[i + 2] = v * .9; id.data[i + 3] = 255; } g.putImageData(id, 0, 0); grain.push(c); }
+  { const ic = document.createElement('canvas'); ic.width = 480; ic.height = 270; const ig = ic.getContext('2d'); ig.imageSmoothingEnabled = true; ig.drawImage(noiseCanvas(60, 34, 3, 7), 0, 0, 480, 270); ig.globalAlpha = 0.22; ig.drawImage(noiseCanvas(480, 270, 2, 9), 0, 0); inkN = ig.getImageData(0, 0, 480, 270).data; }
+  inkMask = document.createElement('canvas'); inkMask.width = 480; inkMask.height = 270; inkCtx = inkMask.getContext('2d');
+}
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// kamera: pomalý nájezd zdola nahoru k domu
+function cam(t) { const p = ease(clamp(t / S2D, 0, 1)); return { z: 1.04 + 0.07 * p, x: -0.01 + 0.016 * p, y: -0.025 + 0.07 * p }; }
+function layer(im, c, f, extra = 0, rot = 0, pivotY = 1) {
+  const z = 1 + (c.z - 1) * f + extra, w = W * z, h = H * z;
+  x.save(); x.translate(W / 2 + c.x * W * f, H / 2 + c.y * H * f);
+  if (rot) { x.translate(0, h * (pivotY - .5)); x.rotate(rot); x.translate(0, -h * (pivotY - .5)); }
+  x.drawImage(im, -w / 2, -h / 2, w, h); x.restore();
+  return { z, ox: W / 2 + c.x * W * f - w / 2, oy: H / 2 + c.y * H * f - h / 2, w, h };
+}
+// havrani – inkoustové siluety
+const RAV = Array.from({ length: 6 }, (_, i) => ({ a: i * 1.07, r: 0.05 + (i % 3) * 0.025, sp: 0.35 + (i % 2) * 0.12, ph: i * 1.9, s: 0.9 + (i % 3) * 0.2 }));
+function raven(px, py, s, flap, dir) {
+  x.save(); x.translate(px, py); x.scale(s * dir, s); x.fillStyle = '#120c0a';
+  const u = Math.sin(flap) * 9;
+  x.beginPath(); x.moveTo(-2, 0); x.quadraticCurveTo(-12, -4 - u, -24, -2 - u * 1.6); x.quadraticCurveTo(-13, 1, -3, 3);
+  x.moveTo(2, 0); x.quadraticCurveTo(12, -4 - u, 24, -2 - u * 1.6); x.quadraticCurveTo(13, 1, 3, 3);
+  x.ellipse(0, 1.5, 5.5, 2.6, 0, 0, Math.PI * 2); x.moveTo(5, 1); x.lineTo(10, 0.5); x.lineTo(5, 3);
+  x.fill(); x.restore();
+}
+function scene2(t) {
+  const c = cam(t);
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  // nebe + měsíc
+  const g0 = layer(L.l0, c, 0.35, 0.02);
+  const mx = g0.ox + g0.w * 0.645, my = g0.oy + g0.h * 0.13, mr = g0.w * 0.12;
+  x.globalCompositeOperation = 'lighter';
+  const pulse = 0.16 + 0.05 * Math.sin(t * 1.3);
+  let gr = x.createRadialGradient(mx, my, mr * .7, mx, my, mr * 2.6); gr.addColorStop(0, `rgba(${V.moon},${pulse})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { const an = 1.75 + (i - 3) * 0.16 + Math.sin(t * 0.3 + i) * 0.03, len = H * 1.3, wd = 0.05 + (i % 3) * 0.02;
+    x.save(); x.translate(mx, my); x.rotate(an - Math.PI / 2); const rg = x.createLinearGradient(0, 0, 0, len); rg.addColorStop(0, `rgba(${V.moon},${0.07 + 0.03 * Math.sin(t * 0.8 + i * 1.7)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = rg; x.beginPath(); x.moveTo(0, 0); x.lineTo(-len * wd, len); x.lineTo(len * wd, len); x.fill(); x.restore(); }
+  x.globalCompositeOperation = 'source-over';
+  // vzdálená mlha za kopcem
+  drawFog(0, t, 0.012, 0.52, 0.34, 0.30, c, 0.5);
+  // havrani kolem věže (za domem a před ním podle úhlu)
+  const tx = g0.ox + g0.w * 0.64, ty = g0.oy + g0.h * 0.12;
+  const rav = RAV.map(b => { const a = b.a + t * b.sp; return { b, a, px: tx + Math.cos(a) * b.r * W * 1.6, py: ty + Math.sin(a) * b.r * H * 0.55 + Math.sin(t * 2 + b.ph) * 6, front: Math.sin(a) > 0.2 }; });
+  rav.filter(r => !r.front).forEach(r => raven(r.px, r.py, r.b.s * 0.8, t * 9 + r.b.ph, Math.cos(r.a) < 0 ? 1 : -1));
+  // dům a kopec
+  const g1 = layer(L.l1, c, 0.62, 0.01);
+  // okna – rudý, mihotavý svit (maska oken z obrazu) + záře do okolí
+  const fl = 0.6 + 0.25 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + 0.15 * Math.sin(t * 17) * Math.sin(t * 0.7);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.55 * fl; layer(L.glow, c, 0.62, 0.01);
+  x.globalAlpha = 0.6 * fl; layer(L.glowB, c, 0.62, 0.01); x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+  rav.filter(r => r.front).forEach(r => raven(r.px, r.py, r.b.s, t * 9 + r.b.ph, Math.cos(r.a) < 0 ? 1 : -1));
+  // mlha valící se přes bažinu k úpatí kopce
+  drawFog(1, t, -0.02, 0.70, 0.36, 0.42, c, 0.75);
+  drawFog(2, t, 0.03, 0.84, 0.30, 0.38, c, 0.85);
+  // stíny mraků putují přes kopec
+  x.globalCompositeOperation = 'multiply'; x.globalAlpha = V.shade; { const fw = W * 2.2, off = ((t * 0.05 * W) % fw + fw) % fw; for (let k = -1; k < 2; k++) x.drawImage(shadowC, off + k * fw - W * 0.6, -H * 0.1, fw, H * 1.2); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  // popředí – stromy se mírně kývají ve větru
+  layer(L.l2, c, 1.0, 0.03, Math.sin(t * 0.9) * 0.0022 + Math.sin(t * 2.3) * 0.0008, 1);
+  drawFog(1, t, 0.045, 0.97, 0.22, 0.28, c, 1.1);
+}
+// ---------- scéna 3: krypta ----------
+function cam3(t) { const p = ease(clamp(t / 11.4, 0, 1)); return { z: 1.03 + 0.09 * p, x: 0.012 - 0.03 * p, y: 0.012 - 0.012 * p }; }
+const EYES = [[0.665, 0.33, 1, 0], [0.725, 0.42, 0.72, 0.5], [0.62, 0.46, 0.6, 0.95], [0.755, 0.27, 0.55, 1.35], [0.69, 0.51, 0.48, 1.7], [0.6, 0.26, 0.42, 2.1]];
+const DUST = Array.from({ length: 46 }, (_, i) => { const r = rng(300 + i); return { u: 0.12 + r() * 0.42, v: 0.15 + r() * 0.6, s: 1 + r() * 2.4, sp: 0.004 + r() * 0.01, ph: r() * 6.28, dx: (r() - 0.5) * 0.01 }; });
+function scene3(t) {
+  const c = cam3(t);
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const fl = 0.75 + 0.14 * Math.sin(t * 9.1) * Math.sin(t * 3.7) + 0.11 * Math.sin(t * 21 + 1) * Math.sin(t * 1.3);
+  const g0 = layer(L.s3l0, c, 0.45, 0.02);
+  // oči ve tmě za oltářem – otevírají se postupně
+  x.globalCompositeOperation = 'lighter';
+  for (const [u, v, k, d] of EYES) {
+    const o = clamp((t - 5.75 - d) / 0.9, 0, 1); if (!o) continue;
+    const bl = (Math.sin(t * 1.3 + d * 7) > 0.985) ? 0.1 : 1, op = ease(o) * bl, ex = g0.ox + g0.w * u, ey = g0.oy + g0.h * v, sz = 18 * k * g0.z;
+    const gg = x.createRadialGradient(ex, ey, 0, ex, ey, sz * 4); gg.addColorStop(0, `rgba(${V.eye},${0.5 * op})`); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(ex - sz * 4, ey - sz * 4, sz * 8, sz * 8);
+    x.fillStyle = `rgba(${V.eye},${0.95 * ease(o)})`;
+    for (const sd of [-1, 1]) { x.save(); x.translate(ex + sd * sz * 1.3, ey + Math.sin(t * 0.7 + d) * 2); x.rotate(sd * 0.16); x.scale(1, Math.max(0.02, op) * 0.42); x.beginPath(); x.arc(0, 0, sz * 0.55, 0, Math.PI * 2); x.fill(); x.restore(); }
+  }
+  x.globalCompositeOperation = 'source-over';
+  const g1 = layer(L.s3l1, c, 0.75, 0.01);
+  // plameny svící + teplé světlo kolem
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.22 * fl; layer(L.s3glow, c, 0.75, 0.01);
+  x.globalAlpha = 0.42 * fl; layer(L.s3glowB, c, 0.75, 0.01); x.globalAlpha = 1;
+  const cx = g1.ox + g1.w * 0.28, cy = g1.oy + g1.h * 0.36;
+  let gr = x.createRadialGradient(cx, cy, 0, cx, cy, W * 0.42); gr.addColorStop(0, `rgba(255,150,60,${0.08 * fl})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // prach ve světle svíček
+  for (const p of DUST) { const yy = ((p.v - t * p.sp) % 0.7 + 0.7) % 0.7 + 0.12, xx = p.u + Math.sin(t * 0.6 + p.ph) * 0.012 + p.dx * t;
+    const px = g1.ox + g1.w * xx, py = g1.oy + g1.h * yy, dd = Math.hypot(px - cx, (py - cy) * 1.2) / (W * 0.33), a = clamp(1 - dd, 0, 1) * (0.35 + 0.35 * Math.sin(t * 2 + p.ph));
+    if (a <= 0) continue; x.fillStyle = `rgba(255,200,140,${a})`; x.beginPath(); x.arc(px, py, p.s, 0, 6.28); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  // krev kape z oltáře
+  const dp = (t % 2.4) / 2.4, bx = g1.ox + g1.w * 0.397, by = g1.oy + g1.h * 0.605, fy = g1.oy + g1.h * 0.785;
+  x.fillStyle = '#7a0c08';
+  if (dp < 0.62) { const r = 3 + 6 * (dp / 0.62); x.beginPath(); x.ellipse(bx, by + r * 0.6, r * 0.8, r, 0, 0, 6.28); x.fill(); }
+  else if (dp < 0.8) { const q = (dp - 0.62) / 0.18, yy = by + (fy - by) * q * q; x.beginPath(); x.ellipse(bx, yy, 6, 11, 0, 0, 6.28); x.fill(); }
+  else { const q = (dp - 0.8) / 0.2; x.globalAlpha = 1 - q; x.beginPath(); x.ellipse(bx, fy, 8 + 22 * q, 3 + 4 * q, 0, 0, 6.28); x.fill(); x.globalAlpha = 1; }
+  // popředí
+  layer(L.s3l2, c, 1.15, 0.03);
+  // tma dýchá s plamenem
+  x.globalCompositeOperation = 'multiply';
+  gr = x.createRadialGradient(cx, cy, H * 0.2, cx + W * 0.1, cy, W * 0.75); gr.addColorStop(0, '#fff'); gr.addColorStop(1, `rgb(${Math.round(70 + 40 * fl)},${Math.round(60 + 30 * fl)},${Math.round(60 + 30 * fl)})`); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+}
+// ---------- skladba: scéna 2 → švenk pod zem → scéna 3 ----------
+let stripF = {};
+function renderTo(cnv, fn, t) { x = cnv.getContext('2d'); fn(t); x = X; }
+// popředí: hrouda kořenů a zdivo prolétnou těsně před kamerou; ve chvíli, kdy zakryjí celý obraz, se pozadí přepne
+const MW = W * 1.5, MASS = [
+  { k: 'mass1', s: TR0 + 0.1, e: TR0 + 1.05, c0: 0.318, c1: 0.632 },
+  { k: 'mass2', s: TR0 + 2.0, e: TR0 + 2.95, c0: 0.25, c1: 0.74 }];
+MASS.forEach(m => { m.a0 = m.c0 - 0.07; m.a1 = m.c1 + 0.07; });
+// popředí: ztmavit, rozostřit (zmenšit a zvětšit) a oříznout na užší pás kolem plného jádra
+function prepMass() { for (const m of MASS) { const im = IM.b[m.k], w = im.width, h = im.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(4,6,8,0.62)'; g.fillRect(0, 0, w, h);
+  m.img = c; } }
+function massTop(m, T) { const mh = MW * m.img.height / m.img.width, t0 = H - m.a0 * mh, t1 = -m.a1 * mh; return { top: t0 + (t1 - t0) * (T - m.s) / (m.e - m.s), mh, v: (t1 - t0) / (m.e - m.s) }; }
+function cutTime(m) { const mh = MW * m.img.height / m.img.width, t0 = H - m.a0 * mh, t1 = -m.a1 * mh, target = H / 2 - (m.c0 + m.c1) / 2 * mh; return m.s + (target - t0) / (t1 - t0) * (m.e - m.s); }
+function drawMass(m, T) {
+  if (T < m.s || T > m.e) return; const { top, mh, v } = massTop(m, T), ox = (W - MW) / 2;
+  X.drawImage(m.img, ox, top, MW, mh);
+}
+function frame23(T) {
+  X.globalCompositeOperation = 'source-over'; X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+  if (T >= DUR) return;
+  const c1 = cutTime(MASS[0]), c2 = cutTime(MASS[1]);
+  if (T < TR0) scene2(T);
+  else if (T < c1) { const q = (T - TR0) / (c1 - TR0), y = -0.3 * H * q * q; renderTo(S2C, scene2, T); X.drawImage(S2C, 0, y); X.drawImage(IM.b.strip, 0, y + H, W, HS); }
+  else if (T < c2) { const q = (T - c1) / (c2 - c1), y0 = -0.5 * H, y1 = -(HS - H); X.drawImage(IM.b.strip, 0, y0 + (y1 - y0) * q, W, HS); }
+  else { const q = clamp((T - c2) / 0.6, 0, 1), y = 0.35 * H * Math.pow(1 - q, 3);
+    if (y > 0.5) { renderTo(S3C, scene3, T - S3START); X.drawImage(IM.b.strip, 0, y - HS, W, HS); X.drawImage(S3C, 0, y); } else scene3(T - S3START); }
+  for (const m of MASS) drawMass(m, T);
+  post(T);
+}
+// ---------- scéna 1: kronika ----------
+const ILL = { cx: 0.641, cy: 0.486, s: 0.407 };       // obrázek panství na pravé straně knihy (16:9 výřez)
+function cam1(t) {
+  const a = { z: 1.02, cx: 0.5, cy: 0.5 }, b = { z: 1.3, cx: 0.57, cy: 0.49 }, c = { z: 1 / ILL.s, cx: ILL.cx, cy: ILL.cy };
+  if (t < 8.8) { const p = ease(clamp(t / 8.8, 0, 1)); return { z: a.z + (b.z - a.z) * p, cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p }; }
+  const p = clamp((t - 8.8) / (OFF - 8.8), 0, 1), e = p * p * p, lz = Math.log(b.z) + (Math.log(c.z) - Math.log(b.z)) * e;   // zrychlující nájezd do obrázku
+  const k = (Math.exp(lz) - b.z) / (c.z - b.z), z = Math.exp(lz) * (1 + Math.max(0, t - OFF) * 0.04);
+  return { z, cx: b.cx + (c.cx - b.cx) * k, cy: b.cy + (c.cy - b.cy) * k };
+}
+function l1draw(im, c, f) { const z = 1 + (c.z - 1) * f, w = W * z, h = H * z, cx = 0.5 + (c.cx - 0.5) * f, cy = 0.5 + (c.cy - 0.5) * f;
+  const ox = W / 2 - cx * w, oy = H / 2 - cy * h; x.drawImage(im, ox, oy, w, h); return { ox, oy, w, h }; }
+const SMOKE = Array.from({ length: 7 }, (_, i) => ({ ph: i * 0.9, sp: 0.06 + (i % 3) * 0.015 }));
+function scene1(t) {
+  const c = cam1(t), fl = 0.75 + 0.14 * Math.sin(t * 8.3) * Math.sin(t * 3.3) + 0.11 * Math.sin(t * 19 + 2) * Math.sin(t * 1.1);
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const g = l1draw(L.s1l0, c, 1);
+  // plamen svíčky a doutnající okraje stránek
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 * fl; l1draw(L.s1glow, c, 1); x.globalAlpha = 0.5 * fl; l1draw(L.s1glowB, c, 1); x.globalAlpha = 1;
+  const fx = g.ox + g.w * 0.174, fy = g.oy + g.h * 0.04;
+  let gr = x.createRadialGradient(fx, fy, 0, fx, fy, g.w * 0.45); gr.addColorStop(0, `rgba(255,150,60,${0.12 * fl})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // žhavé jiskry z ohořelých okrajů
+  for (let i = 0; i < 14; i++) { const r = rng(700 + i), u0 = 0.25 + r() * 0.62, v0 = 0.16 + r() * 0.62, per = 2.5 + r() * 2.5, q = ((t + r() * per) % per) / per;
+    const px = g.ox + g.w * (u0 + Math.sin(q * 6 + i) * 0.01), py = g.oy + g.h * (v0 - q * 0.12), a = Math.sin(q * Math.PI) * 0.8;
+    x.fillStyle = `rgba(255,${140 + (i % 3) * 30},60,${a})`; x.beginPath(); x.arc(px, py, 1.5 * c.z, 0, 6.28); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  // kouř ze svíčky
+  for (const sm of SMOKE) { const q = ((t * sm.sp + sm.ph * 0.13) % 0.25) / 0.25, py = fy - g.h * q * 0.25, px = fx + Math.sin(q * 7 + sm.ph + t) * g.w * 0.012 * (1 + q * 3);
+    x.fillStyle = `rgba(170,180,185,${0.06 * Math.sin(q * Math.PI)})`; x.beginPath(); x.ellipse(px, py, g.w * (0.006 + q * 0.02), g.h * (0.012 + q * 0.03), Math.sin(t + sm.ph) * 0.5, 0, 6.28); x.fill(); }
+  // popředí: brk a kalamář – blíž ke kameře, rychleji mizí z obrazu
+  l1draw(L.s1fg, c, 1.35);
+  x.globalCompositeOperation = 'multiply';
+  gr = x.createRadialGradient(fx + W * 0.2, fy + H * 0.35, H * 0.25, fx + W * 0.25, fy + H * 0.4, W * 0.8); gr.addColorStop(0, '#fff'); gr.addColorStop(1, `rgb(${Math.round(60 + 40 * fl)},${Math.round(55 + 30 * fl)},${Math.round(55 + 30 * fl)})`); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+}
+// ---------- scéna 4: dům žije (rychlé střihy) ----------
+const GHOST = [0.504, 0.601], CANDLES = [[0.155, 0.391, 0.159], [0.257, 0.258, 0.367], [0.283, 0.446, 0.188], [0.365, 0.104, 0.162], [0.434, 0.479, 0.145], [0.512, 0.278, 0.164], [0.565, 0.408, 0.165]], ARMOR_EYES = [0.166, 0.266];
+function fullDraw(im, z, cx, cy) { return l1draw(im, { z, cx, cy }, 1); }
+function shot4a(u, d) {      // chodba: duch se řítí ke kameře
+  const p = u / d, z = 1.05 + 0.14 * ease(p), cx = 0.5 + 0.012 * p, cy = 0.5;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = fullDraw(L.s4aplate, z, cx, cy);
+  const gx = g.ox + g.w * GHOST[0], gy = g.oy + g.h * GHOST[1], k = 1 + 1.6 * Math.pow(p, 2.2), j = p > 0.8 ? (Math.random() - .5) * 30 * (p - .8) * 5 : 0;
+  x.save(); x.globalAlpha = clamp(0.8 + 0.2 * Math.sin(u * 23) * Math.sin(u * 7), 0, 1) * (p > 0.93 ? (1 - p) / 0.07 : 1);
+  x.translate(gx + j, gy); x.scale(k, k); x.translate(-gx, -gy); x.drawImage(L.s4aghost, g.ox, g.oy, g.w, g.h);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha *= 0.35; x.drawImage(L.s4aghost, g.ox, g.oy, g.w, g.h); x.restore();
+}
+const DUST4 = Array.from({ length: 70 }, (_, i) => { const r = rng(900 + i); return { x: 0.35 + r() * 0.45, y: 0.1 + r() * 0.5, vx: (r() - .5) * 0.08, vy: 0.02 + r() * 0.06, s: 1 + r() * 2.5 }; });
+function shot4b(u, d) {      // dveře: bouchnou, zámek cvakne, světlo pod dveřmi zhasne
+  const sh = 22 * Math.exp(-u * 6) + (u > 1.05 ? 7 * Math.exp(-(u - 1.05) * 12) : 0) + (u > 1.22 ? 5 * Math.exp(-(u - 1.22) * 12) : 0);
+  const z = 1.08 + 0.05 * (u / d), ox = Math.sin(u * 61) * sh / W, oy = Math.cos(u * 47) * sh / H;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = fullDraw(L.s4b, z, 0.5 + ox, 0.5 + oy);
+  const lf = clamp((u - 1.0) / 0.45, 0, 1); if (lf > 0) { x.globalAlpha = lf; x.drawImage(DARKSTRIP, g.ox, g.oy, g.w, g.h); x.globalAlpha = 1; }
+  for (const p of DUST4) { const tt = u, px = g.ox + g.w * (p.x + p.vx * tt), py = g.oy + g.h * (p.y + p.vy * tt + 0.02 * tt * tt), a = clamp(1 - tt / 2.2, 0, 1) * 0.5;
+    x.fillStyle = `rgba(200,190,170,${a})`; x.beginPath(); x.arc(px, py, p.s, 0, 6.28); x.fill(); }
+}
+const CMASK = mk();
+function shot4c(u, d) {      // svícen: svíčky zhasínají jedna po druhé
+  const z = 1.04 + 0.07 * (u / d); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const g = fullDraw(L.s4coff, z, 0.5, 0.5), out = CANDLES.map((c, i) => u > 0.5 + i * 0.32), lit = out.filter(o => !o).length;
+  const mg = CMASK.getContext('2d'); mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H);
+  mg.fillStyle = `rgba(0,0,0,${0.25 + 0.75 * lit / CANDLES.length})`; mg.fillRect(0, 0, W, H);
+  CANDLES.forEach(([cx, cy, r], i) => { const px = g.ox + g.w * cx, py = g.oy + g.h * (cy + r * 0.35), rr = g.h * r * 0.9;
+    const gr = mg.createRadialGradient(px, py, rr * 0.3, px, py, rr); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    mg.globalCompositeOperation = out[i] ? 'destination-out' : 'source-over'; mg.fillStyle = gr; mg.fillRect(px - rr, py - rr, rr * 2, rr * 2); });
+  mg.globalCompositeOperation = 'source-in'; mg.drawImage(L.s4con, g.ox, g.oy, g.w, g.h);
+  x.globalAlpha = 0.93 + 0.07 * Math.sin(u * 17); x.drawImage(CMASK, 0, 0); x.globalAlpha = 1;
+}
+function shot4d(u, d, frozen) {      // síň: zbroj, kostlivci, duchové, jména
+  const q = frozen ? 1 : clamp(u / d, 0, 1), z = 1.02 + 0.2 * (1 - (1 - q) * (1 - q)), pe = 0;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = fullDraw(L.s4d, z, 0.5, 0.5);
+  const fl = 0.75 + 0.15 * Math.sin(u * 9.3) * Math.sin(u * 3.1) + 0.1 * Math.sin(u * 21);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 * fl; x.drawImage(L.s4dwarm, g.ox, g.oy, g.w, g.h); x.globalAlpha = 0.45 * fl; x.drawImage(L.s4dwarmB, g.ox, g.oy, g.w, g.h);
+  x.globalAlpha = 0.3 + 0.2 * Math.sin(u * 2.3); x.drawImage(L.s4dteal, g.ox + Math.sin(u * 1.7) * 12, g.oy - u * 6, g.w, g.h); x.globalAlpha = 0.4; x.drawImage(L.s4dtealB, g.ox, g.oy, g.w, g.h);
+  x.globalAlpha = 1; const eo = clamp((u - 0.4) / 0.4, 0, 1) * (0.8 + 0.2 * Math.sin(u * 13)), ex = g.ox + g.w * ARMOR_EYES[0], ey = g.oy + g.h * ARMOR_EYES[1];
+  for (const sd of [-1, 1]) { const px = ex + sd * g.w * 0.006, gr = x.createRadialGradient(px, ey, 0, px, ey, g.w * 0.02); gr.addColorStop(0, `rgba(255,60,30,${0.9 * eo})`); gr.addColorStop(0.3, `rgba(200,20,10,${0.35 * eo})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(px - g.w * 0.02, ey - g.w * 0.02, g.w * 0.04, g.w * 0.04); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  if (false) { const pul = 0; x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(255,${Math.round(255 - 150 * pul)},${Math.round(255 - 170 * pul)})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+}
+function scene4(t) { let i = 0, t0 = 0; while (i < 3 && t >= t0 + S4D[i]) { t0 += S4D[i]; i++; } [shot4a, shot4b, shot4c, shot4d][i](t - t0, S4D[i]); }
+// ---------- průlet: ze síně oknem ven, přes nádvoří a bránu až mezi lovce ----------
+const GZ = 1.03, GX = 0.47, GY = 0.52, MAN = [0.4883720930232558, 0.17578125, 0.7594476744186046, 0.4485677083333333], WCR = [0.1925872093023256, 0.3850129198966408, 0.4324127906976744, 0.6227390180878553], GL = [0.46148255813953487, 0.0, 0.5421511627906976, 0.9993489583333334];
+const MU = (MAN[0] + MAN[2]) / 2, MV = (MAN[1] + MAN[3]) / 2, MANW = MAN[2] - MAN[0];
+const W1U = MAN[0] + (WCR[0] + WCR[2]) / 2 * MANW, W1V = MAN[1] + (WCR[1] + WCR[3]) / 2 * (MAN[3] - MAN[1]), W1W = (WCR[2] - WCR[0]) * MANW;
+const GLU = W1U - W1W / 2 + (GL[0] + GL[2]) / 2 * W1W, GLW = (GL[2] - GL[0]) * W1W;
+const PANE = [0.520530523255814, 0.041787790697674417, 0.4697265625, 0.14388020833333334], PU = W1U - W1W / 2 + PANE[0] * W1W, PV = W1V - W1W / 2 + PANE[2] * W1W, PANEW = PANE[1] * W1W;
+const ZW = 11.97, ZM = 11.98, ZHALL = 12.2, ZFAR = 12, DF0 = ZW * PANEW * GZ / 1.35, C0 = ZW - DF0;
+const AX0 = (PU - 0.5) * ZW, AY0 = (PV - 0.5) * ZW, HALLW = 1.0 / (ZHALL / (ZHALL - C0) * GZ), HU = 0.5 + (AX0 + (GX - 0.5) * (ZHALL - C0)) / ZHALL, HV = 0.5 + (AY0 + (GY - 0.5) * (ZHALL - C0)) / ZHALL;
+const ZGATE = 6, ZHER = 1.15, ZFG = 0.85, GAP = 0.6, SWAP_C = 2.6;
+const sm5 = q => q * q * q * (q * (q * 6 - 15) + 10);
+const FA = 1.8, CA = 5.0, VB = 10.0;      // úsek A: logaritmický odlet z okna (plynulý rozjezd), úsek B: plynulé dobrzdění k lovcům
+function flyCam(t) {
+  let c; const L0 = Math.log(DF0), L1 = Math.log(ZW - CA), dL = L1 - L0, m1 = VB / (ZW - CA) * FA;
+  if (t < FA) { const q = clamp(t / FA, 0, 1); c = ZW - Math.exp(L0 + dL * (3 * q * q - 2 * q * q * q) + m1 * (q * q * q - q * q)); }
+  else { const T = FLY - FA, q = clamp((t - FA) / T, 0, 1), h00 = 2 * q * q * q - 3 * q * q + 1, h10 = q * q * q - 2 * q * q + q; c = CA * h00 - VB * T * h10; }
+  const k1 = sm5(clamp((10.5 - c) / 8.5, 0, 1)), k2 = sm5(clamp((0.9 - c) / 0.9, 0, 1)), agx = (GAP - 0.5) * ZHER;
+  return { c, ax: (AX0 + (agx - AX0) * k1) * (1 - k2), ay: AY0 * (1 - k1) };
+}
+function bbRect(z, u, v, wn, cam, f = 1) { const d = z - cam.c; if (d <= 0.003) return null; const s = 1 / d, gz = 1 + (GZ - 1) * f, gx = 0.5 + (GX - 0.5) * f, gy = 0.5 + (GY - 0.5) * f;
+  const X = 0.5 + ((u - 0.5) * z - cam.ax) * s, Y = 0.5 + ((v - 0.5) * z - cam.ay) * s, ww = wn * z * s * gz;
+  return { x: (0.5 + (X - gx) * gz - ww / 2) * W, y: (0.5 + (Y - gy) * gz - ww / 2) * H, w: ww * W, h: ww * H, sw: ww }; }
+function bb(im, z, u, v, wn, cam, alpha = 1, f = 1) { const r = bbRect(z, u, v, wn, cam, f); if (!r || r.sw > 80 || alpha <= 0) return r; x.globalAlpha = alpha; x.drawImage(im, r.x, r.y, r.w, r.h); x.globalAlpha = 1; return r; }
+const HC2 = mk(), HC3 = mk(); let HALLV;
+function flight(t) {
+  const cam = flyCam(t); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const ramp = clamp((t - (FLY - 0.7)) / 0.7, 0, 1), t5 = t - FLY;
+  bb(L.s5far, ZFAR, 0.5, 0.5, 1, cam, 1, 0.55);
+  if (ramp > 0) { x.globalAlpha = ramp; ravens5(cam5(0), t5); x.globalAlpha = 1; }
+  bb(L.manor, ZM, MU, MV, MANW, cam, 1, 0.55);
+  const w1 = bbRect(ZW, W1U, W1V, W1W, cam), wa = w1 ? clamp((w1.sw - 0.9) / 0.5, 0, 1) : 0;
+  if (wa > 0) {
+    const s4 = x; x = HC3.getContext('2d'); shot4d(S4D[3] + t, S4D[3], true); x = s4;
+    const hg = HC2.getContext('2d'); hg.globalCompositeOperation = 'source-over'; hg.clearRect(0, 0, W, H);
+    const hr = bbRect(ZHALL, HU, HV, HALLW, cam); if (hr) hg.drawImage(HC3, hr.x, hr.y, hr.w, hr.h);
+    hg.globalCompositeOperation = 'destination-in'; hg.drawImage(L.wglass, w1.x, w1.y, w1.w, w1.h);
+    x.globalAlpha = wa; x.drawImage(HC2, 0, 0); x.drawImage(L.wclose, w1.x, w1.y, w1.w, w1.h); x.globalAlpha = 1;
+  }
+  if (ramp > 0) drawFog(0, t5, 0.015, 0.62, 0.3, 0.3, { z: GZ, y: 0 }, 0.6, ramp);
+  const tr = bbRect(8.0, 0.4, 0.5, 0.35, cam); if (tr && tr.sw < 80) { x.globalAlpha = clamp((tr.sw - 1.15) / 0.5, 0, 1); x.drawImage(BRV, tr.x, tr.y, tr.w, tr.h); x.globalAlpha = 1; }
+  bb(L.s5ground, 6.5, 0.5, 0.5, 1, cam, 1, 0.6);
+  bb(cam.c < SWAP_C ? L.s5gopen : L.s5gclosed, ZGATE, 0.5, 0.5, 1, cam, 1, 1);
+  // mid trees removed (duplicated fg)
+  const hr = bbRect(ZHER, 0.5, 0.5, 1, cam); if (hr && hr.sw < 40) heroes5(hr.x, hr.y, hr.w, hr.h, t5);
+  if (ramp > 0) drawFog(2, t5, 0.03, 0.9, 0.26, 0.38, { z: GZ, y: 0 }, 1.0, ramp);
+  bb(L.s5fg, ZFG, 0.5, 0.5, 1, cam, 1, 1.45);
+}
+function ravens5(c, t) { const z = 1 + (c.z - 1) * 0.55, w = W * z, h = H * z, ox = W / 2 - (0.5 + (c.cx - 0.5) * 0.55) * w, oy = H / 2 - (0.5 + (c.cy - 0.5) * 0.55) * h;
+  for (let i = 0; i < 4; i++) { const a = i * 1.6 + t * (0.3 + i * 0.05), px = ox + w * (0.655 + Math.cos(a) * 0.07), py = oy + h * (0.12 + Math.sin(a) * 0.04); raven(px, py, 0.7 + (i % 2) * 0.2, t * 9 + i, Math.cos(a) < 0 ? 1 : -1); } }
+function l1sub(im, c, f, u0, v0, wn) { const z = 1 + (c.z - 1) * f, w = W * z, h = H * z, ox = W / 2 - (0.5 + (c.cx - 0.5) * f) * w, oy = H / 2 - (0.5 + (c.cy - 0.5) * f) * h; x.drawImage(im, ox + w * u0, oy + h * v0, w * wn, h * wn); }
+let BRV;
+// lovci: nejdřív ve stínu, při vyslovení jména se každý rozsvítí (měkké přechody mezi postavami)
+const FLR = [0.06, 0.8, 0.88, 0.2], HERO_X = [[0, 0.43], [0.43, 0.585], [0.585, 1]], SPOT = [4.1, 5.4, 6.7];
+function heroes5(ox1, oy1, w1, h1, t) {
+  const hg = HC.getContext('2d'); hg.globalCompositeOperation = 'source-over'; hg.clearRect(0, 0, W, H);
+  x.drawImage(L.s5floor, ox1 + w1 * FLR[0], oy1 + h1 * FLR[1], w1 * FLR[2], h1 * FLR[3]);
+  hg.drawImage(L.s5heroes, ox1, oy1, w1, h1); hg.globalCompositeOperation = 'source-atop';
+  const sp = SPOT.map(s0 => ease(clamp((t - s0) / 0.8, 0, 1))), fe = 0.035 * w1;
+  HERO_X.forEach(([a, b], i) => { const xa = ox1 + w1 * a, xb = ox1 + w1 * b, g = hg.createLinearGradient(xa - fe, 0, xb + fe, 0), d = 0.72 * (1 - sp[i]), tw = (xb - xa) + 2 * fe;
+    g.addColorStop(0, 'rgba(2,4,8,0)'); g.addColorStop(fe * 2 / tw, `rgba(2,4,8,${d})`); g.addColorStop(1 - fe * 2 / tw, `rgba(2,4,8,${d})`); g.addColorStop(1, 'rgba(2,4,8,0)');
+    hg.fillStyle = g; hg.fillRect(xa - fe, 0, tw, H); });
+  x.drawImage(HC, 0, 0); x.drawImage(L.s5floorf, ox1 + w1 * FLR[0], oy1 + h1 * FLR[1], w1 * FLR[2], h1 * FLR[3]);
+  const fl = 0.8 + 0.12 * Math.sin(t * 9) * Math.sin(t * 3.4) + 0.08 * Math.sin(t * 23);
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = (0.15 + 0.55 * sp[1]) * (0.85 + 0.15 * Math.sin(t * 2.1)); x.drawImage(L.s5violet, ox1, oy1, w1, h1); x.globalAlpha *= 0.8; x.drawImage(L.s5violetB, ox1, oy1, w1, h1);
+  x.globalAlpha = (0.15 + 0.55 * sp[2]) * fl; x.drawImage(L.s5warm, ox1, oy1, w1, h1); x.globalAlpha *= 0.9; x.drawImage(L.s5warmB, ox1, oy1, w1, h1); x.globalAlpha = 1;
+  SPOT.forEach((s0, i) => { const q = t - s0; if (q < 0 || q > 1.2) return; const a = Math.sin(clamp(q / 1.2, 0, 1) * Math.PI) * 0.22, cx = ox1 + w1 * (HERO_X[i][0] + HERO_X[i][1]) / 2, cy = oy1 + h1 * 0.5, r = w1 * 0.16;
+    const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${['170,210,235', '200,140,255', '255,190,120'][i]},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); });
+  x.globalCompositeOperation = 'source-over';
+}
+// ---------- scéna 5: lovci u brány ----------
+const SABRE = [[0.145, 0.41], [0.25, 0.625]], PEND = [0.442, 0.488], CANDLE5 = [0.574, 0.462], HAND = [0.447, 0.34];
+const HC = mk(), SALT = Array.from({ length: 90 }, (_, i) => { const r = rng(1300 + i); return { a: -2.6 + r() * 2.2, v: 0.12 + r() * 0.25, d: r() * 0.25, s: 1 + r() * 2.2 }; });
+function cam5(t) { const p = ease(clamp(t / 13.3, 0, 1)), pe = clamp((t - 13.0) / 2.0, 0, 1); return { z: 1.03 + 0.1 * p + 0.3 * pe * pe * pe, cx: 0.47 + 0.05 * p, cy: 0.52 - 0.03 * p - 0.02 * pe, x: 0, y: 0 }; }
+function scene5(t) {
+  const c = cam5(t); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  l1draw(L.s5far, c, 0.55); ravens5(c, t); l1sub(L.manor, c, 0.55, MAN[0], MAN[1], MANW);
+  drawFog(0, t, 0.015, 0.62, 0.3, 0.3, { z: c.z, y: 0 }, 0.6);
+  l1draw(L.s5ground, c, 0.6); l1draw(L.s5gopen, c, 1);
+  const z1 = c.z, w1 = W * z1, h1 = H * z1, ox1 = W / 2 - c.cx * w1, oy1 = H / 2 - c.cy * h1;
+  heroes5(ox1, oy1, w1, h1, t);
+  // sůl – zrnka rozhozená z ruky
+  const ts = t - 9.3; if (ts > 0 && ts < 2.2) for (const p of SALT) { const q = ts - p.d; if (q < 0) continue;
+    const px = ox1 + w1 * (HAND[0] + Math.cos(p.a) * p.v * q), py = oy1 + h1 * (HAND[1] + Math.sin(p.a) * p.v * q * 0.9 + 0.18 * q * q), a = clamp(1 - q / 1.6, 0, 1) * (0.6 + 0.4 * Math.sin(q * 30 + p.a * 9));
+    x.fillStyle = `rgba(235,245,255,${a})`; x.beginPath(); x.arc(px, py, p.s, 0, 6.28); x.fill(); }
+  // ocel – záblesk po čepeli šavle
+  const tg = (t - 10.4) / 0.45; if (tg > 0 && tg < 1.6) { const q = clamp(tg, 0, 1), bx = SABRE[1][0] + (SABRE[0][0] - SABRE[1][0]) * q, by = SABRE[1][1] + (SABRE[0][1] - SABRE[1][1]) * q, px = ox1 + w1 * bx, py = oy1 + h1 * by, a = tg < 1 ? 1 : 1 - (tg - 1) / 0.6, r = W * 0.05 * (tg > 0.9 ? 1.6 : 1);
+    let gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(235,250,255,${0.9 * a})`); gr.addColorStop(0.15, `rgba(160,220,255,${0.4 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  // modlitba – kyvadlo a svíce vzplanou
+  const tp = t - 11.4; if (tp > 0) { const a = Math.sin(clamp(tp / 2.2, 0, 1) * Math.PI);
+    for (const [u, v, col, rr] of [[PEND[0], PEND[1], '190,110,255', 0.16], [CANDLE5[0], CANDLE5[1], '140,220,255', 0.08]]) { const px = ox1 + w1 * u, py = oy1 + h1 * v, r = W * rr * (0.6 + 0.4 * a);
+      const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(${col},${0.85 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); } }
+  x.globalCompositeOperation = 'source-over';
+  drawFog(2, t, 0.03, 0.9, 0.26, 0.38, { z: c.z, y: 0 }, 1.0);
+  l1draw(L.s5fg, c, 1.45);
+}
+
+// ---------- scéna 6: boj – tři rychlé záběry, střih na úderu ----------
+const SHOT6 = [
+  { k: 's6a', pt: [0.46, 0.41], col: '255,235,220', mc: ['#14030a', '200,30,40'] },
+  { k: 's6b', pt: [0.71, 0.47], mz: [0.495, 0.402], col: '255,170,70', mc: ['#170800', '255,140,40'] },
+  { k: 's6c', pt: [0.503, 0.331], col: '200,120,255', mc: ['#0b0318', '170,80,255'] },
+];
+const THRU = [0.39, 0.66];   // tmavé místo na vojákovi, kterým kamera proletí
+const MANGA = Array.from({ length: 120 }, (_, i) => { const r = rng(2500 + i * 7919); r(); r(); return { a: r() * 6.283, w: 0.004 + r() * 0.02, r0: 0.08 + r() * 0.25, l: r() }; });
+function mangaBG(px, py, mc, a, u) {
+  if (a <= 0.01) return; x.globalAlpha = a; x.fillStyle = mc[0]; x.fillRect(-60, -60, W + 120, H + 120);
+  const R = Math.hypot(W, H);
+  for (const m of MANGA) { const an = m.a + u * 0.15, r0 = R * m.r0 * (0.8 + 0.4 * Math.sin(u * 20 + m.a * 7));
+    x.fillStyle = `rgba(${mc[1]},${0.35 + 0.65 * m.l})`; x.beginPath(); x.moveTo(px + Math.cos(an) * r0, py + Math.sin(an) * r0);
+    x.lineTo(px + Math.cos(an - m.w) * R, py + Math.sin(an - m.w) * R); x.lineTo(px + Math.cos(an + m.w) * R, py + Math.sin(an + m.w) * R); x.fill(); }
+  const gr = x.createRadialGradient(px, py, 0, px, py, R * 0.2); gr.addColorStop(0, `rgba(255,255,255,0.9)`); gr.addColorStop(0.3, `rgba(${mc[1]},0.6)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(px - R * 0.2, py - R * 0.2, R * 0.4, R * 0.4); x.globalAlpha = 1;
+}
+const DROPS = Array.from({ length: 70 }, (_, i) => { const r = rng(2100 + i * 7919); r(); r(); return { a: -Math.PI * (0.05 + r() * 0.9), v: 0.25 + r() * 0.7, s: 2 + r() * 6, d: r() * 0.12 }; });
+const eo3 = q => 1 - Math.pow(1 - clamp(q, 0, 1), 3), eo4 = q => 1 - Math.pow(1 - clamp(q, 0, 1), 4);
+function camAt(im, z, cx, cy) { const w = W * z, h = H * z, ox = W / 2 - cx * w, oy = H / 2 - cy * h; x.drawImage(im, ox, oy, w, h); return { ox, oy, w, h }; }
+function hitEnv(u, h) { const q = u - h; return q < -0.08 ? 0 : q < 0 ? (q + 0.08) / 0.08 : q < 0.24 ? 1 : clamp(1 - (q - 0.24) / 0.3, 0, 1); }
+function shake(u, hits, amp) { let sx = 0, sy = 0, k = 0; for (const h of hits) { const q = u - h; if (q >= 0) { const e = Math.exp(-q * 8); sx += Math.sin(q * 71) * amp * e; sy += Math.cos(q * 53) * amp * 0.75 * e; k += e; } } return [sx, sy, k]; }
+function streaks(a, cx, cy, seed) { if (a <= 0.01) return; x.globalCompositeOperation = 'lighter'; const R = Math.hypot(W, H);
+  for (let i = 0; i < 70; i++) { const r = rng(seed + i * 7919); r(); const an = r() * 6.283, r0 = R * (0.18 + r() * 0.3), wd = 0.002 + r() * 0.006;
+    x.fillStyle = `rgba(220,230,255,${a * (0.15 + 0.35 * r())})`; x.beginPath(); x.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); x.lineTo(cx + Math.cos(an - wd) * R, cy + Math.sin(an - wd) * R); x.lineTo(cx + Math.cos(an + wd) * R, cy + Math.sin(an + wd) * R); x.fill(); }
+  x.globalCompositeOperation = 'source-over'; }
+function blood(u, h, bx, by, sc, dirMode) { const q = u - h; if (q < 0 || q > 1.2) return;
+  for (const D of DROPS) { const t2 = q - D.d; if (t2 < 0) continue; const dir = dirMode ? 1 : (D.a > -1.57 ? 1 : -0.6), px = bx + Math.cos(D.a) * D.v * W * 0.6 * t2 * dir * sc, py = by + Math.sin(D.a) * D.v * H * 0.7 * t2 * sc + 1.1 * H * t2 * t2, a = clamp(1 - t2 / 1.0, 0, 1);
+    x.fillStyle = `rgba(${90 + (D.s * 7 | 0)},6,8,${a})`; x.beginPath(); x.arc(px, py, D.s * 1.3 * sc * (W / 1920), 0, 6.283); x.fill(); } }
+function darkBG(u, tint, z) { x.fillStyle = '#000'; x.fillRect(-80, -80, W + 160, H + 160); camAt(L.e_dust, z, 0.5 + 0.02 * Math.sin(u * 0.7), 0.5);
+  if (tint) { x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, W * 0.6); g.addColorStop(0, `rgba(${tint},0.16)`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+  drawFog(2, u, 0.12, 0.9, 0.3, 0.22, { z: 1, y: 0 }, 1.0); }
+// --- 6: boj jedním dechem: voják → průlet skrz něj → Wren → švih na ghúla → fialový záblesk → Ilona
+function fight6(u) {
+  const S0 = SHOT6[0], S1 = SHOT6[1], S2 = SHOT6[2];
+  x.save();
+  if (u < E6.b) {          // voják a vlkodlak: tvrdý nájezd, úder, pak zrychlující průlet skrz vojáka
+    const [sx, sy, k] = shake(u, [E6.hitA], 22); x.translate(sx, sy);
+    const z0 = 1 + 0.15 * eo4(u / 0.32) + 0.05 * k, tx = 0.5 + (S0.pt[0] - 0.5) * 0.4, ty = 0.5 + (S0.pt[1] - 0.5) * 0.4;
+    const fq = clamp((u - E6.flyA[0]) / (E6.flyA[1] - E6.flyA[0]), 0, 1), fz = Math.pow(fq, 2.4), z = z0 * Math.pow(14, fz);
+    const cx = tx + (THRU[0] - tx) * Math.min(1, fq * 1.6), cy = ty + (THRU[1] - ty) * Math.min(1, fq * 1.6);
+    x.fillStyle = '#000'; x.fillRect(-80, -80, W + 160, H + 160);
+    l1draw(L.s6a_bg, { z, cx, cy }, 0.55);
+    const g0 = { ox: W / 2 - cx * W * z, oy: H / 2 - cy * H * z, w: W * z, h: H * z }, P = pt => [g0.ox + g0.w * pt[0], g0.oy + g0.h * pt[1]];
+    const ma = hitEnv(u, E6.hitA); if (ma > 0) { const [mx, my] = P(S0.pt); mangaBG(mx, my, S0.mc, ma, u); }
+    camAt(L.s6a_ch, z, cx, cy);
+    const [bx, by] = P(S0.pt); blood(u, E6.hitA, bx, by, 1, false);
+    if (fq < 0.6) l1draw(L.s6a_fg, { z: z * (1 + fz * 2), cx, cy }, 1.45);
+    streaks(fq * 0.9, W / 2, H / 2, 77);
+    if (fq > 0.55) { const dq = (fq - 0.55) / 0.45, R0 = Math.hypot(W, H) * (0.05 + 1.1 * dq * dq), g = x.createRadialGradient(W / 2, H / 2, R0 * 0.55, W / 2, H / 2, R0);   // „do těla“: tma se rozevře ze středu
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-80, -80, W + 160, H + 160); if (dq > 0.9) { x.fillStyle = '#000'; x.fillRect(-80, -80, W + 160, H + 160); } }
+    const q = u - E6.hitA; if (q > 0 && q < 0.2) { x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(${S0.col},${0.45 * Math.exp(-q * 18)})`; x.fillRect(-80, -80, W + 160, H + 160); x.globalCompositeOperation = 'source-over'; }
+  } else if (u < E6.c) {   // Wren: přilet zezadu, výstřel, švih kamery na ghúla, druhý zásah, fialový záblesk
+    const [sx, sy, k] = shake(u, [E6.shotB, E6.hitB], 18); x.translate(sx, sy);
+    const ar = eo3((u - E6.b) / 0.32), wq = clamp((u - E6.whip[0]) / (E6.whip[1] - E6.whip[0]), 0, 1), we = ease(wq);
+    let z = 0.55 + 0.47 * ar + 0.7 * we + 0.04 * k + 0.05 * clamp((u - E6.whip[1]) / 0.4, 0, 1), cx = 0.5 + (S1.pt[0] - 0.5) * we, cy = 0.5 + (S1.pt[1] - 0.5) * we;
+    darkBG(u, '255,120,40', 1.04 + 0.1 * we);
+    const g0 = { ox: W / 2 - cx * W * z, oy: H / 2 - cy * H * z, w: W * z, h: H * z }, P = pt => [g0.ox + g0.w * pt[0], g0.oy + g0.h * pt[1]];
+    const ma = hitEnv(u, E6.hitB); if (ma > 0) { const [mx, my] = P(S1.pt); mangaBG(mx, my, S1.mc, ma, u); }
+    camAt(L.s6b_ch, z, cx, cy);
+    x.globalCompositeOperation = 'lighter';
+    for (const h of [E6.shotB, E6.hitB]) { const q = u - h; if (q < -0.02 || q > 0.3) continue; const a = Math.exp(-Math.max(0, q) * 12), [mx, my] = P(S1.mz), r = W * 0.26 * z * (0.6 + 0.4 * a);
+      const gr = x.createRadialGradient(mx, my, 0, mx, my, r); gr.addColorStop(0, `rgba(255,225,160,${a})`); gr.addColorStop(0.3, `rgba(255,140,40,${0.55 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(mx - r, my - r, 2 * r, 2 * r); }
+    x.globalCompositeOperation = 'source-over';
+    const [bx, by] = P(S1.pt); blood(u, E6.shotB + 0.04, bx, by, z, true); blood(u, E6.hitB, bx, by, z * 1.2, true);
+    streaks(Math.max(1 - ar, Math.sin(wq * Math.PI)) * 0.8, W / 2, H / 2, 91);
+    for (const h of [E6.shotB, E6.hitB]) { const q = u - h; if (q > 0 && q < 0.2) { x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(${S1.col},${0.4 * Math.exp(-q * 18)})`; x.fillRect(-80, -80, W + 160, H + 160); } }
+    const vf = clamp((u - E6.vfl[0]) / (E6.vfl[1] - E6.vfl[0]), 0, 1); if (vf > 0) { x.globalCompositeOperation = 'lighter'; const [vx, vy] = [W * 0.5, H * 0.45], r = W * (0.1 + 1.4 * vf * vf);
+      const gr = x.createRadialGradient(vx, vy, 0, vx, vy, r); gr.addColorStop(0, `rgba(245,220,255,${vf})`); gr.addColorStop(0.4, `rgba(170,80,255,${vf})`); gr.addColorStop(1, `rgba(90,20,180,${vf * vf})`); x.fillStyle = gr; x.fillRect(-80, -80, W + 160, H + 160); }
+    x.globalCompositeOperation = 'source-over';
+  } else {                 // Ilona a banshee
+    const [sx, sy, k] = shake(u, [E6.hitC], 20); x.translate(sx, sy);
+    const ar = eo4((u - E6.c) / 0.35), z = 0.8 + 0.28 * ar + 0.05 * k + 0.06 * clamp((u - E6.c - 0.35) / 1.5, 0, 1), cx = 0.5 + (S2.pt[0] - 0.5) * 0.3 * ar, cy = 0.5 + (S2.pt[1] - 0.5) * 0.3 * ar;
+    darkBG(u, '150,60,255', 1.06);
+    const g0 = { ox: W / 2 - cx * W * z, oy: H / 2 - cy * H * z, w: W * z, h: H * z }, P = pt => [g0.ox + g0.w * pt[0], g0.oy + g0.h * pt[1]];
+    const ma = hitEnv(u, E6.hitC); if (ma > 0) { const [mx, my] = P(S2.pt); mangaBG(mx, my, S2.mc, ma, u); }
+    camAt(L.s6c_ch, z, cx, cy);
+    x.globalCompositeOperation = 'lighter';
+    const [vx, vy] = P(S2.pt), pul = 0.5 + 0.5 * Math.sin(u * 9), burst = u > E6.hitC ? Math.exp(-(u - E6.hitC) * 2.0) : 0, r = W * (0.18 + 0.3 * burst + 0.03 * pul);
+    let gr = x.createRadialGradient(vx, vy, 0, vx, vy, r); gr.addColorStop(0, 'rgba(235,190,255,0.8)'); gr.addColorStop(0.25, `rgba(170,80,255,${0.35 + 0.35 * burst})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(vx - r, vy - r, 2 * r, 2 * r);
+    for (let kk = 0; kk < 3; kk++) { const q = u - E6.hitC - kk * 0.12; if (q < 0 || q > 1.2) continue; const rr = W * (0.04 + q * 0.7), a = 0.6 * (1 - q / 1.2); x.strokeStyle = `rgba(210,150,255,${a})`; x.lineWidth = 4 + 18 * (1 - q / 1.2); x.beginPath(); x.arc(vx, vy, rr, -1.3, 1.3); x.stroke(); }
+    const vq = u - E6.c; if (vq < 0.35) { x.fillStyle = `rgba(200,140,255,${1 - vq / 0.35})`; x.fillRect(-80, -80, W + 160, H + 160); }
+    const q = u - E6.hitC; if (q > 0 && q < 0.2) { x.fillStyle = `rgba(${S2.col},${0.45 * Math.exp(-q * 18)})`; x.fillRect(-80, -80, W + 160, H + 160); }
+    x.globalCompositeOperation = 'source-over';
+    streaks(1 - ar, W / 2, H / 2, 133);
+  }
+  x.restore();
+}
+// --- 7: tma, prach, démonické znamení
+const EMB = Array.from({ length: 60 }, (_, i) => { const r = rng(3100 + i * 7919); r(); return { x: r(), y: r(), v: 0.02 + r() * 0.05, s: 0.8 + r() * 2.2, ph: r() * 6.28 }; });
+function embers(t, a, col) { for (const e of EMB) { const y = ((e.y - t * e.v) % 1 + 1) % 1, xx = e.x + 0.02 * Math.sin(t * 0.8 + e.ph), al = a * (0.3 + 0.7 * Math.abs(Math.sin(t * 1.7 + e.ph)));
+  x.fillStyle = `rgba(${col},${al})`; x.beginPath(); x.arc(W * xx, H * y, e.s * (W / 1920), 0, 6.283); x.fill(); } }
+function sigil(t, a, sc) { if (a <= 0) return; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.min(1, a); x.translate(W / 2, H / 2); x.rotate(t * 0.035); x.scale(sc, sc); x.drawImage(L.e_sigil, -W / 2, -H / 2, W, H);
+  if (a > 1) { x.globalAlpha = Math.min(1, a - 1); x.drawImage(L.e_sigil, -W / 2, -H / 2, W, H); } x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+function dark7(u) {      // u od E6.D
+  const d = E6.K - E6.D, p = u / d;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  x.globalAlpha = clamp(u / 1.2, 0, 1) * 0.85; camAt(L.e_dust, 1.02 + 0.08 * p, 0.5, 0.5); x.globalAlpha = 1;
+  const beat = Math.pow(Math.max(0, Math.sin(u * Math.PI / 0.75)), 8), surge = Math.pow(clamp((u - (d - 1.6)) / 1.6, 0, 1), 2);
+  sigil(u, clamp((u - 0.8) / 4, 0, 1) * (0.1 + 0.06 * beat) + surge * 0.3, 0.92 + 0.1 * p + 0.04 * surge);
+  x.globalCompositeOperation = 'lighter'; embers(u, 0.5 + surge * 0.5, '255,90,50'); x.globalCompositeOperation = 'source-over';
+}
+// --- 8: kniha se zabouchne, ticho, „půlnoc se blíží“, zvon a název
+const PUFF = Array.from({ length: 80 }, (_, i) => { const r = rng(3500 + i * 7919); r(); return { a: Math.PI * (1.05 + r() * 0.9), v: 0.08 + r() * 0.25, s: 6 + r() * 26, ph: r() }; });
+function book8(u) {      // u od E6.K
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const fl = 0.75 + 0.14 * Math.sin(u * 8.3) * Math.sin(u * 3.3) + 0.11 * Math.sin(u * 19 + 2);
+  if (u < E6.SLAM - E6.K) { const c = { z: 1.2 + 0.25 * u, cx: 0.6, cy: 0.52 }; l1draw(L.s1l0, c, 1);
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 * fl; l1draw(L.s1glow, c, 1); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; return; }
+  const q = u - (E6.SLAM - E6.K), [sx, sy] = shake(q, [0], 30); x.save(); x.translate(sx, sy);
+  const c = { z: 1.06 + 0.07 * eo3(q / 4.5), cx: 0.5, cy: 0.55 }; l1draw(L.e_book, c, 1);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.3 * fl; l1draw(L.s1glow, c, 1); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  // prach vyražený z knihy
+  for (const pf of PUFF) { const tt = q - pf.ph * 0.1; if (tt < 0 || tt > 3.2) continue; const sp = 1 - Math.exp(-tt * 2.5), px = W * (0.47 + Math.cos(pf.a) * pf.v * sp * 1.8), py = H * (0.6 + Math.sin(pf.a) * pf.v * sp * 1.1 - 0.03 * tt + (pf.ph - 0.5) * 0.12), a = 0.22 * clamp(1 - tt / 3.2, 0, 1), rr = pf.s * (1.5 + 1.5 * tt) * (W / 1920);
+    const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, `rgba(190,170,140,${a})`); g.addColorStop(1, 'rgba(190,170,140,0)'); x.fillStyle = g; x.fillRect(px - rr, py - rr, 2 * rr, 2 * rr); }
+  if (q < 0.12) { x.fillStyle = `rgba(0,0,0,${1 - q / 0.12})`; x.fillRect(-80, -80, W + 160, H + 160); }
+  x.restore();
+}
+function title8(u) {     // u od E6.T
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const z = 1.0 + 0.05 * eo3(u / 6);
+  camAt(L.e_dust, 1.04 + 0.04 * u / 6, 0.5, 0.5);
+  x.globalCompositeOperation = 'lighter'; embers(u + 5, 0.55, '255,110,60'); x.globalCompositeOperation = 'source-over';
+  camAt(L.e_title, z, 0.5, 0.5);
+  if (u < 0.6) { x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(255,220,200,${0.6 * Math.exp(-u * 7)})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+  const fo = clamp((u - (E6.END - E6.T - 1.6)) / 1.6, 0, 1); if (fo > 0) { x.fillStyle = `rgba(0,0,0,${fo})`; x.fillRect(0, 0, W, H); }
+}
+function scene6(t) { if (t < E6.D) fight6(t); else if (t < E6.K) dark7(t - E6.D); else if (t < E6.T) book8(t - E6.K); else title8(t - E6.T); }
+let DARKSTRIP;
+// přechod: inkoustová kresba v knize „ožije“ v malbu scény 2
+const MC = mk(); let revN;
+function frame(T) {
+  if (T >= END) { X.fillStyle = '#000'; X.fillRect(0, 0, W, H); return; }
+  if (T >= S6) { x = X; scene6(T - S6); post(T, T - S6 >= E6.T); return; }
+  if (T >= S5) { x = X; scene5(T - S5); post(T); return; }
+  if (T >= S4END) { x = X; flight(T - S4END); post(T); return; }
+  if (T >= S4) { x = X; scene4(T - S4); post(T); return; }
+  if (T >= S4 - 1.1) { renderTo(S3C, scene3, T - OFF - S3START); const p = (T - (S4 - 1.1)) / 1.1, k = 1 + 5 * p * p * p, px = W * 0.675, py = H * 0.33;
+    X.fillStyle = '#000'; X.fillRect(0, 0, W, H); X.drawImage(S3C, px - px * k, py - py * k, W * k, H * k); post(T); return; }
+  if (T >= OFF + REV) return frame23(T - OFF);
+  X.globalCompositeOperation = 'source-over'; scene1(T);
+  if (T > OFF) {
+    renderTo(S2C, scene2, T - OFF);
+    const p = (T - OFF) / REV, thr = p * 1.25 - 0.1, id = inkCtx.createImageData(480, 270), d = id.data;
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) { const xx = (j % 480) / 480, yy = Math.floor(j / 480) / 270, rad = Math.hypot(xx - .55, (yy - .45) * .56) * 1.5;
+      const v = inkN[i] / 255 * 0.6 + rad * 0.4; d[i + 3] = clamp((thr - v) * 12 + .5, 0, 1) * 255; }
+    inkCtx.putImageData(id, 0, 0);
+    const mg = MC.getContext('2d'); mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); mg.drawImage(S2C, 0, 0);
+    mg.globalCompositeOperation = 'destination-in'; mg.drawImage(inkMask, 0, 0, W, H); X.drawImage(MC, 0, 0);
+  }
+  post(T);
+}
+function post(t, nobars) {
+  x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.33; x.drawImage(grain[Math.floor(t * 12) % 4], 0, 0, W, H); x.globalAlpha = 1;
+  x.globalCompositeOperation = 'multiply';
+  const gr = x.createRadialGradient(W / 2, H * .45, H * .35, W / 2, H * .5, H * 1.05); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#2a1a14'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+  if (!nobars) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H * 0.045); x.fillRect(0, H * 0.955, W, H * 0.045); }
+}
+function drawFog(f, t, speed, yc, hh, a, c, par, mul = 1) {
+  const fw = W * 1.6, fh = H * hh * (1 + (c.z - 1) * par), off = ((t * speed * W) % fw + fw) % fw, y = H * yc + c.y * H * par - fh / 2;
+  x.globalAlpha = a * V.fogA * mul; for (let k = -1; k < 2; k++) x.drawImage(V.fogC[f], off + k * fw - W * 0.3, y, fw, fh); x.globalAlpha = 1;
+}
+// inkoust: prahování šumu → černá se rozlévá / stahuje měkkými okraji
+function ink(cover, mode) {
+  const id = inkCtx.createImageData(480, 270), d = id.data, thr = cover * 1.25 - 0.12;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    const yy = Math.floor(j / 480) / 270, xx = (j % 480) / 480, rad = Math.hypot(xx - .5, (yy - .5) * .56) * 1.4;
+    const v = inkN[i] / 255 * 0.65 + (1 - rad) * 0.35, k = clamp((thr - v) * 14 + .5, 0, 1);
+    d[i] = 8; d[i + 1] = 5; d[i + 2] = 4; d[i + 3] = k * 255;
+  }
+  inkCtx.putImageData(id, 0, 0); x.imageSmoothingEnabled = true; x.filter = 'blur(2px)'; x.drawImage(inkMask, 0, 0, W, H); x.filter = 'none';
+}
+let cur = 0, playing = false, last = 0, raf = 0, voice = 'Algenib';
+const seek = document.getElementById('seek'), pp = document.getElementById('pp'), bed = document.getElementById('bed'), vo = () => document.getElementById('vo_' + voice);
+const vbed = document.getElementById('vbed'), vvo = document.getElementById('vvo');
+const vol = () => { bed.volume = +vbed.value; for (const v of Object.keys(SUBSV)) document.getElementById('vo_' + v).volume = +vvo.value; };
+vbed.oninput = vol; vvo.oninput = vol;
+function show(t) {
+  frame(Math.min(t, TOTAL)); seek.value = t; tm.textContent = t.toFixed(2) + ' s';
+  const s = document.getElementById('subs').checked && SUBS.find(q => t >= q[0] && t < q[1]);
+  if (s) sub.textContent = s[2]; sub.style.opacity = s ? 1 : 0;
+}
+function audioSeek(t) { for (const a of [bed, vo()]) { try { a.currentTime = Math.min(t, a.duration || t); } catch (e) { } } }
+function audioPlay(p) { for (const a of [bed, vo()]) { if (p) a.play().catch(() => { }); else a.pause(); } }
+function tick(now) {
+  if (playing) {
+    if (!bed.paused && bed.readyState >= 2) { cur = bed.currentTime; const v = vo(); if (Math.abs(v.currentTime - cur) > 0.08) v.currentTime = cur; }
+    else cur += clamp((now - last) / 1000, 0, 0.1);
+    if (cur >= TOTAL - 0.02) { if (document.getElementById('loop').checked) { cur = 0; audioSeek(0); } else { cur = TOTAL; setPlay(false); } }
+  }
+  last = now; show(cur); raf = requestAnimationFrame(tick);
+}
+function setPlay(p) { if (p && cur >= TOTAL - 0.05) cur = 0; playing = p; pp.textContent = p ? '❚❚' : '▶'; audioSeek(cur); audioPlay(p); document.getElementById('start').hidden = true; }
+function play() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick); }
+pp.onclick = () => setPlay(!playing);
+document.getElementById('start').onclick = () => setPlay(true);
+document.getElementById('rw').onclick = () => { cur = 0; setPlay(true); };
+seek.addEventListener('input', () => { cur = +seek.value; if (playing) setPlay(false); else audioSeek(cur); });
+document.getElementById('voice').onchange = e => { vo().pause(); voice = e.target.value; SUBS = SUBSV[voice]; audioSeek(cur); if (playing) vo().play().catch(() => { }); };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'checkbox') return; if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+  else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { e.preventDefault(); cur = clamp(cur + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 0.1), 0, TOTAL); if (playing) setPlay(false); else audioSeek(cur); } });
+function start() { prep();
+  for (const v in IM) for (const k of ['glow', 's3glow', 's1glow', 's4dwarm', 's4dteal', 's5violet', 's5warm']) { const c = document.createElement('canvas'); c.width = 480; c.height = 268; const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.drawImage(IM[v][k], 0, 0, 480, 268); g.drawImage(c, 0, 0); IM[v][k + 'B'] = c; }
+  for (const v in IM) { const c = document.createElement('canvas'); c.width = 960; c.height = Math.round((HS + 2 * OV) / 2); const g = c.getContext('2d'), o = OV / 2;
+    g.drawImage(IM[v].strip, 0, o, 960, HS / 2); g.drawImage(IM[v].strip, 0, 0, 1920, 2, 0, 0, 960, o); g.drawImage(IM[v].strip, 0, 2558, 1920, 2, 0, o + HS / 2, 960, o);
+    g.globalCompositeOperation = 'destination-in'; const lg = g.createLinearGradient(0, 0, 0, c.height); const f = o * 2 / c.height;
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(f, '#000'); lg.addColorStop(1 - f, '#000'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, c.width, c.height); stripF[v] = c; }
+  prepMass(); setV('b');
+  BRV = document.createElement('canvas'); BRV.width = 1600; BRV.height = 900; { const g = BRV.getContext('2d'); g.drawImage(IM.b.branches, 0, 0, 1600, 900); g.globalCompositeOperation = 'destination-in';
+    const gr = g.createRadialGradient(800, 450, 250, 800, 450, 560); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1600, 900); }
+  HALLV = document.createElement('canvas'); HALLV.width = 1280; HALLV.height = 720; { const g = HALLV.getContext('2d'); g.drawImage(IM.b.s4d, 0, 0, 1280, 720); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(IM.b.s4dwarm, 0, 0, 1280, 720); g.globalAlpha = 0.45; g.drawImage(IM.b.s4dwarmB, 0, 0, 1280, 720); g.globalAlpha = 0.4; g.drawImage(IM.b.s4dteal, 0, 0, 1280, 720); g.drawImage(IM.b.s4dtealB, 0, 0, 1280, 720); g.globalAlpha = 1; }
+  DARKSTRIP = document.createElement('canvas'); DARKSTRIP.width = 960; DARKSTRIP.height = 540; { const g = DARKSTRIP.getContext('2d'); g.drawImage(IM.b.s4blight, 0, 0, 960, 540); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0706'; g.fillRect(0, 0, 960, 540); g.globalCompositeOperation = 'source-over'; const c = document.createElement('canvas'); c.width = 960; c.height = 540; const cg = c.getContext('2d'); cg.filter = 'blur(6px)'; cg.drawImage(DARKSTRIP, 0, 0); g.drawImage(c, 0, 0); }
+  vol(); play(); }
+const setV = v => { V = VAR[v]; L = IM[v]; document.querySelectorAll('[data-v]').forEach(b => b.style.borderColor = b.dataset.v === v ? '#c0392b' : ''); };
+window.__setV = setV; window.__frame = t => { frame(t); const s = SUBS.find(q => t >= q[0] && t < q[1]); return s ? s[2] : ''; };
+</script>
+<div id="skip">Chcete přeskočit?<small>stiskněte znovu</small></div>
+<script>
+(() => {
+  const st = document.getElementById('start'), sk = document.getElementById('skip');
+  const sn = document.createElement('button'); sn.id = 'skipnow'; sn.textContent = 'přeskočit intro'; document.getElementById('wrap').appendChild(sn);
+  const lab = () => { const ok = loaded >= KEYS.length; st.textContent = ok ? '▶ Spustit intro' : `Načítám intro… ${Math.round(loaded / KEYS.length * 100)} %`; return ok; };
+  const li = setInterval(() => { if (lab()) clearInterval(li); }, 150); lab();
+  let armed = 0, done = false, started = false;
+  const finish = () => { if (done) return; done = true; try { setPlay(false); } catch (e) { } parent.postMessage('blackmoor-intro-done', '*'); };
+  const press = e => {
+    if (done) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    if (!started) { if (e.target && e.target.id === 'skipnow') return finish(); if (e.type === 'keydown' && e.key === 'Escape') return finish();
+      started = true; sn.remove(); const go = () => { if (loaded >= KEYS.length) setPlay(true); else setTimeout(go, 100); }; go(); return; }
+    const now = performance.now();
+    if (armed && now - armed < 3000) return finish();
+    armed = now; sk.classList.add('on'); setTimeout(() => { if (performance.now() - armed >= 2900) { sk.classList.remove('on'); armed = 0; } }, 3000);
+  };
+  addEventListener('keydown', e => { if (e.repeat) { e.stopImmediatePropagation(); return; } press(e); }, true);
+  addEventListener('pointerdown', press, true);
+  st.addEventListener('click', e => e.stopImmediatePropagation(), true);
+  setInterval(() => { if (started && !done && cur >= TOTAL - 0.05) finish(); }, 100);
+  addEventListener('message', e => { if (e.data === 'blackmoor-intro-skip') finish(); });
+  window.focus();
+})();
+</script>
+</body></html>
