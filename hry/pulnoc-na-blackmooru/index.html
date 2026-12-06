@@ -18060,8 +18060,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v202';
+const GAME_VER = 'v203';
 const CHANGELOG = [
+  ['v203 · 6. 12.', ['Test misí (vlevo dole v menu): zkušební strom kampaně mimo hlavní hru. Mise se odehraje náhodně, vítěz vybírá ze dvou nejbližších neodehraných misí (okruhy Venku a Dole s přechody), po 3 misích přijde volba bosse podle toho, kde se hrálo víc. Vpravo je přehled prošlé cesty.']],
   ['v202 · 5. 12.', ['Úvodní intro: animovaný příběh prokletého rodu z Blackmooru s vypravěčem, hudbou a názvem hry. Spustí se před menu; přeskočíš ho dvojím stiskem libovolné klávesy nebo kliknutím (poprvé se vpravo dole zeptá), případně odkazem „přeskočit intro“ hned na začátku.']],
   ['v201 · 4. 12.', ['Obchod Domu přehledněji: vylepšení Domu jsou v užším panelu rozdělená do tří témat (Příprava, Zocelení, Síla skupin) a každé má obrázek – přisluhovač a elita se srdcem, posila, povýšení na elitu, karta a Hrozba.', 'Karty Domu se vylepšují jako u lovců – obrázek současné karty a dvou verzí, mezi kategoriemi Kletby, Moc domu a Vyvolání a reakce se přepíná. Najetím kartu zvětšíš.']],
   ['v200 · 28. 11.', ['Probuzení andělů: sochu probudíš prohledáním (karta s prohledáním) a anděl procitne přímo na jejím místě. Dům určí jednu zkaženou a jednu prázdnou sochu (prázdná se jen rozpadne), zbylé tři jsou dobré.', 'Dobrý anděl síň v tu chvíli rozsvítí, padlý ji zhasne – ani jedno už neplatí natrvalo. Padlý anděl se probouzí rovnou bdělý a Tma ho neomezuje.', 'Strážný anděl stojí na hexu níž, má štít s armorem a zdraví bez srdíčka; na spojence (anděla) už nikdo nevstoupí.', 'Monstra: skupina se probudí, jakmile kohokoli z ní uvidíte (i přes dveře do další místnosti), a už neusne.', 'Thomas Wren: bonusy za pohyb se počítají jako vzdálenost od pole, kde začal tah (jako nálet havranů).', 'Hroby padlých kostlivců jsou vidět i v ohni; nálezy za zdí jsou méně výrazné; slabší záblesk kritického zásahu.', 'Lovec, který leží, se během pádu nezvedá kvůli Strachu nebo Panice; aktivace lovce přetažením karty už nehlásí „zahrál jsi všechny karty“.', 'Výkon: během zoomu a posunu mapy se zastaví ambientní animace (méně blikání), odstraněno přes 20 nepoužívaných funkcí.']],
@@ -19163,6 +19164,111 @@ window.__UI = { render, findPopup, markShow, markRecv, markPlace, NETS, MARK, sh
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initMenu); else initMenu();
 })();
 
+
+// ===================== TEST MISÍ (v203): strom kampaně mimo hlavní hru =====================
+// Mise se odehraje náhodně, hráč vybírá, kam se jde dál. Vpravo je přehled cesty.
+const MTest = (() => {
+'use strict';
+const D = (typeof CoreData !== 'undefined') ? CoreData : require('./data.js');
+// oblasti a sousedé (okruh Venku, okruh Dole, přechody ↕)
+const ZONE = { blackmoor: 'dum', bludiste: 'venku', hlasy: 'venku', obelisky: 'venku', mlyn: 'venku', ocista: 'dole', oltar: 'dole', svitani: 'dole',
+  hreben: 'venku', hon: 'venku', kanaly: 'dole', ples: 'dole' };
+const ZNAME = { dum: 'Dům', venku: 'Venku', dole: 'Dole' };
+const LINKS = { blackmoor: ['bludiste', 'ocista'], bludiste: ['hlasy', 'mlyn', 'ocista'], hlasy: ['bludiste', 'obelisky', 'svitani'], obelisky: ['hlasy', 'mlyn', 'ocista'],
+  mlyn: ['obelisky', 'bludiste', 'oltar'], ocista: ['oltar', 'svitani', 'bludiste', 'obelisky'], oltar: ['ocista', 'svitani', 'mlyn'], svitani: ['ocista', 'oltar', 'hlasy'] };
+const NORMAL = ['bludiste', 'hlasy', 'obelisky', 'mlyn', 'ocista', 'oltar', 'svitani'];
+const BOSSES = { venku: ['hreben', 'hon'], dole: ['kanaly', 'ples'] };
+const LEN = 9, BOSS_AT = [4, 8];   // úvod, 3 mise, boss, 3 mise, boss
+const G = {}; for (const [a, bs] of Object.entries(LINKS)) for (const b of bs) { (G[a] = G[a] || new Set()).add(b); (G[b] = G[b] || new Set()).add(a); }
+const sc = id => D.SCENARIOS.find(s => s.id === id) || { id, name: id, short: '' };
+function bfs(from) { const d = { [from]: 0 }, via = {}, q = [from]; for (const x of q) for (const y of G[x] || []) if (!(y in d)) { d[y] = d[x] + 1; via[y] = d[x] === 0 ? null : (via[x] || x); q.push(y); } return { d, via }; }
+// dvě nejbližší neodehrané mise; při stejné vzdálenosti jedna ze stejného okruhu a jedna přes přechod
+function options(st) {
+  const { d, via } = bfs(st.cur), un = NORMAL.filter(id => !st.played.includes(id) && id in d);
+  un.sort((a, b) => d[a] - d[b] || NORMAL.indexOf(a) - NORMAL.indexOf(b));
+  let opts = un.slice(0, 2);
+  const near = un.filter(id => d[id] === d[un[0]]);
+  if (near.length > 2) { const same = near.find(id => ZONE[id] === ZONE[st.cur]), cross = near.find(id => ZONE[id] !== ZONE[st.cur]); if (same && cross) opts = [same, cross]; }
+  return opts.map(id => ({ id, rel: d[id] === 1 ? (ZONE[id] === ZONE[st.cur] || ZONE[st.cur] === 'dum' ? 'soused' : 'přechod ↕') : 'o krok dál, přes ' + sc(via[id]).name }));
+}
+function bossOptions(st) {
+  const last = st.hist.filter(h => !h.boss && h.id !== 'blackmoor').slice(-3), cnt = { venku: 0, dole: 0 };
+  last.forEach(h => cnt[ZONE[h.id]]++);
+  const dom = cnt.venku >= cnt.dole ? 'venku' : 'dole', oth = dom === 'venku' ? 'dole' : 'venku';
+  const free = z => BOSSES[z].filter(id => !st.played.includes(id));
+  let o = free(dom); if (o.length > 1 && st.bosses > 0) o = o.slice(0, 1);
+  if (o.length < 2) o = o.concat(free(oth)).slice(0, 2);
+  return { list: o.map(id => ({ id, rel: ZNAME[ZONE[id]] + (ZONE[id] === dom ? ' · tam se hrálo víc' : '') })), cnt };
+}
+const fresh = () => ({ cur: 'blackmoor', played: ['blackmoor'], hist: [], score: { heroes: 0, ol: 0 }, bosses: 0 });
+function play(st, id) { const win = Math.random() < 0.5, boss = !!sc(id).boss; st.hist.push({ id, win, boss }); st.score[win ? 'heroes' : 'ol']++; if (!st.played.includes(id)) st.played.push(id); if (boss) st.bosses++; else st.cur = id; }
+const SIDE = { heroes: 'Lovci', ol: 'Dům' };
+let S = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function css() {
+  if (document.getElementById('mt-css')) return;
+  const s = document.createElement('style'); s.id = 'mt-css';
+  s.textContent = `#mm-mtest{position:absolute;left:18px;bottom:14px;z-index:6;background:#1a110cd0;border:1px solid #5a3a26;color:#c8b48e;font:12px 'Alegreya Sans',sans-serif;padding:4px 10px;border-radius:3px;cursor:pointer}
+#mm-mtest:hover{color:#f0dcb0;border-color:#9a6a3a}
+#mtest{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 40% 30%,#24160f,#0a0605 75%);color:#e6d6b6;font:15px/1.4 'Alegreya Sans',sans-serif;display:flex;gap:28px;padding:34px 40px;box-sizing:border-box}
+#mtest h2{font:28px 'IM Fell English SC',serif;margin:0 0 4px;color:#f0dcb0}
+#mtest .mt-main{flex:1;display:flex;flex-direction:column;gap:18px;min-width:0}
+#mtest .mt-side{width:340px;flex:none;background:#140c08cc;border:1px solid #4a3020;padding:16px 18px;overflow:auto}
+#mtest .mt-side h3{font:19px 'IM Fell English SC',serif;margin:0 0 10px;color:#d9c08e}
+#mtest .mt-res{background:#1c120ccc;border:1px solid #4a3020;padding:12px 16px}
+#mtest .mt-res b.w{color:#9fd18a} #mtest .mt-res b.l{color:#e0705a}
+#mtest .mt-opts{display:flex;gap:18px;flex-wrap:wrap}
+#mtest .mt-opt{flex:1 1 300px;max-width:460px;text-align:left;background:linear-gradient(#2a1b12,#1a100b);border:1px solid #6a4428;color:#e6d6b6;padding:16px 18px;cursor:pointer;border-radius:3px;font:inherit}
+#mtest .mt-opt:hover{border-color:#c8924e;box-shadow:0 0 18px #c8924e44}
+#mtest .mt-opt .t{font:22px 'IM Fell English SC',serif;color:#f0dcb0;display:block;margin:4px 0}
+#mtest .mt-opt .bl{color:#b8a684;font-size:14px;display:block;margin-top:6px}
+#mtest .zb{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:2px;margin-right:6px}
+#mtest .z-venku{background:#203a3a;color:#9fdcd0} #mtest .z-dole{background:#3a2040;color:#d6a8e8} #mtest .z-dum{background:#40281a;color:#e8c08e}
+#mtest .rel{font-size:12px;color:#c8a46e}
+#mtest .boss{color:#e07a5a;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+#mtest ol{margin:0;padding-left:22px} #mtest li{margin:0 0 8px}
+#mtest li small{display:block;color:#a8967a}
+#mtest .mt-top{display:flex;gap:18px;align-items:baseline;color:#b8a684}
+#mtest .mt-btns{display:flex;gap:10px;margin-top:auto}
+#mtest .mt-btns button{background:#2a1b12;border:1px solid #6a4428;color:#e6d6b6;padding:7px 14px;cursor:pointer;font:inherit}
+#mtest .pick{font-size:16px;color:#e8c98e}`;
+  document.head.appendChild(s);
+}
+const zb = id => `<span class="zb z-${ZONE[id]}">${ZNAME[ZONE[id]]}</span>`;
+function render() {
+  const box = document.getElementById('mtest'); if (!box) return;
+  const n = S.hist.length, last = S.hist[n - 1], over = n >= LEN;
+  let main = `<h2>Test misí · strom kampaně</h2><div class="mt-top"><span>Hra ${Math.min(n + 1, LEN)}/${LEN}</span><span>Skóre: Lovci ${S.score.heroes} : ${S.score.ol} Dům</span></div>`;
+  if (last) main += `<div class="mt-res">${last.boss ? '<span class="boss">Boss</span>' : ''}Odehráno: <b>${esc(sc(last.id).name)}</b> — ${last.win ? '<b class="w">vyhráli Lovci</b>' : '<b class="l">vyhrál Dům</b>'} <i>(náhodně)</i></div>`;
+  if (over) main += `<div class="mt-res">Kampaň je u konce (${LEN} her). Lovci ${S.score.heroes} : ${S.score.ol} Dům.</div>`;
+  else if (BOSS_AT.includes(n)) {
+    const picker = S.score.heroes <= S.score.ol ? 'heroes' : 'ol', bo = bossOptions(S);
+    main += `<div class="pick">Boss fight · vybírá <b>${SIDE[picker]}</b> (prohrávají${S.score.heroes === S.score.ol ? ', remíza → lovci' : ''}) · poslední 3 mise: venku ${bo.cnt.venku}, dole ${bo.cnt.dole}</div>`;
+    main += `<div class="mt-opts">${bo.list.map(o => `<button class="mt-opt" data-id="${o.id}"><span class="boss">Boss</span>${zb(o.id)}<span class="rel">${esc(o.rel)}</span><span class="t">${esc(sc(o.id).name)}</span>${esc(sc(o.id).short || '')}<span class="bl">${esc(sc(o.id).bossName || '')}</span></button>`).join('')}</div>`;
+  } else {
+    const picker = last ? (last.win ? 'heroes' : 'ol') : 'heroes';
+    main += `<div class="pick">Kam dál? Vybírá <b>${SIDE[picker]}</b> (vítěz). Jste: ${zb(S.cur)} ${esc(sc(S.cur).name)}</div>`;
+    main += `<div class="mt-opts">${options(S).map(o => `<button class="mt-opt" data-id="${o.id}">${zb(o.id)}<span class="rel">${esc(o.rel)}</span><span class="t">${esc(sc(o.id).name)}</span>${esc(sc(o.id).short || '')}<span class="bl">${esc(sc(o.id).blurb || '')}</span></button>`).join('')}</div>`;
+  }
+  main += `<div class="mt-btns"><button data-a="new">Nová kampaň</button><button data-a="close">Zavřít</button></div>`;
+  const side = `<h3>Prošli jste</h3><ol>${S.hist.map(h => `<li>${h.boss ? '<span class="boss">Boss</span>' : ''}${zb(h.id)}${esc(sc(h.id).name)}<small>${h.win ? 'vyhráli Lovci' : 'vyhrál Dům'}</small></li>`).join('')}</ol>`
+    + (over ? '' : `<p style="color:#8a7a62;font-size:13px;margin-top:14px">Zbývá neodehráno: ${NORMAL.filter(id => !S.played.includes(id)).map(id => esc(sc(id).name)).join(', ') || '—'}</p>`);
+  box.innerHTML = `<div class="mt-main">${main}</div><div class="mt-side">${side}</div>`;
+  box.querySelectorAll('.mt-opt').forEach(b => b.addEventListener('click', () => { play(S, b.dataset.id); render(); }));
+  box.querySelector('[data-a=new]').onclick = () => { start(); };
+  box.querySelector('[data-a=close]').onclick = () => box.remove();
+}
+function start() { S = fresh(); play(S, 'blackmoor'); render(); }
+function open() { css(); let box = document.getElementById('mtest'); if (!box) { box = document.createElement('div'); box.id = 'mtest'; document.body.appendChild(box); } start(); }
+function mount() {
+  if (typeof document === 'undefined') return; css();
+  const mm = document.getElementById('mainmenu'); if (!mm || document.getElementById('mm-mtest')) return;
+  const b = document.createElement('button'); b.id = 'mm-mtest'; b.type = 'button'; b.textContent = 'test mise'; b.addEventListener('click', open); mm.appendChild(b);
+}
+if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount(); }
+return { options, bossOptions, fresh, play, LINKS, ZONE, open };
+})();
+if (typeof module !== 'undefined') module.exports = MTest;
 </script>
 <script>
 // intro (v202): přehraje se přes celou obrazovku nad menu; 2× libovolná klávesa/klik = přeskočit; ?nointro vypne
