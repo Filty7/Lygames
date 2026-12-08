@@ -2219,6 +2219,14 @@ body.bui #modal .bend-d.h h2 { color: #123a66; } body.bui #modal .bend-d.o h2 { 
 .bsc-grid { display: grid; grid-template-columns: repeat(4, 300px); gap: 10px; justify-content: center; }
 .bsc { position: relative; display: flex; gap: 10px; align-items: flex-start; text-align: left; min-height: 104px; background: none; border: 10px solid transparent; border-image: var(--bu-btn) 18 fill / 10px / 0 stretch; padding: 4px 8px; color: #e8d8bc; cursor: default; filter: drop-shadow(0 4px 8px #000e); transition: transform .15s, filter .15s; font: inherit; }
 .bsc .mis-n { font: 800 24px/1 var(--f-num); color: var(--candle-2); width: 22px; flex: none; padding-top: 2px; }
+/* v205: znaky míst a oblast/vztah ve stromu misí */
+.cemb { flex: none; width: 64px; height: 64px; border-radius: 50%; background-size: cover; filter: drop-shadow(0 3px 6px #000c); }
+.cemb.big { width: 76px; height: 76px; margin-top: 2px; }
+.sc-card:has(.cemb) { grid-template-columns: 80px minmax(0, 1fr); }
+.bsc.played .cemb, .sc-card.played .cemb { filter: grayscale(.7) brightness(.7); }
+.mt-zrel { display: block; margin: 3px 0 2px; font-size: 12px; color: #c8a46e; }
+.mt-zrel .zb { display: inline-block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 0 6px; border-radius: 2px; margin-right: 6px; }
+.mt-zrel .z-venku { background: #203a3a; color: #9fdcd0; } .mt-zrel .z-dole { background: #3a2040; color: #d6a8e8; } .mt-zrel .z-dum { background: #40281a; color: #e8c08e; }
 .bsc-tx b { display: block; font: 400 21px/1.1 var(--f-disp); color: #f0e0c0; }
 .bsc-tx small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 12.5px/1.3 var(--f-body); color: #b8a488; margin-top: 3px; }
 .bsc .mis-cats { display: flex; gap: 4px; margin-top: 5px; } .bsc .grp-cat { margin: 0; }
@@ -9583,7 +9591,38 @@ function botOlCards(st) {
   }
 }
 // výběr dalšího scénáře: vítěz poslední mise (strana st.picker) vybírá z neodehraných
-const available = st => remaining(st).filter(sc => !!sc.boss === isBossSlot(st)).map(sc => sc.id);
+// v205: strom misí – dva okruhy (Venku, Dole) spojené přechody; vítěz vybírá ze dvou nejbližších neodehraných misí,
+//       boss fight podle toho, kde se odehrály poslední 3 mise. Žádná mise ani boss se v kampani neopakuje.
+const TREE = {
+  zone: { blackmoor: 'dum', bludiste: 'venku', hlasy: 'venku', obelisky: 'venku', mlyn: 'venku', ocista: 'dole', oltar: 'dole', svitani: 'dole', hreben: 'venku', hon: 'venku', kanaly: 'dole', ples: 'dole' },
+  links: { blackmoor: ['bludiste', 'ocista'], bludiste: ['hlasy', 'mlyn', 'ocista'], hlasy: ['bludiste', 'obelisky', 'svitani'], obelisky: ['hlasy', 'mlyn', 'ocista'],
+    mlyn: ['obelisky', 'bludiste', 'oltar'], ocista: ['oltar', 'svitani', 'bludiste', 'obelisky'], oltar: ['ocista', 'svitani', 'mlyn'], svitani: ['ocista', 'oltar', 'hlasy'] },
+  zname: { dum: 'Dům', venku: 'Venku', dole: 'Dole' },
+};
+const TG = {}; for (const [a, bs] of Object.entries(TREE.links)) for (const b of bs) { (TG[a] = TG[a] || new Set()).add(b); (TG[b] = TG[b] || new Set()).add(a); }
+const normIds = () => D.SCENARIOS.filter(sc => !sc.boss && sc.id !== FIRST).map(sc => sc.id);
+const treeCur = st => { const pl = (st.played || []).filter(id => { const sc = scenById(id); return sc && !sc.boss; }); return pl.length ? pl[pl.length - 1] : FIRST; };
+function treeNormal(st) {
+  const cur = treeCur(st), d = { [cur]: 0 }, via = {}, q = [cur];
+  for (const x of q) for (const y of TG[x] || []) if (!(y in d)) { d[y] = d[x] + 1; via[y] = d[x] === 0 ? null : (via[x] || x); q.push(y); }
+  const all = normIds(), un = all.filter(id => !(st.played || []).includes(id)), dist = id => id in d ? d[id] : 99;
+  un.sort((a, b) => dist(a) - dist(b) || all.indexOf(a) - all.indexOf(b));
+  let o = un.slice(0, 2); const near = un.filter(id => dist(id) === dist(un[0]));
+  if (near.length > 2) { const zc = TREE.zone[cur], same = near.find(id => TREE.zone[id] === zc), cross = near.find(id => TREE.zone[id] !== zc); if (same && cross) o = [same, cross]; }
+  return o.map(id => ({ id, rel: dist(id) === 1 ? (TREE.zone[id] === TREE.zone[cur] || TREE.zone[cur] === 'dum' ? 'soused' : 'přechod ↕') : dist(id) < 99 ? 'o krok dál, přes ' + (scenById(via[id]) || {}).name : 'jinde' }));
+}
+function treeBoss(st) {
+  const last = (st.played || []).filter(id => { const sc = scenById(id); return sc && !sc.boss && id !== FIRST; }).slice(-3), cnt = { venku: 0, dole: 0 };
+  last.forEach(id => { if (cnt[TREE.zone[id]] != null) cnt[TREE.zone[id]]++; });
+  const dom = cnt.venku >= cnt.dole ? 'venku' : 'dole', oth = dom === 'venku' ? 'dole' : 'venku';
+  const bosses = D.SCENARIOS.filter(sc => sc.boss && !(st.played || []).includes(sc.id)).map(sc => sc.id), free = z => bosses.filter(id => TREE.zone[id] === z);
+  const bossesDone = (st.played || []).filter(id => (scenById(id) || {}).boss).length;
+  let o = free(dom); if (o.length > 1 && bossesDone > 0) o = o.slice(0, 1);
+  if (o.length < 2) o = o.concat(free(oth)); if (o.length < 2) o = o.concat(bosses.filter(id => !o.includes(id)));
+  return o.slice(0, 2).map(id => ({ id, rel: (TREE.zname[TREE.zone[id]] || '') + (TREE.zone[id] === dom ? ' · tam se hrálo víc' : ''), cnt }));
+}
+const choices = st => isBossSlot(st) ? treeBoss(st) : treeNormal(st);
+const available = st => choices(st).map(o => o.id);
 function pick(st, id, by) {
   if (finished(st)) return 'Kampaň už skončila.';
   if (st.next) return 'Další scénář už je vybraný.';
@@ -9681,7 +9720,7 @@ function botUpgrade(st, side) {
   }
 }
 
-return { COMP_MAX, compLevel, VER, FIRST, LEN, BOSS_SLOTS, isBossSlot, scenById, remaining, available, pick, botPick, playedN, winner, scoreOf, migrate, COMP, GRP_UPS, upgradableGroups, groupsFor, grpCan, grpCost, gupOf, grpMap, buyGroupUp, botGold, KEY, setKey, BAG, moveItem, sellFrom, HSLOTS, SLOT_NAME, fresh, load, save, clear, gameOpts, applyResult, rollShop, reroll, buy, price, equipFromChest, toChest, sell, nextVariants, upCost, upgradeHero, upgradeOl, nextScenario, finished, botShop, botUpgrade, equipList, startEquip, placeItem };
+return { COMP_MAX, compLevel, VER, FIRST, LEN, BOSS_SLOTS, isBossSlot, scenById, remaining, available, choices, TREE, pick, botPick, playedN, winner, scoreOf, migrate, COMP, GRP_UPS, upgradableGroups, groupsFor, grpCan, grpCost, gupOf, grpMap, buyGroupUp, botGold, KEY, setKey, BAG, moveItem, sellFrom, HSLOTS, SLOT_NAME, fresh, load, save, clear, gameOpts, applyResult, rollShop, reroll, buy, price, equipFromChest, toChest, sell, nextVariants, upCost, upgradeHero, upgradeOl, nextScenario, finished, botShop, botUpgrade, equipList, startEquip, placeItem };
 })();
 if (typeof module !== 'undefined') module.exports = Camp;
 
@@ -18060,8 +18099,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v204';
+const GAME_VER = 'v205';
 const CHANGELOG = [
+  ['v205 · 8. 12.', ['Kampaň: nový výběr misí podle mapy panství. Mise leží ve dvou okruzích (Venku a Dole) propojených přechody. Vítěz vybírá ze dvou nejbližších neodehraných misí, ideálně jedna zůstává ve stejném okruhu a druhá vede přes přechod. Žádná mise se v kampani neopakuje.', 'Boss fight se nabízí podle toho, kde se odehrály poslední 3 mise: venku Banshee nebo Vlkodlak, dole Troll nebo Hrabě. Vybírá dál strana, která prohrává.', 'Scénáře v kampani mají znaky míst a ukazují oblast a vztah k místu, kde zrovna jste.']],
   ['v204 · 8. 12.', ['Test misí: každá mise a boss má vlastní znak místa (klíč od panství, bludiště, keltský kříž, obelisk, hořící mlýn, anděl, kalich s krví, svíce, hřeben Banshee, vlkodlak, mříž kanálů, maska Hraběte). Znaky jsou i v přehledu prošlé cesty.']],
   ['v203 · 6. 12.', ['Test misí (vlevo dole v menu): zkušební strom kampaně mimo hlavní hru. Mise se odehraje náhodně, vítěz vybírá ze dvou nejbližších neodehraných misí (okruhy Venku a Dole s přechody), po 3 misích přijde volba bosse podle toho, kde se hrálo víc. Vpravo je přehled prošlé cesty.']],
   ['v202 · 5. 12.', ['Úvodní intro: animovaný příběh prokletého rodu z Blackmooru s vypravěčem, hudbou a názvem hry. Spustí se před menu; přeskočíš ho dvojím stiskem libovolné klávesy nebo kliknutím (poprvé se vpravo dole zeptá), případně odkazem „přeskočit intro“ hned na začátku.']],
@@ -18410,15 +18450,15 @@ function scenTableHTML(st, canPick) {
   if (buiOn()) { // v80: stejné dlaždice jako výběr mise v menu
     return `<div class="bsc-grid">${campScenList(st).map(sc => { const hi = hist.findIndex(x => x.id === sc.id), h = hist[hi], played = hi >= 0, next = st.next === sc.id, can = canPick && !played && !next;
       const tag = played ? `<span class="bsc-st ${h.win ? 'h' : 'o'}">${resTxt(h.win)}</span>` : next ? '<span class="bsc-st cur">vybráno</span>' : '';
-      return `<button class="bsc${played ? ' played' : ''}${next ? ' next' : ''}${can ? ' can' : ''}" data-sid="${sc.id}" ${can ? `data-pickscen="${sc.id}"` : 'aria-disabled="true"'}><span class="mis-n">${scN(sc)}</span><span class="bsc-tx"><b>${esc(sc.name)}</b><small>${esc(sc.goalShort || sc.short || '')}</small><span class="mis-cats">${(sc.cats || []).filter(c => c !== 'boss').map(c => `<span class="grp-cat">${esc(C.CATS[c])}</span>`).join('')}</span></span>${tag}</button>`; }).join('')}</div>`;
+      return `<button class="bsc${played ? ' played' : ''}${next ? ' next' : ''}${can ? ' can' : ''}" data-sid="${sc.id}" ${can ? `data-pickscen="${sc.id}"` : 'aria-disabled="true"'}>${campEmb(sc.id)}<span class="bsc-tx"><b>${esc(sc.name)}</b>${played ? '' : campRel(st, sc.id)}<small>${esc(sc.goalShort || sc.short || '')}</small><span class="mis-cats">${(sc.cats || []).filter(c => c !== 'boss').map(c => `<span class="grp-cat">${esc(C.CATS[c])}</span>`).join('')}</span></span>${tag}</button>`; }).join('')}</div>`;
   }
   const card = sc => {
     const hi = hist.findIndex(x => x.id === sc.id), h = hist[hi], played = hi >= 0, next = st.next === sc.id;
     const mons = (sc.cats || []).filter(c => c !== 'boss').map(c => `<span class="sc-bio"><b>${esc(C.CATS[c])}</b>${catGroups(c).map(t => `<i>${esc(C.MDEF[t].name)}</i>`).join('')}</span>`).join('');
     const st8 = played ? `<span class="sc-res ${h.win ? 'win' : 'lose'}">${hi + 1}. · ${resTxt(h.win)}</span>` : next ? '<span class="sc-res cur">vybráno</span>' : canPick ? `<button class="btn primary sm" data-pickscen="${sc.id}">Vybrat</button>` : '<span class="sc-res">k dispozici</span>';
-    return `<article class="sc-card${played ? ' played' : ''}${next ? ' next' : ''}" role="listitem"><span class="sc-n">${scN(sc)}</span>
+    return `<article class="sc-card${played ? ' played' : ''}${next ? ' next' : ''}" role="listitem">${campEmb(sc.id, 'big') || `<span class="sc-n">${scN(sc)}</span>`}
       <div class="sc-main"><div class="sc-hd"><h3>${esc(sc.name)}</h3><span class="sc-map">${A.icon('door')}${esc(mapInfo(sc))}</span><span class="sc-st">${st8}</span></div>
-      <p class="sc-hook">${esc(firstSentence(sc.blurb || sc.short))}</p>
+      ${played ? '' : campRel(st, sc.id)}<p class="sc-hook">${esc(firstSentence(sc.blurb || sc.short))}</p>
       <p class="sc-goal"><span>Cíl:</span> <b>${esc(sc.goalShort || sc.short || '')}</b></p>
       <div class="sc-mon">${mons}</div></div></article>`;
   };
@@ -18440,7 +18480,10 @@ function campDetHover(box, eb0) {
   });
 }
 // v82: v bossím slotu kampaně se nabízejí jen boss fighty, jinak jen běžné scénáře (odehrané zůstávají vidět)
-function campScenList(st) { const boss = Camp.isBossSlot(st) && !st.next; const hist = st.history || []; return C.SCENARIOS.filter(sc => hist.some(x => x.id === sc.id) || st.next === sc.id || (!!sc.boss === boss)); }
+// v205: strom misí – nabízí se jen dvojice z Camp.choices (sousední neodehrané mise, u bosse podle oblasti); odehrané zůstávají vidět v pořadí
+function campScenList(st) { const hist = st.history || [], av = st.next ? [] : Camp.available(st); return hist.map(x => C.SCENARIOS.find(sc => sc.id === x.id)).filter(Boolean).concat(C.SCENARIOS.filter(sc => !hist.some(x => x.id === sc.id) && (st.next === sc.id || av.includes(sc.id)))); }
+const campRel = (st, id) => { const o = st.next ? null : Camp.choices(st).find(c => c.id === id); const z = Camp.TREE.zone[id]; return `<span class="mt-zrel"><span class="zb z-${z}">${esc(Camp.TREE.zname[z] || '')}</span>${o ? esc(o.rel) : ''}</span>`; };
+const campEmb = (id, cls) => (typeof MT_EMB !== 'undefined' && MT_EMB[id]) ? `<span class="cemb ${cls || ''}" style="background-image:url(${MT_EMB[id]})"></span>` : '';
 const scN = sc => sc.boss ? '☠' : sc.n;
 // kdo za vítěznou stranu vybírá: 'bot', 'me' (hra pro jednoho) nebo id hráče (online; u lovců hostitel, je-li mezi lovci, jinak první hráč-lovec)
 function campPickerId(side) {
@@ -19176,11 +19219,10 @@ const MTest = (() => {
 'use strict';
 const D = (typeof CoreData !== 'undefined') ? CoreData : require('./data.js');
 // oblasti a sousedé (okruh Venku, okruh Dole, přechody ↕)
-const ZONE = { blackmoor: 'dum', bludiste: 'venku', hlasy: 'venku', obelisky: 'venku', mlyn: 'venku', ocista: 'dole', oltar: 'dole', svitani: 'dole',
-  hreben: 'venku', hon: 'venku', kanaly: 'dole', ples: 'dole' };
+const TR = (typeof Camp !== 'undefined' && Camp.TREE) ? Camp.TREE : null;
+const ZONE = TR ? TR.zone : {};
 const ZNAME = { dum: 'Dům', venku: 'Venku', dole: 'Dole' };
-const LINKS = { blackmoor: ['bludiste', 'ocista'], bludiste: ['hlasy', 'mlyn', 'ocista'], hlasy: ['bludiste', 'obelisky', 'svitani'], obelisky: ['hlasy', 'mlyn', 'ocista'],
-  mlyn: ['obelisky', 'bludiste', 'oltar'], ocista: ['oltar', 'svitani', 'bludiste', 'obelisky'], oltar: ['ocista', 'svitani', 'mlyn'], svitani: ['ocista', 'oltar', 'hlasy'] };
+const LINKS = TR ? TR.links : {};
 const NORMAL = ['bludiste', 'hlasy', 'obelisky', 'mlyn', 'ocista', 'oltar', 'svitani'];
 const BOSSES = { venku: ['hreben', 'hon'], dole: ['kanaly', 'ples'] };
 const LEN = 9, BOSS_AT = [4, 8];   // úvod, 3 mise, boss, 3 mise, boss
