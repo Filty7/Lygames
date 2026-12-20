@@ -1,0 +1,25 @@
+# Bezplatný Supabase projekt "thats-life" se po 7 dnech bez provozu uspí.
+# Tenhle úkol ho každé 3 dny "šťouchne" jedním malým dotazem, aby zůstal vzhůru
+# (běží na něm online hry, žebříčky a statistiky webu).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS -X POST \
+            -H "apikey: ${ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "https://ttgjzbpglgerxvbmaqdt.supabase.co/rest/v1/rpc/lyg_ping"
+          echo
+        env:
+          # Veřejný (publishable) klíč – stejný je i ve stats.js na webu, není tajný.
+          ANON_KEY: sb_publishable_MDCkjnVd2_hNMKLfJZq4JQ_pSoVWmiv
