@@ -3315,59 +3315,70 @@ MAPS.tanecnice = {
   heroStart: [[16, 10], [17, 10], [16, 11]], startRoom: 'V', setupBanned: ['V'],
 };
 // Hřeben Banshee – mlžný les a bažiny (celá mapa je venku; mlhu kreslí UI)
-MAPS.mlha = {
-  // v98: černé jezero uprostřed s ostrůvkem (hrob na ostrově, vede k němu jediná lávka), kolem nepravidelné části lesa různých velikostí
-  id: 'mlha', name: 'Mlžný les', cols: 20, rows: 15, theme: 'yard', revealAll: true, wakeRound: 1,
+// v208: větší mapa 26×21, start dole uprostřed, Černé jezero jako rozbočovač, čtyři hroby v rohových místnostech – každý 19 kroků od startu
+MAPS.mlha = (() => {
+const W = (name, hexes, kind = 'block') => hexes.map(h => ({ hex: h, kind, name, icon: 'water' }));
+const T = (name, icon, hexes, kind = 'block') => hexes.map(h => ({ hex: h, kind, name, icon }));
+return {
+  id: 'mlha', name: 'Mlžný les', cols: 26, rows: 21, theme: 'yard', revealAll: true, wakeRound: 1,
   rooms: [
-    { id: 'A', name: 'Okraj lesa', k0: 0, k1: 5, y0: 0, y1: 6, floor: 'grass', wall: 'fence', outdoor: true },
-    { id: 'B', name: 'Bažina', k0: 5, k1: 13, y0: 0, y1: 3, floor: 'dirt', wall: 'fence', outdoor: true },
-    { id: 'C', name: 'Staré pohřebiště', k0: 13, k1: 18, y0: 0, y1: 6, floor: 'grass', wall: 'fence', outdoor: true },
-    { id: 'E', name: 'Černé jezero', k0: 5, k1: 13, y0: 3, y1: 10, floor: 'dirt', wall: 'fence', outdoor: true },
-    { id: 'D', name: 'Kamenný kruh', k0: 0, k1: 5, y0: 6, y1: 14, floor: 'grass', wall: 'fence', outdoor: true },
-    { id: 'F', name: 'Kapradí', k0: 13, k1: 18, y0: 6, y1: 10, floor: 'grass', wall: 'fence', outdoor: true },
-    { id: 'I', name: 'Rašeliniště', k0: 5, k1: 11, y0: 10, y1: 14, floor: 'dirt', wall: 'fence', outdoor: true },
-    { id: 'J', name: 'Lesní kaple', k0: 11, k1: 18, y0: 10, y1: 14, floor: 'flag', wall: 'fence', outdoor: true },
+    { id: 'C', name: 'Staré pohřebiště', k0: 0, k1: 7, y0: 0, y1: 6, floor: 'grass', wall: 'fence', outdoor: true },
+    { id: 'A', name: 'Okraj lesa', k0: 0, k1: 7, y0: 6, y1: 12, floor: 'grass', wall: 'fence', outdoor: true },
+    { id: 'D', name: 'Kamenný kruh', k0: 0, k1: 7, y0: 12, y1: 18, floor: 'grass', wall: 'fence', outdoor: true },
+    { id: 'B', name: 'Bažina', k0: 7, k1: 18, y0: 0, y1: 4, floor: 'dirt', wall: 'fence', outdoor: true },
+    { id: 'E', name: 'Černé jezero', k0: 7, k1: 18, y0: 4, y1: 14, floor: 'dirt', wall: 'fence', outdoor: true },
+    { id: 'H', name: 'Rozcestí', k0: 7, k1: 18, y0: 14, y1: 20, floor: 'grass', wall: 'fence', outdoor: true },
+    { id: 'I', name: 'Rašeliniště', k0: 18, k1: 25, y0: 0, y1: 7, floor: 'dirt', wall: 'fence', outdoor: true },
+    { id: 'F', name: 'Kapradí', k0: 18, k1: 25, y0: 7, y1: 12, floor: 'grass', wall: 'fence', outdoor: true },
+    { id: 'J', name: 'Lesní kaple', k0: 18, k1: 25, y0: 12, y1: 17, floor: 'flag', wall: 'fence', outdoor: true },
   ],
   doors: [
-    { id: 'g1', hex: [5, 1], rooms: ['A', 'B'], name: 'Průchod', gate: true }, { id: 'g2', hex: [2, 6], rooms: ['A', 'D'], name: 'Průchod', gate: true },
-    { id: 'g3', hex: [13, 1], rooms: ['B', 'C'], name: 'Průchod', gate: true }, { id: 'g4', hex: [7, 3], rooms: ['B', 'E'], name: 'Průchod', gate: true },
-    { id: 'g5', hex: [13, 5], rooms: ['C', 'E'], name: 'Průchod', gate: true }, { id: 'g6', hex: [15, 6], rooms: ['C', 'F'], name: 'Průchod', gate: true },
-    { id: 'g7', hex: [13, 7], rooms: ['E', 'F'], name: 'Průchod', gate: true }, { id: 'g8', hex: [5, 7], rooms: ['D', 'E'], name: 'Průchod', gate: true },
-    { id: 'g9', hex: [5, 13], rooms: ['D', 'I'], name: 'Průchod', gate: true }, { id: 'g10', hex: [8, 10], rooms: ['E', 'I'], name: 'Průchod', gate: true },
-    { id: 'g11', hex: [16, 10], rooms: ['F', 'J'], name: 'Průchod', gate: true }, { id: 'g12', hex: [11, 11], rooms: ['I', 'J'], name: 'Průchod', gate: true },
+    { id: 'g1', hex: [10, 14], rooms: ['H', 'E'], name: 'Průchod', gate: true },
+    { id: 'g11', hex: [15, 14], rooms: ['H', 'E'], name: 'Průchod', gate: true },
+    { id: 'g2', hex: [7, 9], rooms: ['A', 'E'], name: 'Průchod', gate: true },
+    { id: 'g3', hex: [18, 9], rooms: ['E', 'F'], name: 'Průchod', gate: true },
+    { id: 'g4', hex: [3, 6], rooms: ['C', 'A'], name: 'Průchod', gate: true },
+    { id: 'g5', hex: [3, 12], rooms: ['A', 'D'], name: 'Průchod', gate: true },
+    { id: 'g6', hex: [21, 7], rooms: ['I', 'F'], name: 'Průchod', gate: true },
+    { id: 'g7', hex: [21, 12], rooms: ['F', 'J'], name: 'Průchod', gate: true },
+    { id: 'g8', hex: [7, 3], rooms: ['C', 'B'], name: 'Průchod', gate: true },
+    { id: 'g9', hex: [18, 3], rooms: ['B', 'I'], name: 'Průchod', gate: true },
+    { id: 'g10', hex: [12, 4], rooms: ['B', 'E'], name: 'Průchod', gate: true },
   ],
-  comb: { graves: [[9, 6], [16, 2], [2, 11], [16, 12]], start: [6, 8], escort: [7, 8], wisps: [[3, 8], [15, 8], [9, 13]], herb: [3, 3], walk: [[11, 6], [12, 6]] },
+  comb: { graves: [[1, 2], [1, 16], [24, 2], [24, 15]], start: [12, 9], wisps: [[9, 5], [3, 14], [22, 10]], herb: [15, 17], walk: [[12, 10]] },
   exit: null, spots: [],
   furn: [
-    // hroby (jeden je pravý)
-    { hex: [9, 6], kind: 'low', name: 'Zapomenutý hrob', icon: 'gravecross' }, { hex: [16, 2], kind: 'low', name: 'Zapomenutý hrob', icon: 'gravecross' },
-    { hex: [2, 11], kind: 'low', name: 'Zapomenutý hrob', icon: 'gravecross' }, { hex: [16, 12], kind: 'low', name: 'Zapomenutý hrob', icon: 'gravecross' },
-    // Černé jezero: hluboká voda kolem ostrůvku, jediná lávka od východu
-    ...[[8, 5], [9, 5], [10, 5], [11, 5], [7, 6], [8, 6], [8, 7], [9, 7], [10, 7], [11, 7], [9, 4], [10, 8], [7, 7]].map(h => ({ hex: h, kind: 'block', name: 'Hluboká voda', icon: 'water' })),
-    { hex: [6, 4], kind: 'block', name: 'Suchý strom', icon: 'deadtree' }, { hex: [12, 9], kind: 'block', name: 'Suchý strom', icon: 'deadtree' }, { hex: [6, 9], kind: 'rough', name: 'Rákosí', icon: 'water' }, { hex: [11, 4], kind: 'rough', name: 'Rákosí', icon: 'water' },
-    // okraj lesa
-    { hex: [1, 1], kind: 'block', name: 'Smrk', icon: 'tree' }, { hex: [4, 1], kind: 'block', name: 'Smrk', icon: 'tree' }, { hex: [1, 5], kind: 'block', name: 'Buk', icon: 'tree' }, { hex: [3, 4], kind: 'rough', name: 'Kapradí', icon: 'bush' },
-    // bažina: bahno a rákosí v úzkém pruhu
-    { hex: [7, 1], kind: 'rough', name: 'Bahno', icon: 'water' }, { hex: [8, 2], kind: 'rough', name: 'Bahno', icon: 'water' }, { hex: [9, 1], kind: 'rough', name: 'Bahno', icon: 'water' }, { hex: [11, 1], kind: 'block', name: 'Suchý strom', icon: 'deadtree' }, { hex: [12, 2], kind: 'rough', name: 'Bahno', icon: 'water' },
+    ...T('Zapomenutý hrob', 'gravecross', [[1, 2], [1, 16], [24, 2], [24, 15]], 'low'),
+    // Černé jezero: hluboká voda, ostrov s Banshee, jediná lávka od jihu
+    ...W('Hluboká voda', [[11, 7], [12, 7], [13, 7], [14, 7], [10, 8], [11, 8], [14, 8], [15, 8], [10, 9], [11, 9], [14, 9], [15, 9],
+      [10, 10], [11, 10], [13, 10], [14, 10], [15, 10], [11, 11], [13, 11], [14, 11]]),
+    ...W('Rákosí', [[10, 7], [15, 7], [12, 11]], 'rough'),
+    ...T('Suchý strom', 'deadtree', [[8, 6], [17, 12]]),
     // pohřebiště
-    { hex: [14, 1], kind: 'low', name: 'Náhrobek', icon: 'gravestone' }, { hex: [17, 1], kind: 'low', name: 'Náhrobek', icon: 'gravestone' }, { hex: [14, 3], kind: 'low', name: 'Náhrobek', icon: 'gravestone' }, { hex: [17, 4], kind: 'block', name: 'Smrk', icon: 'tree' }, { hex: [15, 4], kind: 'low', name: 'Náhrobek', icon: 'gravestone' },
-    // kamenný kruh kolem hrobu
-    { hex: [1, 9], kind: 'block', name: 'Menhir', icon: 'stump' }, { hex: [3, 9], kind: 'block', name: 'Menhir', icon: 'stump' }, { hex: [1, 13], kind: 'block', name: 'Menhir', icon: 'stump' }, { hex: [3, 13], kind: 'block', name: 'Menhir', icon: 'stump' }, { hex: [4, 11], kind: 'block', name: 'Menhir', icon: 'stump' },
-    { hex: [1, 7], kind: 'block', name: 'Dub', icon: 'tree' }, { hex: [4, 7], kind: 'rough', name: 'Kapradí', icon: 'bush' },
+    ...T('Náhrobek', 'gravestone', [[3, 1], [5, 2], [2, 4], [4, 4], [6, 3]], 'low'), ...T('Smrk', 'tree', [[6, 1], [0, 4]]),
+    // okraj lesa
+    ...T('Smrk', 'tree', [[1, 7], [5, 8], [2, 10]]), ...T('Buk', 'tree', [[5, 11]]), ...T('Kapradí', 'bush', [[3, 9], [1, 9]], 'rough'),
+    // kamenný kruh
+    ...T('Menhir', 'stump', [[0, 14], [2, 14], [3, 16], [2, 17]]), ...T('Dub', 'tree', [[5, 13]]), ...T('Kapradí', 'bush', [[5, 16]], 'rough'),
+    // bažina
+    ...W('Bahno', [[9, 1], [10, 2], [13, 1], [15, 2], [16, 1]], 'rough'), ...T('Suchý strom', 'deadtree', [[11, 1], [14, 3]]),
+    // rašeliniště: tůně
+    ...W('Rašelina', [[20, 2], [21, 4], [23, 5]], 'rough'), ...W('Černá tůň', [[22, 2], [22, 3], [20, 5]]), ...T('Suchý strom', 'deadtree', [[19, 1]]),
     // kapradí
-    { hex: [14, 7], kind: 'rough', name: 'Kapradí', icon: 'bush' }, { hex: [16, 8], kind: 'rough', name: 'Kapradí', icon: 'bush' }, { hex: [17, 7], kind: 'block', name: 'Buk', icon: 'tree' },
-    // rašeliniště
-    { hex: [6, 11], kind: 'rough', name: 'Rašelina', icon: 'water' }, { hex: [7, 12], kind: 'rough', name: 'Rašelina', icon: 'water' }, { hex: [9, 11], kind: 'rough', name: 'Rašelina', icon: 'water' }, { hex: [6, 13], kind: 'rough', name: 'Polámané větve', icon: 'logs' }, { hex: [10, 13], kind: 'block', name: 'Vývrat', icon: 'stump' },
+    ...T('Kapradí', 'bush', [[20, 8], [23, 10], [19, 9], [19, 10], [19, 8]], 'rough'), ...T('Buk', 'tree', [[24, 8], [19, 11]]),
     // lesní kaple
-    { hex: [17, 11], kind: 'block', name: 'Kříž', icon: 'bigcross' }, { hex: [14, 13], kind: 'rough', name: 'Lavice', icon: 'bench' }, { hex: [13, 11], kind: 'rough', name: 'Lavice', icon: 'bench' },
+    ...T('Kříž', 'bigcross', [[23, 13]]), ...T('Lavice', 'bench', [[21, 14], [21, 16]], 'rough'), ...T('Smrk', 'tree', [[19, 13]]),
+    // rozcestí
+    ...T('Polámané větve', 'logs', [[9, 17], [16, 15]], 'rough'), ...T('Vývrat', 'stump', [[8, 15]]), ...T('Smrk', 'tree', [[17, 18], [9, 19]]),
   ],
   spawns: [
-    { id: 'r1', hex: [10, 1], kind: 'grave', name: 'Mokřad' },
-    { id: 'r2', hex: [17, 8], kind: 'grave', name: 'Mokřad' },
-    { id: 'r3', hex: [8, 12], kind: 'grave', name: 'Mokřad' },
+    { id: 'r1', hex: [14, 2], kind: 'grave', name: 'Mokřad' },
+    { id: 'r2', hex: [3, 8], kind: 'grave', name: 'Mokřad' },
+    { id: 'r3', hex: [22, 9], kind: 'grave', name: 'Mokřad' },
   ],
-  heroStart: [[1, 2], [2, 2], [1, 3]], startRoom: 'A', setupBanned: ['A'],
+  heroStart: [[12, 18], [13, 18], [12, 17]], startRoom: 'H', setupBanned: ['H'],
 };
+})();
 // Divoký hon – v99d: kulatá paseka kolem velké hájovny (17 × 15); místnosti nemají obdélníkový tvar (cells) a nejsou mezi nimi zdi,
 // 5 pevných pastí v pravidelném pětiúhelníku, nahoře víc stromů a houští, dole méně. Pevně vygenerováno, bez slepých cest.
 MAPS.les = (() => {
@@ -4112,11 +4123,11 @@ const SCENARIOS = [
     short: 'Najděte Hraběte mezi tanečníky a zabijte ho ve všech třech podobách.',
     blurb: 'Maškarní ples na Blackmooru. Mezi deseti tanečníky v maskách se skrývá Hrabě a každé kolo se formace na parketu promíchá.',
     goalShort: 'Prozkoumat tanečníka stojí 2 pohyby: když je to Hrabě, odhalí se, jinak se tanečník rozpadne v prach. Stopy (2 pohyby, stůj přímo na ní) rozpráší dva nevinné tanečníky. Hrabě má 3 podoby po 15 životech. Česnek, kolík, krucifix a dýka v místnostech mu dávají 5 dmg s výhodou.' },
-  { id: 'hreben', noElite: true, noThreat: true, n: 10, boss: true, map: 'mlha', name: 'Hřeben Banshee', goal: 'comb', cats: ['hrbitov', 'zahrada'], maxRound: 10, bossHp: 22, wakeRound: 3,
+  { id: 'hreben', noElite: true, noThreat: true, n: 10, boss: true, map: 'mlha', name: 'Hřeben Banshee', goal: 'comb', cats: ['hrbitov', 'zahrada'], maxRound: 12, bossHp: 15, wakeRound: 3,
     tokens: [], setup: ['exit', 'buy', 'place'], locks: 0, bossName: 'Banshee', emptyGrave: 'fear', escort: 0,
-    short: 'Vraťte Banshee její hřeben do pravého hrobu. Který to je, ví jen Dům.',
+    short: 'Vraťte Banshee její hřeben do pravého hrobu – pak bude smrtelná. Zabijte ji.',
     blurb: 'Mlha nad bažinou je tak hustá, že je vidět jen na dvě pole. Odněkud se ozývá nářek a jeden z vás nese hřeben, pro který si přijde.',
-    goalShort: 'Dům tajně vybral pravý ze čtyř hrobů. Vložte do něj hřeben (1 pohyb vedle hrobu) – prázdný hrob dá +2 Strach. Banshee je nesmrtelná a ovládá ji Dům: na začátku kola zakřičí (kdo je do 3 polí, +2 Strach) a útočit může jen do 3 polí od místa výkřiku, na nositele hřebenu s výhodou. Hřeben jde podat i hodit.' },
+    goalShort: 'Dům tajně vybral pravý ze čtyř hrobů (všechny jsou od startu stejně daleko). Vložte do něj hřeben (1 pohyb vedle hrobu) – prázdný hrob dá +2 Strach. Do té doby je Banshee nesmrtelná; po vložení hřebenu má 15♥ a úkolem je ji zabít. Na začátku kola zakřičí (kdo je do 3 polí, +2 Strach) a útočit může jen do 3 polí od sebe; dokud hřeben neleží v hrobě, na jeho nositele s výhodou. Hřeben jde podat i hodit. Mlha: monstra vidíte jen do 2 polí; probouzejí se ve 3. kole.' },
   { id: 'hon', noElite: true, noThreat: true, n: 11, boss: true, map: 'les', name: 'Divoký hon', goal: 'hunt', cats: ['chatrc', 'zahrada'], maxRound: 12, bossHp: 66, wakeRound: 1, budgetBonus: 0,
     tokens: ['loot', 'loot', 'loot', 'trap', 'trap'], setup: ['tokens', 'buy', 'place'], locks: 0, bossName: 'Vlkodlak',
     short: 'Zabijte vlkodlaka. Pomůžou vám pasti – ale chytí jen hajného.',
@@ -6390,7 +6401,7 @@ function monsterAttackInfo(G, m, h) {
   if (d.dive && m.diveFrom) { const v = flyDist(m.diveFrom, m.pos); if (v > 0) mods.push({ label: 'nálet', v }); } // v192: vzdušná vzdálenost od začátku aktivace, bez limitu
   if (d.terror && h.fear >= 2) mods.push({ label: 'teror', v: d.terror });
   if (d.swarm) { const n = Math.min(3, G.monsters.filter(o => o !== m && o.type === m.type && dist(o.pos, h.pos) === 1).length); if (n) mods.push({ label: 'smečka', v: n }); }
-  const plus = (G.comb && m.boss && G.comb.holder === h.id) || (d.darkAdv && isDark(G, h.pos)) || (zonesOf(m.pos).some(r => G.darkAtk.has(r)) && isDark(G, m.pos)) || (d.packAdv && G.monsters.some(o => o !== m && o.type === m.type && dist(o.pos, h.pos) === 1));
+  const plus = (G.comb && m.boss && !G.comb.buried && G.comb.holder === h.id) || (d.darkAdv && isDark(G, h.pos)) || (zonesOf(m.pos).some(r => G.darkAtk.has(r)) && isDark(G, m.pos)) || (d.packAdv && G.monsters.some(o => o !== m && o.type === m.type && dist(o.pos, h.pos) === 1));
   const minus = (s.range > 1 && dist(m.pos, h.pos) === 1) || saltAt(G, h.pos) || holyAt(h.pos) || (m.disUntil || -1) >= G.round || !!m.disNext;
   const sum = mods.reduce((a, x) => a + x.v, 0), adv = advOf(plus, minus);
   return { mods, sum, chance: chanceFor(sum, 10, adv), adv };
@@ -7971,8 +7982,8 @@ const COMB_SIGHT = 2, COMB_HERB_SIGHT = 3, COMB_WAIL = 3, COMB_STEP = 4, COMB_ZO
 function combInit(G) {
   const B = MAP.comb;
   G.comb = { graves: B.graves.map(x => x.slice()), real: null, zone: null, tried: [], holder: G.heroes[Math.floor(rng() * G.heroes.length)].id, wail: null, wails: 0, visUntil: -1 };
-  const b = makeBoss(G, 'banshee', B.start, 'Banshee', 999, { flying: true, ghost: true }, {});
-  b.immortal = true; b.awake = true;
+  const b = makeBoss(G, 'banshee', B.start, 'Banshee', bossHpFor(G), { flying: true, ghost: true }, {});
+  b.immortal = true; b.awake = true; // v208: nesmrtelná, dokud hřeben neleží v pravém hrobě
   if (G.scen.escort !== 0) addEscort(G, 'banshee', B.escort || B.start, G.scen.escort || 2, null, 'Plačka');
   for (const w of B.wisps || []) G.monsters.push(makeMonster('bludicka', w, false, false));
   if (B.herb) G.monsters.push(makeMonster('korenarka', B.herb, false, false));
@@ -7982,13 +7993,15 @@ const combHolder = G => G.heroes.find(h => h.id === G.comb.holder);
 // pravý hrob vybírá Dům v přípravě (tajně); bez volby náhodně
 function setRealGrave(G, i) { if (!G.comb || !G.comb.graves[i]) return 'Tohle není hrob.'; G.comb.real = i; return null; }
 const combZoneR = G => (G.scen && G.scen.zone) || COMB_ZONE;
-const combZoneHas = (G, x) => !!(G.comb && G.comb.zone && dist(G.comb.zone, x) <= combZoneR(G));
+// v208: pole výkřiku se pohybuje s Banshee (útočí do 3 polí od místa, kde právě je)
+const combZoneHas = (G, x) => { const b = G.comb && bossOf(G); return !!(b && dist(b.pos, x) <= combZoneR(G)); };
 function combSees(G, x) {
   if (liveHeroes(G).some(h => dist(h.pos, x) <= COMB_SIGHT)) return true;
   const k = npcOf(G, 'korenarka'); return !!(k && dist(k.pos, x) <= COMB_HERB_SIGHT);
 }
 function combInter(G, h, points) {
   const out = [];
+  if (G.comb.buried) return out;
   if (G.comb.holder === h.id && !h.downed) {
     for (const o of G.heroes) if (o !== h && !o.downed && !o.escaped && dist(o.pos, h.pos) <= 3 && los(G, h.pos, o.pos)) out.push({ kind: 'boss', act: 'pass', cost: 0, hex: o.pos.slice(), target: o.id, lbl: dist(o.pos, h.pos) === 1 ? 'Podat hřeben' : 'Hodit hřeben', want: false });
     if (points >= 1) G.comb.graves.forEach((g, i) => { if (!G.comb.tried.includes(i) && dist(g, h.pos) <= 1) out.push({ kind: 'boss', act: 'bury', cost: 1, hex: g.slice(), idx: i, lbl: 'Vložit hřeben do hrobu · 1', want: true }); });
@@ -8006,9 +8019,12 @@ async function combDo(G, h, ch, ui) {
     await ui.anim({ type: 'float', at: to.pos, text: 'Hřeben', cls: 'good' });
   } else if (ch.act === 'bury') {
     if (ch.idx === G.comb.real) {
-      log(G, h.name + ' vkládá hřeben do hrobu. Nářek utichá – Banshee konečně odpočívá.');
+      G.comb.buried = true; G.comb.zone = null;
+      const b = bossOf(G); if (b) b.immortal = false;
+      log(G, h.name + ' vkládá hřeben do hrobu. Banshee pronikavě zaječí – její kletba je zlomená a teď ji lze zabít.');
       if (G.fx) G.fx.push({ t: 'buried', at: ch.hex.slice() });
-      G.over = { winner: 'heroes', reason: 'Hřeben se vrátil do hrobu své paní. Banshee utichla a mlha se zvedá.' };
+      await ui.anim({ type: 'float', at: ch.hex, text: 'Pravý hrob!', cls: 'good' });
+      if (b) await ui.anim({ type: 'float', at: b.pos, text: 'Smrtelná', cls: 'dmg' });
     } else {
       G.comb.tried.push(ch.idx);
       log(G, h.name + ': tenhle hrob je prázdný. Ze tmy se ozve smích.');
@@ -8038,7 +8054,7 @@ async function combRoundEnd(G, C, ui) {
 async function combRoundStart(G, C, ui) {
   if (G.comb.real == null) G.comb.real = Math.floor(rng() * G.comb.graves.length);
   const b = bossOf(G); if (!b) return;
-  b.hidden = false; G.comb.zone = b.pos.slice(); G.comb.wail = b.pos.slice(); G.comb.wails++;
+  b.hidden = false; G.comb.zone = G.comb.buried ? null : b.pos.slice(); G.comb.wail = b.pos.slice(); G.comb.wails++;
   const hit = liveHeroes(G).filter(h => dist(h.pos, b.pos) <= combZoneR(G));
   log(G, 'Banshee zakřičí. Kolem ní se mlha zavlní – sem bude toto kolo útočit.' + (hit.length ? '' : ''));
   if (G.fx) G.fx.push({ t: 'wail', at: b.pos.slice(), r: combZoneR(G) });
@@ -8046,6 +8062,7 @@ async function combRoundStart(G, C, ui) {
   for (const h of hit) { addFear(G, h, 2); log(G, h.name + ' je v jejím výkřiku: +2 Strach.'); }
 }
 function combGoals(G, h) {
+  if (G.comb.buried) { const b = bossOf(G); return b ? neighbors(b.pos).filter(x => roomOf(x) && !isBlock(x)) : []; } // v208: po vložení hřebenu jdou všichni po Banshee
   const hd = combHolder(G), live = G.comb.graves.map((g, i) => ({ g, i })).filter(x => !G.comb.tried.includes(x.i));
   if (hd === h) { const s = live.slice().sort((a, b) => dist(a.g, h.pos) - dist(b.g, h.pos))[0]; return s ? neighbors(s.g).filter(x => roomOf(x) && !isBlock(x)) : []; } // nositel neví, který je pravý: nejbližší nevyzkoušený
   if (hd && hd.downed) return neighbors(hd.pos).filter(x => roomOf(x) && !isBlock(x));
@@ -8311,6 +8328,7 @@ function bossCheck(G) {
   const g = G.scen.goal;
   if (g === 'ball' && G.ball && G.ball.revealed && !bossOf(G)) { G.over = { winner: 'heroes', reason: 'Hrabě z Blackmooru padl uprostřed parketu. Orchestr dohrál a svíce zhasly.' }; return true; }
   if (g === 'hunt' && G.hunt && !bossOf(G)) { G.over = { winner: 'heroes', reason: 'Vlkodlak padl. Les ztichl a měsíc nad hájovnou zbledl.' }; return true; }
+  if (g === 'comb' && G.comb && G.comb.buried && !bossOf(G)) { G.over = { winner: 'heroes', reason: 'Banshee padla. Její nářek utichl a mlha nad bažinou se zvedá.' }; return true; }
   if (g === 'sluice' && G.sew && !bossOf(G)) { G.over = { winner: 'heroes', reason: 'Obří troll padl do kanálu a proud ho odnesl.' }; return true; }
   return false;
 }
@@ -15246,7 +15264,7 @@ const STEP_DEF = {
 let STEPS = [];
 // v73: beta – zkrácené nápovědy kroků přípravy
 const STEP_SHORT = { angels: 'Klikni na dvě sochy, které zkazíš.', tokens: 'Vyber žeton a klikni na nábytek s otazníkem.', locks: 'Klikni na dveře, které zamkneš.', obelisks: 'Vyber obelisk a klikni na zářící místo.', traps: 'Klikni na pole s pastí. Lovci ji neuvidí.', buy: 'Kup skupiny monster.', place: 'Vyber skupinu a klikej na pole. První figurka je elita.', exit: 'Vyber dvě otevřené branky.', curse: 'Klikni na místnost, kde bude Tma.', done: 'Pusť lovce dovnitř.' };
-function setSteps(G) { STEPS = (G.scen.setup || ['tokens', 'locks', 'buy', 'place', 'curse']).concat('done').map(id => Object.assign({ id }, STEP_DEF[id])); if (G.scen.locks != null) STEPS.forEach(x => { if (x.id === 'locks') x.help = 'Klikni na dveře, které chceš zamknout. Nejvýš ' + G.scen.locks + '. Dveře ze startovní místnosti zamknout nejde.'; }); if (G.scen.setupTraps) STEPS.forEach(x => { if (x.id === 'traps') x.help = 'Klikni na nejvýš ' + G.scen.setupTraps + ' pole, kam schováš past. Pasti nesmí sousedit a nesmí být ve startovní místnosti. Lovci je neuvidí.'; });  if (G.ball) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Vyber Hraběte'; x.help = 'Klikni na tanečníka, který bude Hrabě z Blackmooru. Lovci to nevědí; formace se každé kolo promíchá.'; } }); if (G.hunt) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Rozmísti pasti'; x.help = 'Vyber ' + C.HUNT_TRAPS + ' ze 7 míst, kde budou pasti. Lovci je uvidí. Vlkodlak jimi projde bez následků, ale hajný v nich uvízne.'; } }); if (G.comb) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Vyber pravý hrob'; x.help = 'Klikni na jeden ze čtyř zapomenutých hrobů. Ten bude pravý – jen tam se hřeben vrátí. Lovci to nevědí; každý prázdný hrob jim dá Paniku.'; } }); }
+function setSteps(G) { STEPS = (G.scen.setup || ['tokens', 'locks', 'buy', 'place', 'curse']).concat('done').map(id => Object.assign({ id }, STEP_DEF[id])); if (G.scen.locks != null) STEPS.forEach(x => { if (x.id === 'locks') x.help = 'Klikni na dveře, které chceš zamknout. Nejvýš ' + G.scen.locks + '. Dveře ze startovní místnosti zamknout nejde.'; }); if (G.scen.setupTraps) STEPS.forEach(x => { if (x.id === 'traps') x.help = 'Klikni na nejvýš ' + G.scen.setupTraps + ' pole, kam schováš past. Pasti nesmí sousedit a nesmí být ve startovní místnosti. Lovci je neuvidí.'; });  if (G.ball) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Vyber Hraběte'; x.short = 'Klikni na tanečníka, který je Hrabě.'; x.help = 'Klikni na tanečníka, který bude Hrabě z Blackmooru. Lovci to nevědí; formace se každé kolo promíchá.'; } }); if (G.hunt) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Rozmísti pasti'; x.short = 'Klikni na místa, kde budou pasti.'; x.help = 'Vyber ' + C.HUNT_TRAPS + ' ze 7 míst, kde budou pasti. Lovci je uvidí. Vlkodlak jimi projde bez následků, ale hajný v nich uvízne.'; } }); if (G.comb) STEPS.forEach(x => { if (x.id === 'exit') { x.label = 'Vyber pravý hrob'; x.short = 'Klikni na hrob, do kterého musí lovci vložit hřeben.'; x.help = 'Klikni na jeden ze čtyř zapomenutých hrobů. Ten bude pravý – jen tam se hřeben vrátí. Lovci to nevědí; každý prázdný hrob jim dá +2 Strach.'; } }); }
 function setupHighlights() {
   const G = S.G, st = STEPS[S.setup.step].id;
   if (st === 'tokens') G.spots.forEach(s => hlRing(s.hex, s.token === S.setup.tok ? 'ring-sel' : 'ring-act'));
@@ -16706,9 +16724,9 @@ function bossTop(G) {
     if (env11On()) { let w = ''; for (let i = 0; i < 14; i++) { const x = hsh(i, 71) * VW, y = wy(0) + hsh(i, 72) * (VH - wy(0)), r = 70 + hsh(i, 73) * 90; w += `<ellipse class="e10fog" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .32).toFixed(1)}" fill="url(#e11wispG)" style="animation-duration:${(20 + hsh(i, 74) * 24).toFixed(1)}s;animation-delay:-${(hsh(i, 75) * 30).toFixed(1)}s"/>`; }
       o += `<g mask="url(#bfog-m)" class="e11fog"><rect x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" fill="#26323a" opacity="${hv ? .82 : .5}"/><g opacity="${hv ? 1 : .8}">${w}</g></g>`; }
     else o += `<rect class="bfog" x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" mask="url(#bfog-m)" opacity="${hv ? .78 : .45}"/>`;
-    if (G.comb.zone) { const R = C.combZoneR(G), z = G.comb.zone, zh = []; for (let r = z[1] - R - 1; r <= z[1] + R + 1; r++) for (let c = z[0] - R - 1; c <= z[0] + R + 1; c++) if (C.dist([c, r], z) <= R) zh.push([c, r]); o += `<path class="bzone" d="${hexOutline(zh)}"/>`; } // v98: pole výkřiku nad mlhou – sem Banshee toto kolo útočí
+    const bsh = C.bossOf(G); if (bsh) { const R = C.combZoneR(G), z = bsh.pos, zh = []; for (let r = z[1] - R - 1; r <= z[1] + R + 1; r++) for (let c = z[0] - R - 1; c <= z[0] + R + 1; c++) if (C.dist([c, r], z) <= R) zh.push([c, r]); o += `<path class="bzone" d="${hexOutline(zh)}"/>`; } // v98: pole výkřiku nad mlhou – sem Banshee toto kolo útočí
     G.comb.graves.forEach((g, i) => { const [x, y] = px(g), tr = G.comb.tried.includes(i); o += `<g class="bgr-top${tr ? ' tried' : ''}" transform="translate(${x},${y - 20})"><path d="M0 -9v16M-5 -4h10"/>${tr ? '<path class="x" d="M-6 -6L6 6M6 -6L-6 6"/>' : ''}</g>`; });
-    const hd = C.combHolder(G);
+    const hd = G.comb.buried ? null : C.combHolder(G);
     if (hd && !hd.escaped) {
       const [x, y] = px(hd.pos), s = C.combSense(G);
       o += `<g class="bcomb-ic" transform="translate(${x},${y - 62})"><path d="M-7 2h14v-3h-14z" fill="#e8dcc0"/><path d="M-6 2v4M-3 2v4M0 2v4M3 2v4M6 2v4" stroke="#e8dcc0" stroke-width="1.1"/></g>`;
@@ -16802,9 +16820,12 @@ function bossQuest(G) {
   }
   if (G.comb) {
     const B = G.comb, hd = C.combHolder(G), s = C.combSense(G), left = B.graves.length - B.tried.length;
+    const bs = C.bossOf(G);
+    if (B.buried) return [it('Hřeben leží v pravém hrobě', true, 'Kletba je zlomená.'),
+      it(`Zabijte Banshee: <b>${bs ? Math.max(0, bs.hp) : 0}</b> ♥`, !bs, 'Na začátku kola zakřičí: kdo je do 3 polí, +2 Strach. Útočí jen do 3 polí od sebe.')];
     return [it(`Hřeben nese <b>${hd ? esc(hd.name) : '–'}</b>`, false, 'Podat sousedovi nebo hodit do 3 polí. Banshee na nositele útočí s výhodou.'),
-      it(`Hroby: zbývá <b>${left}</b> ze ${B.graves.length}${pips(B.tried.length, B.graves.length, ' bad')}`, false, 'Pravý vybral Dům. Vložit hřeben = 1 pohyb vedle hrobu, prázdný hrob +2 Strach.'),
-      it('Banshee je nesmrtelná', false, 'Na začátku kola zakřičí: kdo je do 3 polí, +2 Strach. Útočí jen do tohoto pole výkřiku.')];
+      it(`Hroby: zbývá <b>${left}</b> ze ${B.graves.length}${pips(B.tried.length, B.graves.length, ' bad')}`, false, 'Pravý vybral Dům. Vložit hřeben = 1 pohyb vedle hrobu, prázdný hrob +2 Strach. Pak bude Banshee smrtelná.'),
+      it('Banshee je zatím nesmrtelná', false, 'Na začátku kola zakřičí: kdo je do 3 polí, +2 Strach. Útočí jen do 3 polí od sebe – pole výkřiku se pohybuje s ní.')];
   }
   if (G.hunt) {
     const H = G.hunt, fut = C.HUNT_CLOUDS.filter(r => r >= G.round), w = C.bossOf(G);
@@ -16990,7 +17011,7 @@ function renderSetupBar() {
   if (!bar) { bar = el('div', { id: 'setupbar' }); $('#game').appendChild(bar); }
   bar.hidden = false;
   const st = C.setupStatus(G), cur = STEPS[S.setup.step], last = S.setup.step === STEPS.length - 1;
-  bar.innerHTML = `<div class="sb-tray"><div class="sb-head"><b>${esc(cur.label)}</b><span class="muted">${esc(buiOn() && STEP_SHORT[cur.id] || cur.help)}</span></div>${setupTrayHTML(G, cur.id)}</div>
+  bar.innerHTML = `<div class="sb-tray"><div class="sb-head"><b>${esc(cur.label)}</b><span class="muted">${esc(buiOn() && (cur.short || STEP_SHORT[cur.id]) || cur.help)}</span></div>${setupTrayHTML(G, cur.id)}</div>
     <div class="sb-row"><div class="sb-steps">${STEPS.map((x, i) => { const done = x.id !== 'done' && !st[x.id], en = stepEnabled(G, x.id); return `<button class="sb-step${i === S.setup.step ? ' cur' : ''}${done ? ' ok' : ''}" data-sbstep="${i}" ${en ? '' : 'disabled'} title="${esc(st[x.id] || '')}"><span class="step-n">${done ? '✓' : i + 1}</span>${esc(x.label)}</button>`; }).join('')}</div>
     <div class="sb-btns">${cur.id !== 'done' ? `<button class="btn" data-sb="randpart">Náhodně tento krok</button>` : ''}<button class="btn" data-sb="randall">Vše náhodně</button>${last ? `<button class="btn primary" data-sb="start" ${C.setupErrors(G).length ? 'disabled' : ''}>Začít hru</button>` : `<button class="btn primary" data-sb="next">Další krok</button>`}</div></div>`;
   bar.querySelectorAll('[data-sbstep]').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.sbstep)));
@@ -17953,8 +17974,8 @@ function showBriefAgain() { if (!S.G) return; S.detail = { brief: true }; sfx('c
 const GOAL_H = {
   ball: { story: 'Maškarní ples na Blackmooru. Mezi deseti tanečníky v maskách se skrývá Hrabě a orchestr hraje valčík do rána.', goal: 'Najděte Hraběte a zabijte ho ve všech třech podobách.',
     how: ['Prozkoumat sousedního tanečníka stojí 2 pohyby. Pravý Hrabě se odhalí, nevinný tanečník se rozpadne v prach. Bez 2 pohybů je volba šedá s číslem 2.', 'Na začátku každého kola tanečníci přetančí do nové formace. Kdo jim stojí v cestě, odletí stranou; lovec navíc dostane 1 zranění a 1 Strach.', 'Stopy v místnostech rozpráší dva nevinné tanečníky. Prohledat stopu stojí 2 pohyby a musíš stát přímo na ní. Po odhalení rozpráší dvě Maškary s nejvíc životy.', 'V každé místnosti je nález: česnek, kolík, krucifix a dýka dávají Hraběti 5 dmg s výhodou. Jeden nález je past, jeden hostina.', 'Hrabě má 3 podoby po 15 životech: Odhalený, Netopýří mrak (pohyb 6, únik 2) a Krvavý pán (útok na 2 pole, dvakrát). Když padne, hned vstane v další podobě, ale do konce kola už nehraje. V kole odhalení Hrabě ani Maškary nehrají.'] },
-  comb: { story: 'Mlha nad bažinou je tak hustá, že je vidět jen na dvě pole. Jeden z vás nese hřeben Banshee a ona si pro něj jde.', goal: 'Vložte hřeben do pravého ze čtyř hrobů, nebo Banshee zabijte.',
-    how: ['Nositel hřebenu cítí směr k pravému hrobu (šipka). Vložit hřeben = 1 pohyb vedle hrobu. Špatný hrob vzbudí mrtvé.', 'Hřeben jde podat sousedovi nebo hodit až na 3 pole. Od ležícího ho můžeš vzít.', 'Na konci kola Banshee dojde k nositeli a zakvílí: +2 Strach do 3 polí. Pak je kolo vidět a jde zasáhnout.', 'Kořenářka nese lucernu a vidí dál. Bludičky lákají lovce k sobě.'] },
+  comb: { story: 'Mlha nad bažinou je tak hustá, že je vidět jen na dvě pole. Jeden z vás nese hřeben Banshee a ona si pro něj jde.', goal: 'Vložte hřeben do pravého ze čtyř hrobů. Tím se Banshee stane smrtelnou (15 ♥) – pak ji zabijte do konce 12. kola.',
+    how: ['Všechny čtyři hroby jsou od startu stejně daleko. Pravý tajně vybral Dům. Vložit hřeben = 1 pohyb vedle hrobu. Prázdný hrob dá +2 Strach.', 'Hřeben jde podat sousedovi nebo hodit až na 3 pole. Od ležícího ho můžeš vzít.', 'Na začátku kola Banshee zakřičí: +2 Strach všem do 3 polí. Útočit může jen do 3 polí od sebe, na nositele hřebenu s výhodou.', 'Mlha: ostatní monstra vidíte jen do 2 polí (kořenářka s lucernou do 3). Probouzejí se ve 3. kole. Bludičky lákají lovce k sobě.'] },
   hunt: { story: 'Úplněk nad Černým lesem. Vlkodlak krouží kolem staré hájovny.', goal: 'Zabijte vlkodlaka (66 ♥) do konce 12. kola.',
     how: ['Vlkodlaka ovládá Dům. Po tahu každého lovce má 2 akce: pohyb 2, útok, nebo vytí (lovci do 3 polí mají Strach těsně pod Panikou). Útočí i na lovce vedle svého cíle.', 'Když za celé kolo nikoho nezraní, na konci kola se promění v hajného. Celé další kolo ho Dům neovládá. V kolech 3, 6, 9 a 12 zakryjí měsíc mraky a je hajným celé kolo.', 'Každá proměna v hajného ho stojí 5 zranění.', 'Hajného odstrčíš ze sousedního pole v přímém směru o 1–3 pole (2 pohyb). Když skončí v jedné z 5 pastí, dostane 15 zranění, past zmizí a on je hned zase vlkem.', 'Hajný se po tahu každého lovce posune o 1 pole k nejbližší pasti, jen když se k ní tím opravdu přiblíží (může do ní i sám vlézt).'] },
   sluice: { story: 'Kanály pod Blackmoorem po průtrži. Voda stoupá a Obří troll rve stavidla zpátky.', goal: 'Zavřete všechna tři stavidla, nebo trolla zabijte.',
@@ -17980,7 +18001,7 @@ const GOAL_H = {
 };
 const GOAL_O = {
   ball: 'Ukryj Hraběte mezi tanečníky. Po odhalení ho chraň Maškarami a nech lovce běhat za stopami.',
-  comb: 'Banshee jde sama po nositeli hřebenu. Ty hlídáš hroby a zdržuj lovce v mlze, dokud nevyprší čas.',
+  comb: 'Ovládáš Banshee. Dokud hřeben neleží v pravém hrobě, je nesmrtelná – zdržuj lovce v mlze. Pak ji braň, dokud nevyprší čas.',
   hunt: 'Vlkodlakem hraješ po tahu každého lovce (2 akce). Zraň někoho každé kolo, jinak se promění v hajného a lovci ho natlačí do pasti (−15). Přežij do konce 12. kola.',
   sluice: 'Drž trolla u stavidel a nech vodu stoupat. Na hladině 3 jsi vyhrál.',
   escape: 'Nepusť dva lovce ven. Východ je hned vedle salonu, pravý klíč schovej daleko.',
@@ -17997,7 +18018,7 @@ const RULES_H = () => `<details class="brules"><summary>Základní pravidla</sum
 // v73: beta – krátké zadání na pergamenu (jen to nejnutnější; plná pravidla zůstávají sbalená)
 const BRIEF_S = {
   ball: ['Maškarní ples. Mezi tanečníky se skrývá Hrabě.', 'Najděte Hraběte a zabijte ho ve všech třech podobách.', ['Prozkoumat tanečníka = 2 pohyby, nevinný se rozpadne.', 'Stopy rozprášují nevinné.', 'Nálezy proti upírům: 5 dmg.']],
-  comb: ['Mlha je vidět na dvě pole. Banshee jde pro svůj hřeben.', 'Vložte hřeben do pravého hrobu, nebo Banshee zabijte.', ['Nositel cítí směr k hrobu.', 'Hřeben jde podat i hodit.', 'Po nářku je Banshee vidět.']],
+  comb: ['Mlha je vidět na dvě pole. Banshee jde pro svůj hřeben.', 'Vložte hřeben do pravého hrobu, pak Banshee zabijte.', ['Hroby jsou stejně daleko.', 'Hřeben jde podat i hodit.', 'Křik se pohybuje s ní.']],
   hunt: ['Úplněk. Vlkodlak krouží kolem hájovny.', 'Zabijte vlkodlaka (66 ♥).', ['Kolo bez zranění = proměna v hajného (−5).', 'Mraky v kolech 3, 6, 9, 12.', 'Hajný v pasti: −15, past zmizí.', 'Hajný se po tahu lovce posune o pole k pasti.']],
   sluice: ['Kanály se plní vodou.', 'Zavřete tři stavidla dřív, než voda zaplaví výlez.', ['Stavidlo = 3× 1 pohyb.', 'Proud unáší po 2 polích.', 'Voda stoupá ve 3., 6. a 9. kole.']],
   escape: ['Seance se zvrtla a dům vás nepustí ven.', 'Najděte pravý klíč a utečte hlavními dveřmi. Stačí dva.', ['Jeden z klíčů je falešný.', 'Kořist hledej v nábytku se značkou.']],
@@ -18128,8 +18149,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v208';
+const GAME_VER = 'v209';
 const CHANGELOG = [
+  ['v209 · 21. 12.', ['Hřeben Banshee: nová, větší mapa (26 × 21). Start dole uprostřed, Černé jezero s ostrovem jako rozcestí a čtyři hroby ve čtyřech rohových místnostech – každý je od startu přesně 20 kroků.', 'Vložením hřebenu do pravého hrobu mise nekončí: Banshee se stane smrtelnou (15 ♥) a úkolem je ji zabít. Mise má 12 kol.', 'Pole výkřiku se pohybuje s Banshee – útočí do 3 polí od místa, kde právě je.']],
   ['v208 · 21. 12.', ['Boss fighty: skupiny monster mají stejný počet figurek jako jinde, jen jsou všechny základní. Elita ze základní sestavy i z vylepšení „Elita navíc“ se v boss fightu změní na obyčejné monstrum, takže o figurku nepřijdeš.']],
   ['v207 · 8. 12.', ['Karty výběru misí (menu i kampaň) mají jednotný vzhled: stejná velikost, znak místa, název nejvýš na dva řádky, jednořádkové shrnutí a skupiny monster zarovnané dole, bez čísel. Boss fighty mají honosnější krvavé rámování.']],
   ['v206 · 8. 12.', ['Znaky míst i ve výběru jednotlivé mise a boss fightů v menu. Výběr v kampani bez popisků oblasti; u odehraných misí je výrazný pruh, kdo vyhrál, a pořadí na znaku.', 'V menu vlevo dole tlačítko „Přehrát intro“ (test misí odebrán).']],
@@ -18516,7 +18538,7 @@ function campDetHover(box, eb0) {
 function campScenList(st) { const hist = st.history || [], av = st.next ? [] : Camp.available(st); return hist.map(x => C.SCENARIOS.find(sc => sc.id === x.id)).filter(Boolean).concat(C.SCENARIOS.filter(sc => !hist.some(x => x.id === sc.id) && (st.next === sc.id || av.includes(sc.id)))); }
 // v207: karty výběru misí – jednotný vzhled: znak, název (max 2 řádky), jednořádkové shrnutí, skupiny monster dole
 const SCEN_TAG = { blackmoor: 'Najdi klíč a uteč', hlasy: 'Sbírej vyvolání v kruhu', obelisky: 'Rozbij čtyři obelisky', ocista: 'Probuď tři anděly', oltar: 'Nos vodu na oltář',
-  bludiste: 'Uteč z bludiště', mlyn: 'Uteč ohni přes brod', svitani: 'Udrž svíce do rána', ples: 'Najdi Hraběte v davu', hreben: 'Vrať hřeben do hrobu', hon: 'Ulov vlkodlaka', kanaly: 'Zavři stavidla' };
+  bludiste: 'Uteč z bludiště', mlyn: 'Uteč ohni přes brod', svitani: 'Udrž svíce do rána', ples: 'Najdi Hraběte v davu', hreben: 'Vrať hřeben, zab Banshee', hon: 'Ulov vlkodlaka', kanaly: 'Zavři stavidla' };
 const misBody = sc => `<span class="mtl-b"><b class="mtl-n">${esc(sc.name)}</b><span class="mtl-t">${esc(SCEN_TAG[sc.id] || sc.goalShort || sc.short || '')}</span><span class="mis-cats">${(sc.cats || []).filter(c => c !== 'boss').map(c => `<span class="grp-cat">${esc(C.CATS[c])}</span>`).join('')}</span></span>`;
 const campEmb = (id, cls, inner) => (typeof MT_EMB !== 'undefined' && MT_EMB[id]) ? `<span class="cemb ${cls || ''}" style="background-image:url(${MT_EMB[id]})">${inner || ''}</span>` : '';
 const scN = sc => sc.boss ? '☠' : sc.n;
