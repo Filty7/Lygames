@@ -4119,22 +4119,22 @@ const SCENARIOS = [
     goalShort: 'Vydržet do konce 12. kola (svítání) a mít aspoň jednu ze šesti svící kolem oltáře hořící. Monstra svíce zhášejí, lovci je znovu zapalují.' },
 
   // ---- v82: boss fighty (v kampani po 4. a 8. scénáři, vybírá strana, která prohrává) ----
-  { id: 'ples', noElite: true, noThreat: true, n: 9, boss: true, map: 'tanecnice', name: 'Krvavý ples', goal: 'ball', cats: ['sal', 'puda'], maxRound: 12, bossHp: 15,
+  { id: 'ples', noElite: true, noThreat: true, n: 9, boss: true, map: 'tanecnice', name: 'Krvavý ples', goal: 'ball', cats: ['sal', 'puda'], bossHp: 15,
     tokens: [], setup: ['exit', 'buy', 'place'], locks: 0, bossName: 'Hrabě z Blackmooru',
     short: 'Najděte Hraběte mezi tanečníky a zabijte ho ve všech třech podobách.',
     blurb: 'Maškarní ples na Blackmooru. Mezi deseti tanečníky v maskách se skrývá Hrabě a každé kolo se formace na parketu promíchá.',
     goalShort: 'Prozkoumat tanečníka stojí 2 pohyby: když je to Hrabě, odhalí se, jinak se tanečník rozpadne v prach. Stopy (2 pohyby, stůj přímo na ní) rozpráší dva nevinné tanečníky. Hrabě má 3 podoby po 15 životech. Česnek, kolík, krucifix a dýka v místnostech mu dávají 5 dmg s výhodou.' },
-  { id: 'hreben', noElite: true, noThreat: true, n: 10, boss: true, map: 'mlha', name: 'Hřeben Banshee', goal: 'comb', cats: ['hrbitov', 'zahrada'], maxRound: 12, bossHp: 15,
+  { id: 'hreben', noElite: true, noThreat: true, n: 10, boss: true, map: 'mlha', name: 'Hřeben Banshee', goal: 'comb', cats: ['hrbitov', 'zahrada'], bossHp: 15,
     tokens: [], setup: ['exit', 'buy', 'place'], locks: 0, bossName: 'Banshee', emptyGrave: 'fear', escort: 0,
     short: 'Vraťte Banshee její hřeben do pravého hrobu – pak bude smrtelná. Zabijte ji.',
     blurb: 'Mlha nad bažinou je tak hustá, že je vidět jen na dvě pole. Odněkud se ozývá nářek a jeden z vás nese hřeben, pro který si přijde.',
     goalShort: 'Dům tajně vybral pravý ze čtyř hrobů (všechny jsou od startu stejně daleko). Vložte do něj hřeben (1 pohyb vedle hrobu) – prázdný hrob dá +2 Strach. Do té doby je Banshee nesmrtelná; po vložení hřebenu má 15♥ a úkolem je ji zabít. Na začátku kola zakřičí (kdo je do 3 polí, +2 Strach) a lovci zasažení výkřikem jsou do konce kola pod jeho vlivem a jen na ně může Banshee útočit; dokud hřeben neleží v hrobě, na jeho nositele s výhodou. Hřeben jde podat i hodit. Mlha: monstra vidíte jen do 2 polí.' },
-  { id: 'hon', noElite: true, noThreat: true, n: 11, boss: true, map: 'les', name: 'Divoký hon', goal: 'hunt', cats: ['chatrc', 'zahrada'], maxRound: 12, bossHp: 66, wakeRound: 1, budgetBonus: 0,
+  { id: 'hon', noElite: true, noThreat: true, n: 11, boss: true, map: 'les', name: 'Divoký hon', goal: 'hunt', cats: ['chatrc', 'zahrada'], bossHp: 66, wakeRound: 1, budgetBonus: 0,
     tokens: ['loot', 'loot', 'loot', 'trap', 'trap'], setup: ['tokens', 'buy', 'place'], locks: 0, bossName: 'Vlkodlak',
     short: 'Zabijte vlkodlaka. Pomůžou vám pasti – ale chytí jen hajného.',
     blurb: 'Úplněk nad Černým lesem. Vlkodlak krouží kolem staré hájovny. Když ho krev přejde, nebo když měsíc zajdou mraky, je z něj zase jen hajný – a toho se dá dostat do pasti.',
     goalShort: 'Zabijte vlkodlaka (66 ♥). Ovládá ho Dům: po tahu každého lovce má 2 akce (pohyb 2, útok +1, zranění 2) a útočí i na lovce vedle cíle. Když za kolo nikoho nezraní, na konci kola se promění v hajného (−5) a celé další kolo ho Dům neovládá; v kolech 3, 6, 9 a 12 je hajným kvůli mrakům. Hajného odstrčíš ze sousedního pole o 1–3 v přímce (2 pohyb). Skončí-li v jedné z 5 pastí, dostane 15 zranění, past zmizí a on je hned zase vlkem.' },
-  { id: 'kanaly', noElite: true, noThreat: true, n: 12, boss: true, map: 'kanaly', name: 'Zatopené kanály', goal: 'sluice', cats: ['kobka', 'chatrc'], maxRound: 10, bossHp: 28, budgetBonus: -1,
+  { id: 'kanaly', noElite: true, noThreat: true, n: 12, boss: true, map: 'kanaly', name: 'Zatopené kanály', goal: 'sluice', cats: ['kobka', 'chatrc'], bossHp: 28, budgetBonus: -1,
     tokens: [], setup: ['buy', 'place'], locks: 0, bossName: 'Obří troll',
     short: 'Zavřete tři stavidla dřív, než voda zaplaví výlez.',
     blurb: 'Kanály pod Blackmoorem po průtrži. Voda stoupá, proud strhává všechno k trollímu doupěti a Obří troll stavidla rve zpátky.',
@@ -18153,8 +18153,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v211';
+const GAME_VER = 'v212';
 const CHANGELOG = [
+  ['v212 · 21. 12.', ['Všechny mise mají jednotně 12 kol (Zatopené kanály měly 10).']],
   ['v211 · 21. 12.', ['Do svítání: lovec stojící u svíce ji už nechrání – monstrum ji zhasne i tak. Mise má výchozích 12 kol.']],
   ['v210 · 21. 12.', ['Hřeben Banshee: monstra jsou vzhůru od začátku, jako v ostatních misích.', 'Banshee útočí jen na lovce pod vlivem výkřiku. Na začátku kola zakřičí, lovci do 3 polí dostanou +2 Strach a ikonu výkřiku, která platí do konce kola.']],
   ['v209 · 21. 12.', ['Hřeben Banshee: nová, větší mapa (26 × 21). Start dole uprostřed, Černé jezero s ostrovem jako rozcestí a čtyři hroby ve čtyřech rohových místnostech – každý je od startu přesně 20 kroků.', 'Vložením hřebenu do pravého hrobu mise nekončí: Banshee se stane smrtelnou (15 ♥) a úkolem je ji zabít. Mise má 12 kol.', 'Výkřik: lovci do 3 polí od Banshee dostanou +2 Strach a do konce kola jsou pod jeho vlivem (ikona nad nimi). Banshee může útočit jen na ně.']],
