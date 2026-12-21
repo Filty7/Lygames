@@ -4112,11 +4112,11 @@ const SCENARIOS = [
     short: 'Utečte před ohněm přes brod. Stačí dva.',
     blurb: 'Mlýn na Černém potoce hoří a oheň se žene přes statek k řece. V kouři se něco pohybuje.',
     goalShort: 'Oheň postupuje zleva doprava. Dostat aspoň dva lovce přes brod na druhém konci mapy. Kdo padne v plamenech, uhoří.' },
-  { id: 'svitani', n: 8, map: 'kostel', name: 'Do svítání', goal: 'dawn', cats: ['puda', 'kobka'], maxRound: 9, budgetBonus: 1,
+  { id: 'svitani', n: 8, map: 'kostel', name: 'Do svítání', goal: 'dawn', cats: ['puda', 'kobka'], budgetBonus: 1,
     tokens: ['loot', 'trap', 'loot', 'trap', 'loot'], setup: ['tokens', 'buy', 'place', 'curse'], locks: 0,
     short: 'Udržte v kostele hořet aspoň jednu svíci do svítání.',
     blurb: 'Kostel svatého Rocha, poslední noc před svítáním. Ze zvonice i z krypty lezou věci, které nesnáší světlo.',
-    goalShort: 'Vydržet do konce 9. kola (svítání) a mít aspoň jednu ze šesti svící kolem oltáře hořící. Monstra svíce zhášejí, lovci je znovu zapalují.' },
+    goalShort: 'Vydržet do konce 12. kola (svítání) a mít aspoň jednu ze šesti svící kolem oltáře hořící. Monstra svíce zhášejí, lovci je znovu zapalují.' },
 
   // ---- v82: boss fighty (v kampani po 4. a 8. scénáři, vybírá strana, která prohrává) ----
   { id: 'ples', noElite: true, noThreat: true, n: 9, boss: true, map: 'tanecnice', name: 'Krvavý ples', goal: 'ball', cats: ['sal', 'puda'], maxRound: 12, bossHp: 15,
@@ -7373,7 +7373,7 @@ async function freeRespawn(G, ui) {
     await ui.anim({ type: 'spawn', who: 'm:' + m.uid });
   }
 }
-const candleGuarded = (G, c) => G.scen.guard !== false && G.heroes.some(h => !h.escaped && !h.downed && dist(h.pos, c.hex) === 1);
+const candleGuarded = () => false; // v211: lovec u svíce ji už nechrání (tři lovci u jedné svíce by ji uhlídali navždy)
 // sc. 8: monstrum vedle hořící svíce ji na konci aktivace zhasne (když v ní neútočilo)
 async function snuffCandle(G, m, ui) {
   if (!G.candles || mdef(m).object || m.dormant) return;
@@ -18000,8 +18000,8 @@ const GOAL_H = {
     how: ['Začínáte v malém středu. Ve čtyřech zahradách je po jedné brance ven, otevřené jsou vždy dvě (Dům je vybral) – ukazuje je nápis VÝCHOD.', 'Každou brankou projde jen jeden lovec. Pak se navždy zavře a Dům otevře jinou, takže otevřené jsou pořád dvě.', 'Živých průchodů (zelený tečkovaný ovál) je 20. Na začátku každého kola se zarostlé otevřou a Dům nechá zarůst 3 z otevřených. Kdo na zarůstajícím poli stojí, dostane 1 zranění a odskočí na nejbližší volné pole. Cesta k otevřené brance ale vždy zůstane.', 'Branky mezi zahradami: dvě z nich Dům v přípravě zamkl, dají se vypáčit.', 'Monstra jsou vzhůru od začátku.'] },
   fire: { story: 'Mlýn na Černém potoce hoří a plameny se ženou přes statek k řece.', goal: 'Dostaňte aspoň dva lovce přes brod na pravém konci mapy.',
     how: ['Na konci každého kola se ohnivá fronta posune doprava. Slabě zvýrazněná pole chytnou na konci kola.', 'Lovec, který stojí na hořícím poli nebo do něj vstoupí, utrží 1 zranění, a znovu 1, když na něm skončí tah. Oheň ruší Tmu a pálí stejně i monstra (1 zranění).', 'Lovec, který leží v ohni, uhoří: ze scénáře je venku a nejde zvednout. Když už nemůžou utéct dva lovci, Dům vyhrál.', 'Brod jsou tři pole v plotě u řeky. Vstupem na ně lovec uteče.'] },
-  dawn: { story: 'Poslední noc v kostele svatého Rocha. Ze zvonice i z krypty lezou věci, které nesnáší světlo.', get goal() { return 'Vydržte do svítání (konec ' + ((S.G && S.G.maxRound) || 9) + '. kola) a mějte aspoň jednu svíci hořící.'; },
-    how: ['Pět velkých svící stojí v lodi kostela, na kůru a v sakristii. Monstrum, které na konci své aktivace stojí vedle hořící svíce a neútočilo, ji zhasne.', 'Svíci, vedle které stojí lovec (ne ležící), monstrum nezhasne. Lovec vedle zhaslé svíce ji za 1 akci znovu zapálí.', 'Padlí přisluhovači se na začátku kola zdarma vracejí oknem zvonice, vikýřem nebo z hrobek. Na začátku stojí monstra jen ve vnějších místnostech.'] },
+  dawn: { story: 'Poslední noc v kostele svatého Rocha. Ze zvonice i z krypty lezou věci, které nesnáší světlo.', get goal() { return 'Vydržte do svítání (konec ' + ((S.G && S.G.maxRound) || 12) + '. kola) a mějte aspoň jednu svíci hořící.'; },
+    how: ['Šest velkých svící stojí kolem oltáře v lodi kostela. Monstrum, které na konci své aktivace stojí vedle hořící svíce a neútočilo, ji zhasne.', 'Lovec vedle zhaslé svíce ji za 1 akci znovu zapálí.', 'Padlí přisluhovači se na začátku kola zdarma vracejí oknem zvonice, vikýřem nebo z hrobek. Na začátku stojí monstra jen ve vnějších místnostech.'] },
 };
 const GOAL_O = {
   ball: 'Ukryj Hraběte mezi tanečníky. Po odhalení ho chraň Maškarami a nech lovce běhat za stopami.',
@@ -18016,7 +18016,7 @@ const GOAL_O = {
   altar: 'Nedovol lovcům třikrát vylít svěcenou vodu na Krvavý oltář. Hlídej oltář a lov ty, kdo nesou vodu: když padnou, voda se rozlije. Mříže a páky neovládáš.',
   maze: 'Nepusť dva lovce z bludiště. V přípravě vyber, které dvě ze čtyř branek budou otevřené, a zamkni dvě branky mezi zahradami. Každou brankou ven projde jen jeden lovec, pak se navždy zavře a ty otevřeš jinou (otevřené jsou vždy dvě). Na začátku každého kola necháš zarůst 3 ze 20 živých průchodů (předchozí zarostlé se otevřou), ale cesta k otevřené brance musí vždy zůstat.',
   fire: 'Nepusť dva lovce přes brod. Zatarasi jim cestu, ať je oheň dožene. Monstra v ohni hoří taky (ohnivzdorná ne).',
-  get dawn() { return 'Zhasni všechny svíce dřív, než přijde svítání (konec ' + ((S.G && S.G.maxRound) || 9) + '. kola).' + ' Monstrum zhasne svíci, když na konci aktivace stojí vedle ní a neútočilo. Padlí přisluhovači se vracejí zdarma.'; },
+  get dawn() { return 'Zhasni všechny svíce dřív, než přijde svítání (konec ' + ((S.G && S.G.maxRound) || 12) + '. kola).' + ' Monstrum zhasne svíci, když na konci aktivace stojí vedle ní a neútočilo. Padlí přisluhovači se vracejí zdarma.'; },
 };
 const RULES_H = () => `<details class="brules"><summary>Základní pravidla</summary><ul><li>${S.G && S.G.scen.goal === 'dawn' ? 'Svítá na konci ' + S.G.maxRound + '. kola. Do té doby musí hořet aspoň jedna svíce.' : 'Máte ' + (S.G ? S.G.maxRound : 12) + ' kol, pak Dům vyhrává.'}</li><li>Útok: k10 + bonus karty − únik monstra. 5+ zasáhne, přirozená 10 je dvojnásobek.</li><li>Tma: −2 k útokům do ní i z ní, kdo v ní skončí tah, dostane 1 Strach.</li><li>Výhoda: dvě kostky, platí vyšší. Výhoda a nevýhoda se ruší.</li>${C.MAP.revealAll ? '' : '<li>Dveře otevřeš vstupem na ně (2 pohyby). Za nimi je tma a spící monstra.</li>'}<li>Padlý lovec ztrácí všechny stavy. Může v dalším tahu vstát sám (půl zdraví, 1 akce, Panika), nebo ho zvedne spoluhráč (bez Paniky). Kdo padne ve svém tahu, tomu tah hned končí. Kdo už v kole hrál a srazí ho jed nebo krvácení, nevstane.</li><li>Strach na úrovni odvahy = Panika rovnou do ruky. Paniku nejde odhodit při dobírání; zbavit se jí stojí 1 akci a odhození jedné další karty.</li><li>Únava: kdykoli zamícháš discard zpět do balíčku, dostaneš 1 Strach. Větší balíček (víc výbavy) = méně únavy.</li></ul></details>`;
 // v73: beta – krátké zadání na pergamenu (jen to nejnutnější; plná pravidla zůstávají sbalená)
@@ -18033,7 +18033,7 @@ const BRIEF_S = {
   altar: ['Oltář v klášteře sv. Benedikta krvácí.', 'Třikrát vylijte svěcenou vodu na Krvavý oltář.', ['Vodu nabereš u Svěcené kašny.', 'Páka I u kašny, páka II v troskách presbytáře.', 'Obě mříže = rovná cesta středem, skoro o polovinu kratší.', 'Když nositel padne, voda se rozlije.']],
   maze: ['Živé bludiště se za vámi zavřelo.', 'Utečte otevřenými brankami. Stačí dva.', ['Každou brankou projde jen jeden lovec.', 'Každé kolo zaroste 3 ze 20 živých průchodů.', 'Cesta ven vždy existuje.']],
   fire: ['Mlýn hoří a plameny se ženou k řece.', 'Dostaňte dva lovce přes brod vpravo.', ['Oheň postupuje každé kolo doprava.']],
-  dawn: ['Poslední noc v kostele sv. Rocha.', 'Vydržte do svítání s aspoň jednou hořící svící.', ['Svíci, u které stojí lovec, monstrum nezhasne.']],
+  dawn: ['Poslední noc v kostele sv. Rocha.', 'Vydržte do svítání s aspoň jednou hořící svící.', ['Lovec zhaslou svíci znovu zapálí za 1 akci.']],
 };
 // v93: výjimky bossfightu – vidí je lovci i Dům
 const BOSS_EXC = () => { const sc = S.G && S.G.scen; if (!sc || !(sc.noElite || sc.noThreat)) return ''; const L = [];
@@ -18153,8 +18153,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v210';
+const GAME_VER = 'v211';
 const CHANGELOG = [
+  ['v211 · 21. 12.', ['Do svítání: lovec stojící u svíce ji už nechrání – monstrum ji zhasne i tak. Mise má výchozích 12 kol.']],
   ['v210 · 21. 12.', ['Hřeben Banshee: monstra jsou vzhůru od začátku, jako v ostatních misích.', 'Banshee útočí jen na lovce pod vlivem výkřiku. Na začátku kola zakřičí, lovci do 3 polí dostanou +2 Strach a ikonu výkřiku, která platí do konce kola.']],
   ['v209 · 21. 12.', ['Hřeben Banshee: nová, větší mapa (26 × 21). Start dole uprostřed, Černé jezero s ostrovem jako rozcestí a čtyři hroby ve čtyřech rohových místnostech – každý je od startu přesně 20 kroků.', 'Vložením hřebenu do pravého hrobu mise nekončí: Banshee se stane smrtelnou (15 ♥) a úkolem je ji zabít. Mise má 12 kol.', 'Výkřik: lovci do 3 polí od Banshee dostanou +2 Strach a do konce kola jsou pod jeho vlivem (ikona nad nimi). Banshee může útočit jen na ně.']],
   ['v208 · 21. 12.', ['Boss fighty: skupiny monster mají stejný počet figurek jako jinde, jen jsou všechny základní. Elita ze základní sestavy i z vylepšení „Elita navíc“ se v boss fightu změní na obyčejné monstrum, takže o figurku nepřijdeš.']],
