@@ -109,7 +109,7 @@ kbd { font: 600 10px var(--f-body); border: 1px solid var(--line-2); border-radi
 
 /* ---------- mapa ---------- */
 #mapwrap { position: absolute; inset: 0; overflow: auto; background: #060508; display: grid; justify-content: start; align-content: start; }
-.mapfx { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: screen; will-change: transform; overflow: visible; }
+.mapfx { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: screen; overflow: visible; }
 .mapfx * { pointer-events: none !important; }
 .mapfx .l-light { mix-blend-mode: normal; }
 .fxph, .fxph * { animation: none !important; }
@@ -2403,7 +2403,7 @@ body.bui #menupop > label, body.bui #menupop > .pop-row { align-self: center; ju
 .bpar{fill:#e8c070;fill-opacity:.07;stroke:#e8c070;stroke-opacity:.38;stroke-width:1}
 .bdance-l rect{fill:#1a0c10;stroke:#e8c070;stroke-opacity:.6}.bdance-l text{font:700 9px var(--f-num,sans-serif);fill:#f3e0b0}
 .bclue path{fill:#f3d890;fill-opacity:.12;stroke:#f3d890;stroke-opacity:.6;stroke-dasharray:3 2}.bclue text{font:800 12px serif;fill:#f3d890}
-.bgr path{fill:#9cc8f0;fill-opacity:.1;stroke:#cfe8ff;stroke-opacity:.6;stroke-width:1.2}.bgr.tried{opacity:.5}.bgr .x{stroke:#d04040;stroke-width:2.2}
+.bgr path{fill:#9cc8f0;fill-opacity:.08;stroke:#d8f0ff;stroke-opacity:.9;stroke-width:1.6;filter:drop-shadow(0 0 3px #8cc8f0)}.bgr.tried{opacity:.5}.bgr .x{stroke:#d04040;stroke-width:2.2}
 .bwail{fill:none;stroke:#ff8a8a;stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:5 4}
 .blane{fill:#c02a1a;fill-opacity:.16;stroke:#ff6a4a;stroke-opacity:.4;stroke-width:.8;animation:blane 1.4s ease-in-out infinite alternate}
 .blane.stag{fill:#f0f0e0;stroke:#fff}
@@ -3492,9 +3492,10 @@ const MDEF = {
   hrobnik: { cat: 'hrbitov', name: 'Hrobníci', unit: 'Hrobník', eliteName: 'Kněz mrtvých', glyph: 'H', cost: 12, respawn: 3, eliteRespawn: 5, minions: { 2: 1, 3: 1, 4: 2 }, auraGrave: 3,
     base: { hp: 6, move: 3, range: 1, mod: 1, dmg: 3, fear: 0, evasion: 0, armor: 0, push: 1 }, elite: { hp: 9, range: 3, dmg: 2, fear: 1, push: 0, rite: true },
     text: 'Aura Pán hřbitova: všechna ostatní monstra do 3 polí mají +1 k útoku.', eliteText: 'Kněz mrtvých: 9♥, dosah 3, 2 dmg + 1 Strach. Akce Pohřební obřad: hned zvedne hrob do 3 polí.' },
-  banshee: { terror: 1, cat: 'hrbitov', boss: true, name: 'Banshee', unit: 'Plačka', eliteName: 'Banshee', glyph: 'B', cost: 21, respawn: 7, eliteRespawn: 14, minions: { 2: 2, 3: 2, 4: 2 }, flying: true, ghost: true, auraGrief: 2,
-    base: { hp: 6, move: 4, range: 3, mod: 1, dmg: 1, fear: 2, evasion: 1, armor: 0 }, elite: { hp: 14, range: 4, mod: 2, dmg: 2, fear: 2, evasion: 2, keen: true },
-    text: 'Poloboss. Létá. Aura Žal: lovcům do 2 polí nefungují karty snižující Strach.', eliteText: 'Banshee: 14♥, únik 2. Akce Kvílení: každý lovec v místnosti hodí k10 + odvaha − Strach; pod 5 dostane 2 Strach.' },
+  // v213: Banshee je jen boss mise Hřeben Banshee – žádné Plačky, žádné Kvílení ani aura z dob polobosse, není v kategorii Hřbitov
+  banshee: { cat: null, boss: true, name: 'Banshee', unit: 'Banshee', eliteName: 'Banshee', glyph: 'B', cost: 0, respawn: 0, eliteRespawn: 0, minions: { 2: 0, 3: 0, 4: 0 }, flying: true, ghost: true,
+    base: { hp: 15, move: 4, range: 4, mod: 2, dmg: 2, fear: 2, evasion: 2, armor: 0 }, elite: {},
+    text: 'Boss. Létá. Nesmrtelná, dokud hřeben neleží v pravém hrobě, pak 15♥. Na začátku kola zakřičí: lovci do 3 polí +2 Strach a jsou do konce kola pod vlivem výkřiku. Útočí jen na ně, na nositele hřebenu s výhodou.', eliteText: '' },
   // ---- Zahrada: šlahouny a jed ----
   kvety: { cat: 'zahrada', name: 'Masožravé květy', unit: 'Masožravý květ', eliteName: 'Královna rosnatek', glyph: 'f', cost: 6, respawn: 1, eliteRespawn: 3, minions: { 2: 3, 3: 4, 4: 5 }, immobile: true, scatter: true, vine: 1,
     base: { hp: 5, move: 0, range: 5, mod: 2, dmg: 2, fear: 0, evasion: 0, armor: 0 }, elite: { hp: 6, dmg: 3, poison: 1 },
@@ -7985,7 +7986,6 @@ function combInit(G) {
   G.comb = { graves: B.graves.map(x => x.slice()), real: null, zone: null, tried: [], holder: G.heroes[Math.floor(rng() * G.heroes.length)].id, wail: null, wails: 0, visUntil: -1 };
   const b = makeBoss(G, 'banshee', B.start, 'Banshee', bossHpFor(G), { flying: true, ghost: true }, {});
   b.immortal = true; b.awake = true; // v208: nesmrtelná, dokud hřeben neleží v pravém hrobě
-  if (G.scen.escort !== 0) addEscort(G, 'banshee', B.escort || B.start, G.scen.escort || 2, null, 'Plačka');
   for (const w of B.wisps || []) G.monsters.push(makeMonster('bludicka', w, false, false));
   if (B.herb) G.monsters.push(makeMonster('korenarka', B.herb, false, false));
   log(G, 'Hřeben Banshee nese ' + G.heroes.find(h => h.id === G.comb.holder).name + '.');
@@ -13490,7 +13490,7 @@ async function e11Floor() {
   for (const h of floorHexes) {
     const r = C.roomOf(h) || (C.DOOR_DEFS.find(d => C.eq(d.hex, h)) || { rooms: ['A'] }).rooms[0], rnd = envRng(h[0] * 131 + h[1] * 977 + 53), [x, y] = px(h);
     const m = e11Mat(h, r), im = I[m]; if (!im) continue; const wf = C.FURN_DEFS.find(f => f.icon === 'water' && C.eq(f.hex, h)), wet = !!wf, deep = wet && /Hlubok/.test(wf.name);
-    if (deep) { g.save(); envHexPath(g, x, y + 1.5, s + 3.2); g.clip(); patFill('s_f_pond', x - s - 4, y - s - 4, 2 * s + 8, 2 * s + 8, 0); const gr = g.createRadialGradient(x - 4, y - 3, 1, x, y, s + 4); gr.addColorStop(0, 'rgba(160,190,200,.18)'); gr.addColorStop(1, 'rgba(0,0,0,.15)'); g.fillStyle = gr; g.fillRect(x - s - 4, y - s - 4, 2 * s + 8, 2 * s + 8); if (rnd() < .5) { g.strokeStyle = 'rgba(190,215,220,.3)'; g.lineWidth = .7; g.beginPath(); g.ellipse(x + (rnd() - .5) * 12, y + (rnd() - .5) * 5, 4 + rnd() * 4, 1.4, 0, 0, 7); g.stroke(); } g.restore(); continue; }
+    if (deep) { g.save(); envHexPath(g, x, y + 1.5, s + 3.2); g.clip(); patFill('s_f_pond', x - s - 4, y - s - 4, 2 * s + 8, 2 * s + 8, 0); g.fillStyle = 'rgba(6,30,46,.55)'; g.fillRect(x - s - 4, y - s - 4, 2 * s + 8, 2 * s + 8); const gr = g.createRadialGradient(x - 5, y - 4, 1, x, y, s + 4); gr.addColorStop(0, 'rgba(130,190,220,.38)'); gr.addColorStop(.6, 'rgba(40,90,120,.12)'); gr.addColorStop(1, 'rgba(0,8,16,.3)'); g.fillStyle = gr; g.fillRect(x - s - 4, y - s - 4, 2 * s + 8, 2 * s + 8); g.strokeStyle = 'rgba(190,225,240,.45)'; g.lineWidth = .8; for (let i = 0; i < 2; i++) { g.beginPath(); g.ellipse(x + (rnd() - .5) * 14, y + (rnd() - .5) * 6, 3 + rnd() * 5, 1.2, 0, 0, 7); g.stroke(); } g.restore(); continue; } // v213: výraznější hluboká voda
     const av = envAvg[m] || [40, 44, 36];
     if (!wet) { envHexPath(g, x, y + 2.4, s); g.fillStyle = `rgb(${av.map(v => Math.round(v * .3)).join(',')})`; g.fill(); }
     g.save(); envHexPath(g, x, y + (wet ? 1.5 : 0), s); g.clip();
@@ -13516,6 +13516,12 @@ async function e11Floor() {
     g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(x, y + 1, 10, 5.5, 0, 0, 7); g.fill();
     const gr = g.createRadialGradient(x, y, 2, x, y, SIZE); gr.addColorStop(0, 'rgba(120,200,190,.22)'); gr.addColorStop(1, 'rgba(60,120,140,0)'); g.fillStyle = gr; g.fillRect(x - SIZE, y - SIZE, 2 * SIZE, 2 * SIZE);
     envSigil(g, x, y, sd); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; envSigil(g, x, y, sd); g.restore(); }
+  // v213: okolí mapy – hustý les, balvany a pařezy v prázdných rozích i za okrajem, ať mapa nepůsobí jako obdélník v prázdnu
+  { const near = h => C.roomOf(h) || C.neighbors(h).some(n => C.roomOf(n) || C.DOOR_DEFS.some(d => C.eq(d.hex, n)));
+    const OUT = [['n_spruce1', .55], ['n_spruce2', .55], ['n_beech', .5], ['s_deadtree', .5], ['m_deadtree', .5], ['n_boulders', .45], ['m_rocks', .5], ['n_stump', .45], ['n_fern', .7], ['n_bramble', .7], ['n_menhir', .4]];
+    for (let r = -1; r <= C.ROWS; r++) for (let c = -2; c <= C.COLS + 1; c++) { const h = [c, r]; if (near(h)) continue; const rnd = envRng(c * 9157 + r * 3571 + 11); if (rnd() > .62) continue;
+      const [n, sc] = OUT[Math.floor(rnd() * OUT.length)], sp = ES(n); if (!sp) continue; const [x, y] = px(h), k = EK * sc * (.85 + rnd() * .3);
+      drawS(n, x + (rnd() - .5) * 10, y - sp.h * k / 2 + sp.ay * k * .15, rnd() < .5, .92, sc * (.85 + rnd() * .3)); } }
   const mR = wx(Math.max(...C.ROOM_DEFS.map(r => r.k1))); patFill('s_f_peat', mR, wy(0) - 8, VW - mR, VH, .45);
   const zones = '';
   return `<image href="${cv.toDataURL()}" x="0" y="0" width="${VW}" height="${VH}" class="px"/>` + zones + `<path d="${C.FURN_DEFS.filter(f => f.kind === 'rough').map(f => pts(f.hex, SIZE - 3)).join('')}" fill="none" stroke="#e0f0e8" stroke-opacity=".14" stroke-width=".9" stroke-dasharray="2 2"/>`;
@@ -13531,12 +13537,19 @@ function e11WallH(xa, xb, row, h, roomId) {
 }
 function e11FenceH(xa, xb, row) {
   const yb = wy(row) + TW / 2 + 1; let s = `<rect x="${xa.toFixed(1)}" y="${(yb - 5).toFixed(1)}" width="${(xb - xa).toFixed(1)}" height="5" fill="#0a100c" opacity=".7"/>`;
-  for (let x = xa + 4; x < xb - 2; x += 13) { const r = hsh(Math.round(x), row * 7 + 5); s += envImg(r < .4 ? 's_reeds' : r < .75 ? 'n_fern' : r < .9 ? 'n_bramble' : 's_branches', x, yb + 1, r < .4 ? .55 : r < .9 ? .55 + r * .1 : .45); }
+  // v213: les místo řady keřů – mezi kapradím a rákosím stromy, balvany, pařezy a klády
+  const ACC = [['n_spruce1', .46], ['n_spruce2', .46], ['n_beech', .42], ['s_deadtree', .45], ['n_boulders', .42], ['m_rocks', .5], ['n_stump', .45], ['n_log', .48], ['n_menhir', .36], ['m_deadtree', .45]];
+  let next = xa + 10 + hsh(Math.round(xa), row * 3 + 1) * 18;
+  for (let x = xa + 4; x < xb - 2; x += 11) { const r = hsh(Math.round(x), row * 7 + 5);
+    if (x >= next && x < xb - 10) { const [n, sc] = ACC[Math.floor(hsh(Math.round(x), row * 11 + 9) * ACC.length)]; s += envImg(n, x, yb + 2, sc * (.9 + r * .25)); next = x + 24 + hsh(Math.round(x), row + 4) * 22; continue; }
+    s += envImg(r < .35 ? 's_reeds' : r < .7 ? 'n_fern' : r < .88 ? 'n_bramble' : 's_branches', x, yb + 1, r < .35 ? .5 : r < .88 ? .5 + r * .1 : .42); }
   return s;
 }
 function e11FenceV(k, ya, yb) {
   const X = wx(k), top = wy(ya), bot = wy(yb) + TW / 2; let s = `<path d="M${X} ${(top - 4).toFixed(1)}V${bot.toFixed(1)}" stroke="#0a100c" stroke-width="4" opacity=".75"/>`;
-  if (Math.round(ya * 6) % 3 === 0) { const r = hsh(Math.round(ya * 6), k * 5 + 3); s += envImg(r < .5 ? 's_reeds' : 'n_fern', X + (r - .5) * 3, bot, .45 + r * .12); }
+  { const r = hsh(Math.round(ya * 6), k * 5 + 3), q = Math.round(ya * 6) % 3; // v213: i svislé hranice – kameny, pařezy, mladé stromky
+    if (q === 0) s += envImg(r < .5 ? 's_reeds' : 'n_fern', X + (r - .5) * 3, bot, .45 + r * .12);
+    else if (q === 1 && r < .75) s += envImg(r < .25 ? 'n_spruce1' : r < .4 ? 'n_boulders' : r < .55 ? 'n_stump' : 'm_rocks', X, bot + 1, r < .25 ? .36 : r < .4 ? .36 : .42); }
   return s;
 }
 function e11DoorVariants(d) {
@@ -13557,8 +13570,11 @@ function e11Furn(f) {
   const n = e11FurnName(f); if (n === '') return ''; if (!n || !ES(n)) return null;
   const dy = envFurnDy(n);
   if (n === 's_reeds') return envImg(n, 9, dy - 2, .6);
-  let s = envImg(n, 0, dy, /^s_grave/.test(n) ? 1.05 : 1);
-  if (/^s_grave/.test(n)) s += `<ellipse cx="0" cy="${dy - 8}" rx="16" ry="7" fill="url(#e11graveG)" class="e11gl"/>`;
+  let s;
+  if (/^s_grave/.test(n)) { // v213: honosný hrob – pomník vzadu, rov s náhrobní deskou vpředu, lucerna; jemná záře místo vznášejícího se kříže
+    const i = Math.max(0, ((C.MAP.comb && C.MAP.comb.graves) || []).findIndex(g => C.eq(g, f.hex))), mon = ['m_angel', 's_cross', 'y_gs_goth', 'y_gs_celt'][i % 4], msc = [.86, .98, 1.12, 1.15][i % 4];
+    s = `<ellipse cx="0" cy="${dy - 6}" rx="20" ry="8" fill="url(#e11graveG)" class="e11gl" opacity=".55"/>` + envImg(mon, 2, dy - 12, msc) + envImg('s_slab', -1, dy + 1, .72) + envImg(n, 0, dy + 4, .98) + envImg('s_lantern', i % 2 ? -17 : 17, dy + 3, .5);
+  } else s = envImg(n, 0, dy, 1);
   if (f.spot) { const fx = envLootFx(n, dy); s += /^s_grave/.test(n) ? `<g transform="translate(0 ${dy}) scale(1.05) translate(0 ${-dy})">${fx}</g>` : fx; } // v179: zlatý obrys lootu
   return s;
 }
@@ -13571,9 +13587,9 @@ function e11Lights() {
     <radialGradient id="e11fogG"><stop offset="0" stop-color="#b4c4cc" stop-opacity=".3"/><stop offset=".6" stop-color="#8a9aa4" stop-opacity=".12"/><stop offset="1" stop-color="#6a7a84" stop-opacity="0"/></radialGradient>
     <radialGradient id="e11halo"><stop offset="0" stop-color="#e8f0f0" stop-opacity=".45"/><stop offset=".5" stop-color="#a8c0c8" stop-opacity=".14"/><stop offset="1" stop-color="#8aa0a8" stop-opacity="0"/></radialGradient>
     <linearGradient id="e11skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121c22"/><stop offset="1" stop-color="#3a4a50"/></linearGradient>`);
-  const gr = sv('g', { class: 'e11grade' }, `<rect x="-50" y="-50" width="${VW + 100}" height="${VH + 100}" fill="url(#e11gradeG)" style="mix-blend-mode:soft-light"/><rect x="-50" y="-50" width="${VW + 100}" height="${VH + 100}" fill="#0c1416" opacity=".18"/>`); gLight.before(gr);
-  let fog = ''; for (let i = 0; i < 18; i++) { const x = hsh(i, 51) * VW, y = wy(0) + hsh(i, 52) * (VH - wy(0)), r = 50 + hsh(i, 53) * 80;
-    fog += `<ellipse class="e10fog" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .3).toFixed(1)}" fill="url(#e11fogG)" style="animation-duration:${(24 + hsh(i, 54) * 30).toFixed(1)}s;animation-delay:-${(hsh(i, 55) * 40).toFixed(1)}s"/>`; }
+  const gr = sv('g', { class: 'e11grade' }, `<rect x="-50" y="-50" width="${VW + 100}" height="${VH + 100}" fill="url(#e11gradeG)" opacity=".5"/><rect x="-50" y="-50" width="${VW + 100}" height="${VH + 100}" fill="#0c1416" opacity=".18"/>`); gLight.before(gr);
+  let fog = ''; for (let i = 0; i < 12; i++) { const x = hsh(i, 51) * VW, y = wy(0) + hsh(i, 52) * (VH - wy(0)), r = 50 + hsh(i, 53) * 80;
+    fog += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .3).toFixed(1)}" fill="url(#e11fogG)" opacity=".7"/>`; }
   gLight.insertAdjacentHTML('afterbegin', `<g class="e11fogs">${fog}</g>`);
   const sk = [`<circle cx="${mx}" cy="${my - 20}" r="80" fill="url(#e11halo)"/>`, `<g opacity=".55">${envImg('n_moon', mx, my + 9, .75)}</g>`];
   for (let x = -10, i = 0; x < VW + 20; x += 24 + hsh(i, 61) * 14, i++) sk.push(envImg(hsh(i, 62) < .6 ? 'm_deadtree' : 's_deadtree', x, wy(0) - 40 + hsh(i, 63) * 10, .5 + hsh(i, 64) * .2));
@@ -16604,6 +16620,7 @@ function renderSetupWait() {
 }
 function applyZoom(keepCenter) {
   const wrap = $('#mapwrap'); if (!svg || !wrap.clientWidth) return;
+  if (S.zoom > maxZoom()) S.zoom = maxZoom();
   const cx = (wrap.scrollLeft - S.padX + wrap.clientWidth / 2) / Math.max(1, svg.clientWidth), cy = (wrap.scrollTop - S.padY + wrap.clientHeight / 2) / Math.max(1, svg.clientHeight);
   const w = Math.round(wrap.clientWidth * S.zoom);
   svg.style.width = w + 'px'; svg.style.height = Math.round(w * VH / VW) + 'px';
@@ -16612,7 +16629,9 @@ function applyZoom(keepCenter) {
   if ($('#zoomlbl')) $('#zoomlbl').textContent = Math.round(S.zoom * 100) + ' %';
   fxPos();
 }
-function setZoom(z) { S.zoom = Math.min(3, Math.max(1, Math.round(z * 4) / 4)); S.zoomHold = performance.now() + 450; applyZoom(true); }
+// v213: strop přiblížení podle skutečných pixelů – příliš velká vrstva mapy na grafické kartě zčerná
+function maxZoom() { const wrap = $('#mapwrap'), dpr = window.devicePixelRatio || 1, w = (wrap && wrap.clientWidth) || 1600, LIM = 7000; return Math.max(1, Math.min(3, LIM / (w * dpr), LIM / (w * (VH / VW) * dpr))); }
+function setZoom(z) { S.zoom = Math.min(maxZoom(), Math.max(1, Math.round(z * 4) / 4)); S.zoomHold = performance.now() + 450; applyZoom(true); }
 function centerOn(hex, smooth) {
   const wrap = $('#mapwrap'); if (!svg) return false;
   const k = svg.clientWidth / VW, [x, y0] = px(hex), y = y0 - 22;
@@ -16636,7 +16655,7 @@ function initPanZoom() {
     e.preventDefault();
     const r = wrap.getBoundingClientRect(), mx = (e.clientX - r.left) / Z(), my = (e.clientY - r.top) / Z();
     const fx = (wrap.scrollLeft - S.padX + mx) / svg.clientWidth, fy = (wrap.scrollTop - S.padY + my) / svg.clientHeight;
-    const z = Math.min(3, Math.max(1, (S.zoomT || S.zoom) * (e.deltaY < 0 ? 1.12 : 0.89)));
+    const z = Math.min(maxZoom(), Math.max(1, (S.zoomT || S.zoom) * (e.deltaY < 0 ? 1.12 : 0.89)));
     if (z === (S.zoomT || S.zoom)) return;
     // v93: během točení kolečkem jen CSS zvětšení (bez přerastrování mapy = bez blikání); skutečná velikost až po zastavení
     if (!S.zoomT) S.zoomP = { fx, fy, mx, my, ox: wrap.scrollLeft - S.padX + mx, oy: wrap.scrollTop - S.padY + my }; S.zoomT = z; perfMark('zoom');
@@ -16644,7 +16663,7 @@ function initPanZoom() {
     for (const el of [svg, fxSvg]) if (el) { el.style.willChange = 'transform'; el.style.transformOrigin = to; el.style.transform = tf; } // v179: obě vrstvy jako kompozitní – škálují stejnou bitmapu, nebliká
     clearTimeout(S.zoomTm);
     S.zoomTm = setTimeout(() => { const P = S.zoomP; S.zoom = S.zoomT; S.zoomT = 0;
-      for (const el of [svg, fxSvg]) if (el) { el.style.transform = ''; el.style.transformOrigin = ''; if (el === svg) el.style.willChange = ''; }
+      for (const el of [svg, fxSvg]) if (el) { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = ''; } // v213: i efektová vrstva – trvalá obří kompozitní vrstva vedla k černé obrazovce
       applyZoom(false); wrap.scrollLeft = S.padX + P.fx * svg.clientWidth - P.mx; wrap.scrollTop = S.padY + P.fy * svg.clientHeight - P.my; S.zoomHold = performance.now() + 450; }, 160);
   }, { passive: false });
   // v90: prostřední tlačítko = znamení (zablokujeme i automatické posouvání prohlížeče)
@@ -16723,13 +16742,13 @@ function bossTop(G) {
     let holes = liveHeroesUI(G).map(h => { const [x, y] = px(h.pos); return `<ellipse cx="${x}" cy="${y - 10}" rx="${R}" ry="${R * KY * 1.1}" fill="url(#bfog-h)"/>`; }).join('');
     const k = G.monsters.find(m => m.type === 'korenarka'); if (k) { const [x, y] = px(k.pos); holes += `<ellipse cx="${x}" cy="${y - 10}" rx="${rH}" ry="${rH * KY * 1.1}" fill="url(#bfog-h)"/>`; }
     o += `<defs><radialGradient id="bfog-h"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="bfog-m"><rect x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" fill="#fff"/>${holes}</mask></defs>`;
-    if (env11On()) { let w = ''; for (let i = 0; i < 14; i++) { const x = hsh(i, 71) * VW, y = wy(0) + hsh(i, 72) * (VH - wy(0)), r = 70 + hsh(i, 73) * 90; w += `<ellipse class="e10fog" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .32).toFixed(1)}" fill="url(#e11wispG)" style="animation-duration:${(20 + hsh(i, 74) * 24).toFixed(1)}s;animation-delay:-${(hsh(i, 75) * 30).toFixed(1)}s"/>`; }
-      o += `<g mask="url(#bfog-m)" class="e11fog"><rect x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" fill="#26323a" opacity="${hv ? .82 : .5}"/><g opacity="${hv ? 1 : .8}">${w}</g></g>`; }
-    else o += `<rect class="bfog" x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" mask="url(#bfog-m)" opacity="${hv ? .78 : .45}"/>`;
+    // v213: slabší a nehybná mlha – mapa musí jít číst, animace zbytečně zatěžovala vykreslování
+    if (env11On()) { let w = ''; for (let i = 0; i < 10; i++) { const x = hsh(i, 71) * VW, y = wy(0) + hsh(i, 72) * (VH - wy(0)), r = 70 + hsh(i, 73) * 90; w += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .32).toFixed(1)}" fill="url(#e11wispG)"/>`; }
+      o += `<g mask="url(#bfog-m)" class="e11fog"><rect x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" fill="#26323a" opacity="${hv ? .48 : .28}"/><g opacity="${hv ? .7 : .5}">${w}</g></g>`; }
+    else o += `<rect class="bfog" x="-200" y="-200" width="${VW + 400}" height="${VH + 400}" mask="url(#bfog-m)" opacity="${hv ? .5 : .3}"/>`;
     // v210: lovci pod vlivem výkřiku (do konce kola) – jen na ně může Banshee útočit
     for (const h of G.heroes) if (C.combWailed(G, h) && !h.escaped) { const [x, y] = px(h.pos), up = C.combHolder(G) === h && !G.comb.buried ? 78 : 62;
       o += `<g class="bwail-ic" transform="translate(${x},${y - up})"><title>Pod vlivem výkřiku – Banshee na tohoto lovce může toto kolo útočit</title><circle r="8.5" fill="#0c1820" stroke="#bfe0f0" stroke-width="1.2"/><path d="M-4 -3.2q2.6 3.2 0 6.4M-0.6 -5q4 5 0 10M2.8 -6.6q5.4 6.6 0 13.2" fill="none" stroke="#d8f4ff" stroke-width="1.3" stroke-linecap="round"/></g>`; }
-    G.comb.graves.forEach((g, i) => { const [x, y] = px(g), tr = G.comb.tried.includes(i); o += `<g class="bgr-top${tr ? ' tried' : ''}" transform="translate(${x},${y - 20})"><path d="M0 -9v16M-5 -4h10"/>${tr ? '<path class="x" d="M-6 -6L6 6M6 -6L-6 6"/>' : ''}</g>`; });
     const hd = G.comb.buried ? null : C.combHolder(G);
     if (hd && !hd.escaped) {
       const [x, y] = px(hd.pos), s = C.combSense(G);
@@ -16937,6 +16956,9 @@ function monSum(t) {
   const canAct = S.mode && S.mode.type === 'olStep' && S.mode.phase === 'activation' && S.mode.groups.includes(t);
   const status = !ms.length ? 'eliminováno' : hv ? (shownMs.length ? 'vidíš ' + shownMs.length : 'teď nevidíš') : ms.length + '/' + C.groupSize(t) + ' · ' + (act ? 'aktivována' : awake ? 'bdí' : 'spí');
   const ab = (list) => (list || []).map(([ic, tip]) => `<span class="ms-ab" title="${esc(tip)}">${A.icon(ic)}</span>`).join('');
+  { const b = G.comb && C.bossOf(G); if (b && b.type === t) { // v213: Banshee – skutečné hodnoty bosse
+    const st = C.stats(b), stt = (b.immortal ? 'nesmrtelná' : b.hp + '/' + st.hp + ' ♥') + ' · útočí jen na lovce pod vlivem výkřiku';
+    return `<div class="msum" data-mon="${t}" role="button" tabindex="0" title="Klikni pro detail"><span class="ms-mini">${monPortrait(t, true)}<b>1</b></span><div class="ms-head"><b>Banshee</b><small>${stt}</small></div><div class="ms-row el"><span class="ms-p">${monPortrait(t, true)}</span><span class="ms-n"></span><span class="ms-st">${statRow(st, true, t)}</span></div></div>`; } }
   { const w = G.hunt && C.bossOf(G); if (w && w.type === t) { // v99: vlkodlak – skutečné hodnoty bosse, žádný obecný řádek skupiny
     const st = C.stats(w), stt = w.human ? 'hajný · Dům ho neovládá · odstrč ho do pasti (−15)' : 'vlk · 2 akce po každém lovci · pohyb 2 · útočí i na sousedy cíle';
     return `<div class="msum" data-mon="${t}" role="button" tabindex="0" title="Klikni pro detail"><span class="ms-mini">${monPortrait(t, !w.human)}<b>1</b></span><div class="ms-head"><b>${esc(w.nm || 'Vlkodlak')}</b><small>${stt} · ${w.hp}/${st.hp} ♥</small></div><div class="ms-row el"><span class="ms-p">${monPortrait(t, !w.human)}</span><span class="ms-n"></span><span class="ms-st">${statRow(st, true, t)}</span></div></div>`; } }
@@ -17250,6 +17272,14 @@ function ballDetailHTML() {
     <div class="dlg-btns"><button class="btn primary" id="detclose">Zavřít</button></div></div>`;
 }
 // v99b: detail vlkodlaka v Divokém honu – jen pravidla tohoto scénáře
+function combDetailHTML() {
+  const G = S.G, b = C.bossOf(G), st = C.stats(b), t = b.type, li = (x, y) => `<li><b>${x}</b> ${y}</li>`;
+  return `<div class="dialog wide mdet"><p class="eyebrow">Boss · Hřeben Banshee</p><h2>Banshee</h2>
+    <p class="muted">${b.immortal ? 'Nesmrtelná – hřeben ještě neleží v pravém hrobě' : b.hp + ' / ' + st.hp + ' ♥ · kletba je zlomená, lze ji zabít'}</p>
+    <div class="md-half el"><div class="md-p">${monPortrait(t, true)}</div><div class="md-b"><p class="eyebrow">boss</p><h3>Banshee</h3>${statRow(st, true, t)}
+      <ul class="md-ab">${li('Létá:', 'přelétá vodu, překážky i figurky.')}${li('Výkřik (začátek kola):', 'lovci do ' + C.combZoneR(G) + ' polí dostanou +2 Strach a do konce kola jsou pod vlivem výkřiku.')}${li('Útok:', 'jen na lovce pod vlivem výkřiku; na nositele hřebenu s výhodou, dokud hřeben neleží v hrobě.')}${li('Nesmrtelná:', 'dokud hřeben neleží v pravém hrobě. Pak má ' + st.hp + ' ♥.')}</ul></div></div>
+    <div class="dlg-btns"><button class="btn primary" id="detclose">Zavřít</button></div></div>`;
+}
 function huntDetailHTML() {
   const G = S.G, w = C.bossOf(G), H = G.hunt, st = C.stats(w), t = w.type;
   const li = (b, x) => `<li><b>${b}</b> ${x}</li>`;
@@ -17264,6 +17294,7 @@ function huntDetailHTML() {
 function monDetailHTML(t) {
   if (S.G && S.G.ball && (t === 'upir' || t === 'tanecnik')) return ballDetailHTML();
   if (S.G && S.G.hunt && C.bossOf(S.G) && C.bossOf(S.G).type === t) return huntDetailHTML();
+  if (S.G && S.G.comb && C.bossOf(S.G) && C.bossOf(S.G).type === t) return combDetailHTML();
   const d = C.MDEF[t], G = S.G;
   const half = elite => { const st = C.stats({ type: t, elite }); return `<div class="md-half${elite ? ' el' : ''}"><div class="md-p">${monPortrait(t, elite)}</div><div class="md-b"><p class="eyebrow">${elite ? (d.lieutenant ? 'poručík' : '★ elita') : d.lieutenant ? 'poručík' : 'přisluhovač'}</p><h3>${esc(elite ? d.eliteName : d.unit)}</h3>${S.G && S.G.grpUp && S.G.grpUp[t] && !elite ? `<p class="grp-chip">Vylepšeno: ${esc(grpBadge(t, S.G.grpUp[t]))}</p>` : ''}<div class="ms-st big">${statRow(st, elite, t)}</div>${elite ? (d.eliteAbil && d.eliteAbil.length ? '<p class="mab-h">Navíc u elity</p>' : '') + abilHTML(d.eliteAbil, d.eliteText) : abilHTML(d.abil, d.text)}</div></div>`; };
   return `<div class="dialog wide mdet"><p class="eyebrow">Skupina monster</p><h2>${esc(d.name)}</h2>
@@ -18153,8 +18184,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v212';
+const GAME_VER = 'v213';
 const CHANGELOG = [
+  ['v213 · 21. 12.', ['Přibližování mapy: strop podle rozlišení obrazovky a bez trvalé obří grafické vrstvy – při prudkém zoomu už obrazovka nemá padat do černé.', 'Hřeben Banshee: slabší a nehybná mlha, výraznější voda, honosnější hroby (pomník, náhrobní deska, lucerna) bez vznášejícího se kříže, výraznější obrys hexu hrobu.', 'Hřeben Banshee: hranice místností a okolí mapy jsou les – stromy, balvany, pařezy a klády.', 'Karta Banshee: jen boss – žádné Plačky, Kvílení ani aura Žal, nepatří do kategorie Hřbitov. Nový detail bosse.']],
   ['v212 · 21. 12.', ['Všechny mise mají jednotně 12 kol (Zatopené kanály měly 10).']],
   ['v211 · 21. 12.', ['Do svítání: lovec stojící u svíce ji už nechrání – monstrum ji zhasne i tak. Mise má výchozích 12 kol.']],
   ['v210 · 21. 12.', ['Hřeben Banshee: monstra jsou vzhůru od začátku, jako v ostatních misích.', 'Banshee útočí jen na lovce pod vlivem výkřiku. Na začátku kola zakřičí, lovci do 3 polí dostanou +2 Strach a ikonu výkřiku, která platí do konce kola.']],
