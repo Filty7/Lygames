@@ -4328,9 +4328,9 @@ let GRP_UP = {};
 function setGrpUp(u) { GRP_UP = u || {}; }
 const grpUp = t => (GRP_UP && GRP_UP[t]) || {};
 // Elita navíc (kampaň): +1 elita k základní sestavě (skupina je o 1 větší)
-// v93: bossfight bez elit – skupiny (kromě bosse) nemají elitu a jsou o ni menší
+// v93: bossfight bez elit; v208: počet figurek zůstává stejný, jen jsou všechny základní (i přes „Elita navíc“)
 let NOELITE = false; const noEl = t => NOELITE && !MDEF[t].boss && !MDEF[t].lieutenant && !MDEF[t].object;
-const groupSize = t => 1 + MDEF[t].minions[NH] + (MDEF[t].lieutenant || MDEF[t].object ? 0 : (grpUp(t).plus || 0)) - (noEl(t) ? 1 : 0);
+const groupSize = t => 1 + MDEF[t].minions[NH] + (MDEF[t].lieutenant || MDEF[t].object ? 0 : (grpUp(t).plus || 0));
 // v196: „Elita navíc“ povýší jednoho přisluhovače na elitu (skupina nemá figurku navíc)
 const maxElites = t => noEl(t) ? 0 : MDEF[t].lieutenant ? 0 : Math.min(1 + (grpUp(t).elite || 0), 1 + MDEF[t].minions[NH] + (grpUp(t).plus || 0));
 const eliteFull = (G, t) => G.monsters.filter(m => m.type === t && m.elite).length >= maxElites(t);
@@ -18012,7 +18012,7 @@ const BRIEF_S = {
 };
 // v93: výjimky bossfightu – vidí je lovci i Dům
 const BOSS_EXC = () => { const sc = S.G && S.G.scen; if (!sc || !(sc.noElite || sc.noThreat)) return ''; const L = [];
-  if (sc.noElite) L.push('Skupiny monster nemají elitní monstrum.');
+  if (sc.noElite) L.push('Všechna monstra ve skupinách jsou základní – žádné elity, ani z vylepšení „Elita navíc“. Počet figurek zůstává.');
   if (sc.noThreat) L.push('Dům nedostává na začátku kola Hrozbu.');
   return `<div class="bb-exc"><span>Výjimka bossfightu</span><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul></div>`; };
 const briefB = (sub, goal, tips) => `<div class="bbrief"><p class="bb-story">${sub}</p><div class="bb-goal"><span>Cíl</span>${goal}</div>${BOSS_EXC()}${tips.length ? `<ul class="bb-tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`;
@@ -18128,8 +18128,9 @@ function initFullscreen() {
 }
 // tlačítka zvuku: v liště hry i v hlavním menu (v61) ukazují stejný stav
 // v190: verze a change log v hlavním menu
-const GAME_VER = 'v207';
+const GAME_VER = 'v208';
 const CHANGELOG = [
+  ['v208 · 21. 12.', ['Boss fighty: skupiny monster mají stejný počet figurek jako jinde, jen jsou všechny základní. Elita ze základní sestavy i z vylepšení „Elita navíc“ se v boss fightu změní na obyčejné monstrum, takže o figurku nepřijdeš.']],
   ['v207 · 8. 12.', ['Karty výběru misí (menu i kampaň) mají jednotný vzhled: stejná velikost, znak místa, název nejvýš na dva řádky, jednořádkové shrnutí a skupiny monster zarovnané dole, bez čísel. Boss fighty mají honosnější krvavé rámování.']],
   ['v206 · 8. 12.', ['Znaky míst i ve výběru jednotlivé mise a boss fightů v menu. Výběr v kampani bez popisků oblasti; u odehraných misí je výrazný pruh, kdo vyhrál, a pořadí na znaku.', 'V menu vlevo dole tlačítko „Přehrát intro“ (test misí odebrán).']],
   ['v205 · 8. 12.', ['Kampaň: nový výběr misí podle mapy panství. Mise leží ve dvou okruzích (Venku a Dole) propojených přechody. Vítěz vybírá ze dvou nejbližších neodehraných misí, ideálně jedna zůstává ve stejném okruhu a druhá vede přes přechod. Žádná mise se v kampani neopakuje.', 'Boss fight se nabízí podle toho, kde se odehrály poslední 3 mise: venku Banshee nebo Vlkodlak, dole Troll nebo Hrabě. Vybírá dál strana, která prohrává.', 'Scénáře v kampani mají znaky míst a ukazují oblast a vztah k místu, kde zrovna jste.']],
