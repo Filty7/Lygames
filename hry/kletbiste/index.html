@@ -1699,14 +1699,15 @@ function hud(C,s,t){
   const w=view.w,h=view.h,u=clamp(w/1400,.62,1.15),mine=s.p.find(p=>p[0]===C.id),b=mask&&C.me?C.me:s.me;
   if(FX.hurt>.03){const G=g.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,Math.max(w,h)*.62);G.addColorStop(0,'rgba(150,20,10,0)');G.addColorStop(1,`rgba(150,20,10,${FX.hurt*.5})`);g.fillStyle=G;g.fillRect(0,0,w,h)}
   // skóre: můj tým vlevo; životy a mana vlevo dole
-  const S=view.side,N3=C.teams>2,pw=S?Math.min(view.x-36,300):Math.min(w*(N3?.29:.36),330),num=(v,d)=>v.toFixed(d).replace('.',',');
+  const S=view.side,N3=C.teams>2,pw=S?Math.min(view.x-36,300):Math.min(w*.36,330),num=(v,d)=>v.toFixed(d).replace('.',',');
   const box=(x,y,bw,bh,f,c,r)=>{ // ukazatel v tenkém zlatém rámečku se špičkami
     g.fillStyle='#07080c';g.fillRect(x-3,y-3,bw+6,bh+6);f=bw*clamp(f,0,1);const X=r?x+bw-f:x;g.fillStyle=c;g.fillRect(X,y,f,bh);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(X,y,f,bh*.28);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(X,y+bh*.72,f,bh*.28);
     g.strokeStyle='#8d7748';g.lineWidth=1.5;g.strokeRect(x-3.5,y-3.5,bw+7,bh+7);g.fillStyle='#b39a62';for(const q of[x-3.5,x+bw+3.5]){g.beginPath();g.moveTo(q-6,y+bh/2);g.lineTo(q,y+bh/2-6);g.lineTo(q+6,y+bh/2);g.lineTo(q,y+bh/2+6);g.fill()}};
   if(S)for(const x of[0,view.x+W*view.s])panel(x+5,5,view.x-10,h-46);
   const lab=(s,x,y,z,c,al,ff)=>{g.font=`800 ${z}px ${ff||F}`;g.textAlign=al;g.fillStyle=c;g.fillText(s,x,y)};
-  for(let n=0;n<C.teams;n++){
-    const side=n?1:0,Y=S&&n>1?Math.min(290,h*.36):0,tm=(C.team+n)%C.teams,al=side?'right':'left',x=S?(view.x-pw)/2+(side?view.x+W*view.s:0):N3&&n===1?(w-pw)/2:side?w-pw-18:18,e=side?x+pw:x;
+  const PW=pw;
+  for(let n=0;n<C.teams;n++){ // můj tým vždy vlevo, soupeři vždy vpravo
+    const side=n?1:0,pw=S||!N3?PW:Math.min(w*(n?.23:.32),n?250:330),Y=S&&n>1?Math.min(290,h*.36):0,tm=(C.team+n)%C.teams,al=side?'right':'left',x=S?(view.x-pw)/2+(side?view.x+W*view.s:0):side?w-18-pw-(N3&&n===1?pw+22:0):18,e=side?x+pw:x;
     const hot=s.sc[tm]>=GOAL*.9&&s.ph!=='match',bl=hot?(calm?.6:.5+.5*Math.sin(t*9)):0,bc=bl>.5?LITE[tm]:COL[tm]; // 90+ bodů: ukazatel bliká
     if(S){lab(teamName(tm),x+pw/2,Y+72,30,COL[tm],'center',FT);lab(num(s.sc[tm],1),x+pw/2,Y+142,72,hot?bc:'#f3ead2','center',FT);if(hot){g.save();g.shadowColor=COL[tm];g.shadowBlur=8+22*bl;box(x+14,Y+164,pw-28,14,s.sc[tm]/GOAL,bc,side);g.restore()}else box(x+14,Y+164,pw-28,14,s.sc[tm]/GOAL,COL[tm],side);
       const own=s.o.filter(o=>o[0]===tm).length;lab(own?`+${num(own*PTS,2)} za sekundu`:'žádný kruh',x+pw/2,Y+206,18,'#a59c86','center');const dw=Math.min(pw*.8,220);g.drawImage(A.delic,x+pw/2-dw/2,Y+218,dw,dw*A.delic.height/A.delic.width)}
