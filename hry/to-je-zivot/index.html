@@ -200,6 +200,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .win{position:absolute;top:0;bottom:0;background:rgba(93,134,168,.13);border:2.5px dashed var(--accent);border-radius:7px}
 .win span{position:absolute;top:4px;left:4px;z-index:3;background:var(--ink);color:var(--paper);font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .prev{position:absolute;top:5px;bottom:5px;border-radius:5px;border:3px dashed var(--ink);opacity:.85}
+.prev.no{border-color:#C8352C;background:repeating-linear-gradient(45deg,rgba(200,53,44,.28) 0 5px,rgba(255,240,236,.55) 5px 10px)!important;animation:shake .35s}
+.seg.full{box-shadow:0 0 0 3px #E2564E,0 0 12px 3px rgba(226,86,78,.75);z-index:40!important;animation:fullP .7s ease-in-out infinite}
+.seg.fullhit{animation:shake .35s 2}
+@keyframes fullP{50%{box-shadow:0 0 0 2px #E2564E,0 0 4px 1px rgba(226,86,78,.4)}}
 .axis{position:relative;height:18px;margin-top:4px}
 .axis span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
 .axis span.big{color:var(--ink)}
@@ -3201,6 +3205,9 @@ document.querySelectorAll('[data-stat]').forEach(el=>{el.addEventListener('point
 /* ============ DRAG & DROP ============ */
 let D=null;
 function winPieces(c){if(c.any)return [[0,24]];const a=c.win[0],b=c.win[1];return b<=24?[[a,b-a]]:[[a,24-a],[0,b-24]]}
+const MAX_STACK=3; // dobrovolně max 3 karty přes sebe (nemoci se nepočítají)
+function stackBlockers(st,h,skip){const bl=new Set();for(let i=0;i<h;i++){const s=(st+i)%24;const on=S.placed.filter(p=>!p.ev&&p!==skip&&slotsOf(p).includes(s));if(on.length>=MAX_STACK)on.forEach(p=>bl.add(p))}return bl}
+function markFull(bl,cls='full'){layerEl.querySelectorAll('.seg.'+cls).forEach(x=>x.classList.remove(cls));for(const p of bl||[])layerEl.querySelectorAll(`.seg[data-uid="${p.uid}"]`).forEach(x=>{x.classList.remove(cls);void x.offsetWidth;x.classList.add(cls)})}
 function startDrag(e,d){if(S.space){toast('Jsi ve vesmíru. Tady se nic jiného dělat nedá.');return}if(S.prison&&d.offer&&!d.offer.card.prison){toast('Ve vězení toho moc dělat nejde.');return}
   
   D={...d,x0:e.clientX,y0:e.clientY,moved:false,target:null};
@@ -3218,12 +3225,15 @@ function onDragMove(e){if(!D)return;moveGhost(e);
   const r=track.getBoundingClientRect(),prev=dl.querySelector('.prevs');
   const inside=e.clientX>=r.left-24&&e.clientX<=r.right+24&&e.clientY>=r.top-70&&e.clientY<=r.bottom+50;
   if(inside){const slot=clamp(Math.floor((e.clientX-r.left)/r.width*24),0,23);const start=fitStart(D.card,D.h,slot-D.grab);
-    D.target=start;prev.innerHTML=piecesOf(start,D.h).map(([s,l])=>`<div class="prev" style="left:calc(${s/24*100}% + 2px);width:calc(${l/24*100}% - 4px);background:${bgOf(D.card.cats)}"></div>`).join('');
-    setGhost(`${clk(start)}:00–${clk(start+D.h)}:00`)}
-  else{D.target=null;prev.innerHTML='';if(D.src==='tl'&&D.moved)setGhost('Ukončit',true);else setGhost(`${D.h} h`)}}
+    const bl=stackBlockers(start,D.h,D.src==='tl'?D.p:null);D.blocked=bl.size?bl:null;markFull(bl);
+    D.target=start;prev.innerHTML=piecesOf(start,D.h).map(([s,l])=>`<div class="prev ${bl.size?'no':''}" style="left:calc(${s/24*100}% + 2px);width:calc(${l/24*100}% - 4px);background:${bgOf(D.card.cats)}"></div>`).join('');
+    setGhost(`${clk(start)}:00–${clk(start+D.h)}:00`,bl.size>0)}
+  else{D.target=null;D.blocked=null;markFull(null);prev.innerHTML='';if(D.src==='tl'&&D.moved)setGhost('Ukončit',true);else setGhost(`${D.h} h`)}}
 function onDragUp(){
   removeEventListener('pointermove',onDragMove);removeEventListener('pointerup',onDragUp);removeEventListener('pointercancel',onDragUp);
-  const d=D;D=null;d.ghost.remove();dl.innerHTML='';if(d.el)d.el.classList.remove('dragsrc');
+  const d=D;D=null;d.ghost.remove();dl.innerHTML='';if(d.el)d.el.classList.remove('dragsrc');markFull(null);
+  if(d.blocked&&d.target!=null){const bl=d.blocked;if(d.src==='tl')layerEl.querySelectorAll(`.seg[data-uid="${d.p.uid}"]`).forEach(x=>x.classList.remove('dragging'));
+    markFull(bl,'fullhit');for(const p of bl)layerEl.querySelectorAll(`.seg[data-uid="${p.uid}"]`).forEach(x=>{x.classList.add('full');setTimeout(()=>x.classList.remove('full','fullhit'),900)});sfx('remove');return}
   if(d.src==='offer'){if(d.target!=null&&S.offers.includes(d.o)){removeOffer(d.o,false);
       S.placed.push({uid:++uidC,card:d.card,start:d.target,h:d.h,z:++zC,yrsLeft:d.o.yrsLeft??(d.card.yrs||null),self:d.o.self,since:S.age});freshUid=uidC;sfx('place');
       if(d.card.cats.includes('P')&&d.card.money>0)S.hadJob=true;
@@ -3295,8 +3305,9 @@ function toast(t,kind=''){t=gtxt(t);const box=$('#toasts');const el=document.cre
   box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.classList.add('out'),7000);setTimeout(()=>el.remove(),8600)}
 function showOverlay(h,wide){const o=$('#ov');o.innerHTML=`<div class="card box ${wide?'wide':''}">${gtxt(h)}</div>`;o.hidden=false}
 function hideOverlay(){$('#ov').hidden=true;$('#ov').classList.remove('title')}
-const VER='0.36';
+const VER='0.37';
 const NOTES=[
+ ['0.37','29. 12. 2026',['Přes sebe jdou dobrovolně dát nanejvýš tři karty. Když zkusíš čtvrtou, karty, které jsou v cestě, se rozsvítí červeně a karta se nepoloží. Nemoci se do limitu nepočítají.']],
  ['0.36','14. 11. 2026',['Výraznější hvězdičky a křížky u dovedností i u toho, co tě baví a nebaví.','Nová tlačítka vlevo i nové cíle se zvětší a zavrtí, pak ještě chvíli občas zatřepou.']],
  ['0.35','14. 11. 2026',['Závislosti se časem samy hojí, když jim nepodléháš. Workoholismus: 9+ hodin práce denně přidává trochu štěstí, ale závislost roste; 8 hodin a méně stresuje, ale pomalu povoluje. Terapie pomáhají, při velkém pracovním nasazení ale jen málo.','Sabatikl se nabízí až při workoholismu nad 75 %.','Nový spodní panel: zdraví a energie ve dvou řadách, stres vedle, pole pro cíle, větší dovednosti s barevným přechodem podle úrovně a hvězdičky/křížky u toho, co tě baví a nebaví.','Nová tlačítka a kartičky blikají, varování blikají červeně, milníky věku (5, 10, 15, 18, 20…) se ukážou nahoře.','Animace splněných a nesplněných cílů, vypadávání karet z rozvrhu (vyhazov, konec školky, uzdravení), upozornění na novou nemoc.','Partner, děti, auto i pronájem občas promluví v bublině. Nájemník může přestat platit nebo odejít – vyhoď ho, počkej, nebo hledej nového.']],
  ['0.34','8. 11. 2026',['121 nových karet: dotažené krátké cesty (chirurgie, kyberbezpečnost, klasická hudba, veterina, programování, káva, bary, tetování, balet, moře, úřad a další).','Nové směry: kapela s kamarády, skauti, vynálezce, stěhování za prací a zpátky, pád na dno a návrat, duchovní cesta, senioři.']],
