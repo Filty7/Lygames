@@ -2609,7 +2609,7 @@ function newLife(){
     th:[0,1,2,3].map(()=>Object.fromEntries(CK.map(k=>[k,0]))),
     mot:{},motChance:0.04,placed:[],offers:[],recent:[],qol:parents,parents,movedOut:false,qolLock:0,
     spawnT:1.5,second:true,pension:0,dead:false,flags:{},peakMoney:0,monthly:0,trend:{en:0,hp:0,st:0},R:null,log:[],maxH:100,
-    hist:[],taken:[],ills:0,nightMix:0,hadJob:false,movedAt:null,bd:{},gender:(S&&S.gender)||'m',loans:[],own:null,rentals:[],inv:0,searchAt:null,lotAt:null,partner:null,pastPartners:[],kids:[],famFx:{sc:0,st:0},evAt:0,ins:false,car:null,biz:null,sabUntil:null,sabAt:null,will:null,friendLoan:null,lastKidAt:null,retrainAt:null,tagH:{},addict:{},addicted:{},seenPath:new Set(),quests:[],questAt:5+rnd()*3,questsDone:0,crit:null,seenActs:new Set()};
+    hist:[],taken:[],ills:0,nightMix:0,seaOff:Math.floor(Math.random()*4)/4+Math.random()*.2,hadJob:false,movedAt:null,bd:{},gender:(S&&S.gender)||'m',loans:[],own:null,rentals:[],inv:0,searchAt:null,lotAt:null,partner:null,pastPartners:[],kids:[],famFx:{sc:0,st:0},evAt:0,ins:false,car:null,biz:null,sabUntil:null,sabAt:null,will:null,friendLoan:null,lastKidAt:null,retrainAt:null,tagH:{},addict:{},addicted:{},seenPath:new Set(),quests:[],questAt:5+rnd()*3,questsDone:0,crit:null,seenActs:new Set()};
   document.body.classList.remove('crit');
   const k=['R','K','S','F','V'][Math.floor(rnd()*5)];S.mot[k]=1;S.firstLove=k;S.tagKid={};S.addHist=[];
   S.log.push(`0 let – narození. Od malička tě baví ${CATS[k].name.toLowerCase()}.`);
@@ -3279,7 +3279,7 @@ function endChoosing(){if(!S.choosing)return;const w=S.choosing.was;S.choosing=n
   const r=document.querySelector('.qolrow');if(ev==='click'&&r){r.classList.remove('nudge');void r.offsetWidth;r.classList.add('nudge')}},true));
 function trendOf(v,t,inv){const n=pipCount(v,t);if(!n)return ['',''];return [(inv?v<0:v>0)?'good':'bad',(v>0?'▲':'▼').repeat(n)]}
 function setTr(id,arr){const el=$('#'+id);el.className='tr '+arr[0];el.textContent=arr[1]}
-const SEAS=['jaro','léto','podzim','zima'];let hudTick=0;
+const SEAS=['jaro','léto','podzim','zima'];const seaFr=()=>S?((S.age+(S.seaOff||0))%1):0.6;let hudTick=0;
 function updateHUD(){
   $('#score').textContent=Math.trunc(S.score);
   const m=$('#money');m.textContent=(S.money<0?'−':'')+kNum(S.money);m.className=S.money<0?'neg':'';
@@ -3294,7 +3294,7 @@ function updateHUD(){
   setTr('trSt',S.stress<=0&&t.st<0?['','']:trendOf(t.st,[0.05,0.4,1],true));
   updSkillBars();
   const age=Math.floor(S.age);$('#ageN').innerHTML=`${age}<small>${letStr(age)}</small>`;
-  $('#ageFill').style.width=Math.min(100,S.age)+'%';$('#kid').style.left=Math.min(100,S.age)+'%';$('#season').textContent=SEAS[Math.floor((S.age%1)*4)];
+  $('#ageFill').style.width=Math.min(100,S.age)+'%';$('#kid').style.left=Math.min(100,S.age)+'%';$('#season').textContent=SEAS[Math.floor(seaFr()*4)];
   if(++hudTick%30===0){fitOffers();renderQol();renderActs();renderChips();if(S.crossPend&&!S.dead)crossroads(S.crossPend)}
 }
 $('#ageTrack').insertAdjacentHTML('beforeend',[18,65].map(a=>`<div class="mk" style="left:${a}%"><span>${a}</span></div>`).join(''));
@@ -3305,8 +3305,9 @@ function toast(t,kind=''){t=gtxt(t);const box=$('#toasts');const el=document.cre
   box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.classList.add('out'),7000);setTimeout(()=>el.remove(),8600)}
 function showOverlay(h,wide){const o=$('#ov');o.innerHTML=`<div class="card box ${wide?'wide':''}">${gtxt(h)}</div>`;o.hidden=false}
 function hideOverlay(){$('#ov').hidden=true;$('#ov').classList.remove('title')}
-const VER='0.38';
+const VER='0.39';
 const NOTES=[
+ ['0.39','29. 12. 2026',['Narodíš se v náhodném ročním období, ne vždy na jaře.']],
  ['0.38','29. 12. 2026',['Hledat můžeš kdykoli, ne jen jednou za rok. První hledání stojí 10 energie, každé další o 5 víc. Každého půl roku bez hledání cena zase o 5 klesne.','Když při hledání není v nabídce místo, nové karty nahradí ty, kterým zbývá nejmíň času.']],
  ['0.37','29. 12. 2026',['Přes sebe jdou dobrovolně dát nanejvýš tři karty. Když zkusíš čtvrtou, karty, které jsou v cestě, se rozsvítí červeně a karta se nepoloží. Nemoci se do limitu nepočítají.']],
  ['0.36','14. 11. 2026',['Výraznější hvězdičky a křížky u dovedností i u toho, co tě baví a nebaví.','Nová tlačítka vlevo i nové cíle se zvětší a zavrtí, pak ještě chvíli občas zatřepou.']],
@@ -3492,7 +3493,7 @@ let lastScene=performance.now();
 function drawScene(now){
   litW.length=0;litS.length=0;
   resize();const tm=now/1000,dt=Math.min(0.1,(now-lastScene)/1000);lastScene=now;
-  const fr=S?S.age%1:0.6;
+  const fr=seaFr();
   const g=Math.round(($('#dock').getBoundingClientRect().top+window.scrollY+18)/PX);
   const base=g-30;
   // nebe v pásech
@@ -4056,7 +4057,7 @@ const THEMES=[
  {bpm:66,dens:.85,chords:[[45,52,60,67,71],[41,48,57,64],[38,50,57,60,65],[40,47,55,62]],scale:[69,72,74,76,79,81,84]}, // podzim
  {bpm:60,dens:.6, chords:[[40,47,55,62,66],[36,43,52,59],[45,52,60,67],[43,50,59,66]],scale:[71,74,76,79,83,86,88]}, // zima
 ];
-const seasonIdx=()=>Math.floor(((S?S.age:0)%1)*4)%4;
+const seasonIdx=()=>Math.floor(seaFr()*4)%4;
 function impulse(c,sec){const len=c.sampleRate*sec,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/len,3.2)}return b}
 function audioInit(){
   if(AU.ctx){AU.ctx.resume();return}
@@ -4113,7 +4114,7 @@ function audioTick(){
     if(M.step===8){M.step=0;M.bar++;const want=seasonIdx();
       if(want!==M.theme&&c.currentTime-M.last>110&&M.bar%4===0){M.theme=want;M.last=c.currentTime;M.bar=0;th=THEMES[want]}}
   }
-  const fr=S?S.age%1:0.1,spr=sw(fr,0.125),sum=sw(fr,0.375),aut=sw(fr,0.625),win=sw(fr,0.875);
+  const fr=S?seaFr():0.1,spr=sw(fr,0.125),sum=sw(fr,0.375),aut=sw(fr,0.625),win=sw(fr,0.875);
   const wb=win*0.2+aut*0.05;AU.wind.gain.setTargetAtTime(wb,c.currentTime,2);AU.windMod.gain.setTargetAtTime(wb*0.5,c.currentTime,2);
   if(rnd()<spr*0.035+sum*0.01)bird();
   if(rnd()<sum*0.012)cricket();
