@@ -3305,8 +3305,9 @@ function toast(t,kind=''){t=gtxt(t);const box=$('#toasts');const el=document.cre
   box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.classList.add('out'),7000);setTimeout(()=>el.remove(),8600)}
 function showOverlay(h,wide){const o=$('#ov');o.innerHTML=`<div class="card box ${wide?'wide':''}">${gtxt(h)}</div>`;o.hidden=false}
 function hideOverlay(){$('#ov').hidden=true;$('#ov').classList.remove('title')}
-const VER='0.37';
+const VER='0.38';
 const NOTES=[
+ ['0.38','29. 12. 2026',['Hledat můžeš kdykoli, ne jen jednou za rok. První hledání stojí 10 energie, každé další o 5 víc. Každého půl roku bez hledání cena zase o 5 klesne.','Když při hledání není v nabídce místo, nové karty nahradí ty, kterým zbývá nejmíň času.']],
  ['0.37','29. 12. 2026',['Přes sebe jdou dobrovolně dát nanejvýš tři karty. Když zkusíš čtvrtou, karty, které jsou v cestě, se rozsvítí červeně a karta se nepoloží. Nemoci se do limitu nepočítají.']],
  ['0.36','14. 11. 2026',['Výraznější hvězdičky a křížky u dovedností i u toho, co tě baví a nebaví.','Nová tlačítka vlevo i nové cíle se zvětší a zavrtí, pak ještě chvíli občas zatřepou.']],
  ['0.35','14. 11. 2026',['Závislosti se časem samy hojí, když jim nepodléháš. Workoholismus: 9+ hodin práce denně přidává trochu štěstí, ale závislost roste; 8 hodin a méně stresuje, ale pomalu povoluje. Terapie pomáhají, při velkém pracovním nasazení ale jen málo.','Sabatikl se nabízí až při workoholismu nad 75 %.','Nový spodní panel: zdraví a energie ve dvou řadách, stres vedle, pole pro cíle, větší dovednosti s barevným přechodem podle úrovně a hvězdičky/křížky u toho, co tě baví a nebaví.','Nová tlačítka a kartičky blikají, varování blikají červeně, milníky věku (5, 10, 15, 18, 20…) se ukážou nahoře.','Animace splněných a nesplněných cílů, vypadávání karet z rozvrhu (vyhazov, konec školky, uzdravení), upozornění na novou nemoc.','Partner, děti, auto i pronájem občas promluví v bublině. Nájemník může přestat platit nebo odejít – vyhoď ho, počkej, nebo hledej nového.']],
@@ -3605,8 +3606,8 @@ const AICO={
   lot:P+'<path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 8v10" stroke-dasharray="2 2"/></svg>',
 };
 const ACTS=[
-  {id:'search',name:'Hledat',show:()=>S.age>=4,tip:'Jednou za rok si za 10 energie řekneš o konkrétní téma. Přijdou dvě karty podle tvé úrovně.',
-    ok:()=>S.age>=4&&S.age-(S.searchAt??-9)>=1&&S.energy>=10,why:()=>S.age<4?'Od 4 let.':S.energy<10?'Potřebuješ aspoň 10 energie.':`Znovu za ${(1-(S.age-S.searchAt)).toFixed(1).replace('.',',')} roku.`,run:actSearch},
+  {id:'search',name:'Hledat',show:()=>S.age>=4,tip:'Řekneš si o konkrétní téma a přijdou dvě karty podle tvé úrovně. První hledání stojí 10 energie, každé další o 5 víc. Každého půl roku bez hledání cena zase o 5 klesne.',
+    ok:()=>S.age>=4&&S.energy>=searchCost(),why:()=>S.age<4?'Od 4 let.':`Potřebuješ aspoň ${searchCost()} energie.`,run:actSearch},
   {id:'loan',name:'Půjčka',show:()=>S.age>=18,tip:'Půjčíš si a pak to roky splácíš i s úrokem.',ok:()=>S.age>=18&&S.loans.filter(l=>l.kind==='loan').length<2,why:()=>S.age<18?'Od 18 let.':'Máš už dvě půjčky.',run:actLoan},
   {id:'home',name:'Koupit bydlení',show:()=>S.age>=18,tip:'Za hotové, nebo 20 % předem a zbytek hypotéka. Nájem neplatíš, jen údržbu. Byt časem zdražuje.',ok:()=>S.age>=18&&!S.own,why:()=>S.age<18?'Od 18 let.':'Už vlastníš, kde bydlíš.',run:actHome},
   {id:'inv',name:'Investovat',show:()=>S.age>=18,tip:'Peníze ve fondu průměrně rostou, ale některé roky padají.',ok:()=>S.age>=18,why:()=>'Od 18 let.',run:actInv},
@@ -3633,15 +3634,18 @@ let wasPaused=false;
 function modal(html,wire){wasPaused=paused;paused=true;setSpeedUI();showOverlay(`<button class="x" id="mx" aria-label="Zavřít">×</button>${html}`);$('#mx').onclick=closeModal;wire&&wire()}
 function closeModal(){hideOverlay();paused=wasPaused;setSpeedUI();renderActs();renderChips()}
 
+// Hledání: 10 energie, každé další +5; každých 6 měsíců bez hledání cena o 5 klesne (min. 10)
+function searchLvl(){const s=S.srch;if(!s)return 0;return Math.max(0,s.lvl-Math.floor((S.age-s.at)/0.5))}
+function searchCost(){return 10+5*searchLvl()}
 function actSearch(){
-  const cats=CK.filter(k=>k!=='P'||S.age>=15);
-  modal(`<h3>Co hledáš?</h3><p class="lead">Stojí 10 energie. Přijdou dvě karty z vybraného tématu podle toho, na co máš.</p>
+  const cats=CK.filter(k=>k!=='P'||S.age>=15),cost=searchCost();
+  modal(`<h3>Co hledáš?</h3><p class="lead">Stojí ${cost} energie${cost>10?' (hledal/a jsi nedávno)':''}. Přijdou dvě karty z vybraného tématu podle toho, na co máš.</p>
     <div class="pick">${cats.map(k=>`<button class="pk" data-k="${k}" style="background:${CATS[k].c}"><span class="ai">${ICO[k]}</span>${CATS[k].name}</button>`).join('')}</div>`,()=>{
-    document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.searchAt=S.age;S.energy=Math.max(0,S.energy-10);
+    document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.srch={lvl:searchLvl()+1,at:S.age};S.searchAt=S.age;S.energy=Math.max(0,S.energy-cost);
       const used=new Set([...S.placed.filter(p=>!p.ev).map(p=>p.card.id),...S.offers.map(o=>o.card.id)]);
       let pool=CARDS.filter(c=>c.cats.includes(k)&&S.age>=c.a0&&S.age<=c.a1&&!used.has(c.id)&&meets(c)&&genderOk(c)&&needOk(c)&&(!c.pl||c.pl.includes(PLACE))&&!(S.movedOut===false&&c.pmin&&S.qol<c.pmin));
       const qual=c=>1+Object.values(c.req).reduce((t,v)=>t+v,0)*0.7+Math.max(0,c.money)/25000+(c.needT?1:0)+(c.tag?Math.min(2,(S.tagH[c.tag]||0)*0.2):0);let n=0;
-      while(pool.length&&n<2){const c=pickW(pool,qual);pool.splice(pool.indexOf(c),1);const o={uid:++uidC,card:c,life:LIFE[1],max:LIFE[1],self:c.money<0&&S.age>=15&&S.age<18&&S.hadJob};S.offers.push(o);makeOfferEl(o);n++}
+      while(pool.length&&n<2){const c=pickW(pool,qual);pool.splice(pool.indexOf(c),1);if(S.offers.length>=maxOffers()){const old=S.offers.reduce((a,b)=>b.life<a.life?b:a);removeOffer(old,true)}const o={uid:++uidC,card:c,life:LIFE[1],max:LIFE[1],self:c.money<0&&S.age>=15&&S.age<18&&S.hadJob};S.offers.push(o);makeOfferEl(o);n++}
       closeModal();sfx('appear');toast(n?`Našel/a jsi ${n===1?'jednu kartu':'dvě karty'}: ${CATS[k].name.toLowerCase()}.`:'Tentokrát nic nevyšlo.',n?'good':'bad')})});
 }
 function actLoan(){
